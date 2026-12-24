@@ -1,0 +1,45 @@
+{
+ "id": "panda-baby",
+ "type": "story",
+ "titleEn": "The New Baby",
+ "titleZh": "小宝宝来了",
+ "emoji": "👶",
+ "pages": [
+  {
+   "zh": "家里有小宝宝了。",
+   "py": "Jiā lǐ yǒu xiǎo bǎobao le.",
+   "en": "There is a new baby at home.",
+   "emoji": "👶"
+  },
+  {
+   "zh": "宝宝小小的。",
+   "py": "Bǎobao xiǎoxiǎo de.",
+   "en": "The baby is tiny.",
+   "emoji": "🤲"
+  },
+  {
+   "zh": "小熊猫轻轻地摸她。",
+   "py": "Xiǎo xióngmāo qīngqīng de mō tā.",
+   "en": "Little Panda touches her gently.",
+   "emoji": "❤️"
+  },
+  {
+   "zh": "宝宝笑了。",
+   "py": "Bǎobao xiào le.",
+   "en": "The baby smiles.",
+   "emoji": "😊"
+  },
+  {
+   "zh": "小熊猫给她唱歌。",
+   "py": "Xiǎo xióngmāo gěi tā chàng gē.",
+   "en": "Little Panda sings to her.",
+   "emoji": "🎵"
+  },
+  {
+   "zh": "我是哥哥了！",
+   "py": "Wǒ shì gēge le!",
+   "en": "I am a big brother now!",
+   "emoji": "⭐"
+  }
+ ]
+}
