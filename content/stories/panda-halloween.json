@@ -1,0 +1,45 @@
+{
+ "id": "panda-halloween",
+ "type": "story",
+ "titleEn": "Halloween Costume",
+ "titleZh": "万圣节装扮",
+ "emoji": "🎃",
+ "pages": [
+  {
+   "zh": "今天是万圣节。",
+   "py": "Jīntiān shì Wànshèngjié.",
+   "en": "Today is Halloween.",
+   "emoji": "🎃"
+  },
+  {
+   "zh": "小熊猫穿上南瓜衣服。",
+   "py": "Xiǎo xióngmāo chuān shàng nánguā yīfu.",
+   "en": "Little Panda wears a pumpkin costume.",
+   "emoji": "👕"
+  },
+  {
+   "zh": "他提着小篮子。",
+   "py": "Tā tízhe xiǎo lánzi.",
+   "en": "He carries a little basket.",
+   "emoji": "🧺"
+  },
+  {
+   "zh": "不给糖就捣蛋！",
+   "py": "Bù gěi táng jiù dǎodàn!",
+   "en": "Trick or treat!",
+   "emoji": "🍬"
+  },
+  {
+   "zh": "邻居给了他糖果。",
+   "py": "Línjū gěi le tā tángguǒ.",
+   "en": "The neighbour gives him sweets.",
+   "emoji": "🍭"
+  },
+  {
+   "zh": "谢谢！万圣节快乐！",
+   "py": "Xièxie! Wànshèngjié kuàilè!",
+   "en": "Thank you! Happy Halloween!",
+   "emoji": "🎉"
+  }
+ ]
+}
