@@ -1,0 +1,45 @@
+{
+ "id": "panda-christmas",
+ "type": "story",
+ "titleEn": "Christmas Tree",
+ "titleZh": "圣诞树",
+ "emoji": "🎄",
+ "pages": [
+  {
+   "zh": "圣诞节快到了。",
+   "py": "Shèngdànjié kuài dào le.",
+   "en": "Christmas is coming.",
+   "emoji": "🎄"
+  },
+  {
+   "zh": "我们装饰圣诞树。",
+   "py": "Wǒmen zhuāngshì shèngdànshù.",
+   "en": "We decorate the tree.",
+   "emoji": "✨"
+  },
+  {
+   "zh": "挂上彩灯。",
+   "py": "Guà shàng cǎidēng.",
+   "en": "We hang the lights.",
+   "emoji": "💡"
+  },
+  {
+   "zh": "挂上星星。",
+   "py": "Guà shàng xīngxing.",
+   "en": "We hang a star.",
+   "emoji": "⭐"
+  },
+  {
+   "zh": "树下有礼物。",
+   "py": "Shù xià yǒu lǐwù.",
+   "en": "There are presents under the tree.",
+   "emoji": "🎁"
+  },
+  {
+   "zh": "圣诞快乐！",
+   "py": "Shèngdàn kuàilè!",
+   "en": "Merry Christmas!",
+   "emoji": "🎅"
+  }
+ ]
+}
