@@ -1,7 +1,7 @@
 {
- "version": 2,
- "updated": "2026-12-24",
- "note": "Original bilingual stories and rhymes for Little Panda Chinese (12 stories + 8 rhymes). New items can be added here without an APK update.",
+ "version": 3,
+ "updated": "2026-12-25",
+ "note": "Original bilingual stories and rhymes for Little Panda Chinese (30 stories + 12 rhymes). Browse by category, search, or shuffle. New items can be added here without an APK update.",
  "items": [
   {
    "id": "panda-library",
@@ -11,7 +11,14 @@
    "emoji": "📚",
    "url": "content/stories/panda-library.json",
    "pages": 6,
-   "level": 2
+   "level": 2,
+   "category": "daily",
+   "tags": [
+    "library",
+    "books"
+   ],
+   "titlePinyin": "Xiǎo xióngmāo qù túshūguǎn",
+   "added": "2026-12-24"
   },
   {
    "id": "panda-garden",
@@ -21,7 +28,14 @@
    "emoji": "🌻",
    "url": "content/stories/panda-garden.json",
    "pages": 6,
-   "level": 1
+   "level": 1,
+   "category": "nature",
+   "tags": [
+    "garden",
+    "plants"
+   ],
+   "titlePinyin": "Xiǎo xióngmāo de huāyuán",
+   "added": "2026-12-24"
   },
   {
    "id": "panda-bus",
@@ -31,7 +45,13 @@
    "emoji": "🚌",
    "url": "content/stories/panda-bus.json",
    "pages": 6,
-   "level": 1
+   "level": 1,
+   "category": "daily",
+   "tags": [
+    "bus"
+   ],
+   "titlePinyin": "Xiǎo xióngmāo zuò gōngjiāochē",
+   "added": "2026-12-24"
   },
   {
    "id": "panda-moon",
@@ -41,7 +61,14 @@
    "emoji": "🌙",
    "url": "content/stories/panda-moon.json",
    "pages": 6,
-   "level": 1
+   "level": 1,
+   "category": "nature",
+   "tags": [
+    "moon",
+    "night"
+   ],
+   "titlePinyin": "Wǎn'ān, yuèliang",
+   "added": "2026-12-24"
   },
   {
    "id": "wash-hands",
@@ -51,7 +78,13 @@
    "emoji": "🧼",
    "url": "content/rhymes/wash-hands.json",
    "pages": 4,
-   "level": 1
+   "level": 1,
+   "category": "daily",
+   "tags": [
+    "hands"
+   ],
+   "titlePinyin": "Xǐshǒu gē",
+   "added": "2026-12-24"
   },
   {
    "id": "traffic-light",
@@ -61,7 +94,13 @@
    "emoji": "🚦",
    "url": "content/rhymes/traffic-light.json",
    "pages": 4,
-   "level": 1
+   "level": 1,
+   "category": "daily",
+   "tags": [
+    "traffic"
+   ],
+   "titlePinyin": "Hónglǜdēng",
+   "added": "2026-12-24"
   },
   {
    "id": "rain-rhyme",
@@ -71,7 +110,13 @@
    "emoji": "🌧️",
    "url": "content/rhymes/rain-rhyme.json",
    "pages": 4,
-   "level": 1
+   "level": 1,
+   "category": "nature",
+   "tags": [
+    "rain"
+   ],
+   "titlePinyin": "Xià yǔ le",
+   "added": "2026-12-24"
   },
   {
    "id": "friend-rhyme",
@@ -81,7 +126,13 @@
    "emoji": "💛",
    "url": "content/rhymes/friend-rhyme.json",
    "pages": 4,
-   "level": 1
+   "level": 1,
+   "category": "family",
+   "tags": [
+    "friend"
+   ],
+   "titlePinyin": "Hǎo péngyou",
+   "added": "2026-12-24"
   },
   {
    "id": "panda-breakfast",
@@ -91,7 +142,14 @@
    "emoji": "🥣",
    "level": 1,
    "url": "content/stories/panda-breakfast.json",
-   "pages": 6
+   "pages": 6,
+   "category": "daily",
+   "tags": [
+    "breakfast",
+    "food"
+   ],
+   "titlePinyin": "Zǎocān shíjiān",
+   "added": "2026-12-24"
   },
   {
    "id": "panda-park",
@@ -101,7 +159,13 @@
    "emoji": "🛝",
    "level": 1,
    "url": "content/stories/panda-park.json",
-   "pages": 6
+   "pages": 6,
+   "category": "nature",
+   "tags": [
+    "park"
+   ],
+   "titlePinyin": "Gōngyuán lǐ",
+   "added": "2026-12-24"
   },
   {
    "id": "panda-doctor",
@@ -111,7 +175,13 @@
    "emoji": "🩺",
    "level": 2,
    "url": "content/stories/panda-doctor.json",
-   "pages": 6
+   "pages": 6,
+   "category": "daily",
+   "tags": [
+    "doctor"
+   ],
+   "titlePinyin": "Kàn yīshēng",
+   "added": "2026-12-24"
   },
   {
    "id": "panda-beach",
@@ -121,7 +191,14 @@
    "emoji": "🏖️",
    "level": 2,
    "url": "content/stories/panda-beach.json",
-   "pages": 6
+   "pages": 6,
+   "category": "nature",
+   "tags": [
+    "beach",
+    "sea"
+   ],
+   "titlePinyin": "Hǎibiān",
+   "added": "2026-12-24"
   },
   {
    "id": "panda-birthday",
@@ -131,7 +208,13 @@
    "emoji": "🎂",
    "level": 2,
    "url": "content/stories/panda-birthday.json",
-   "pages": 6
+   "pages": 6,
+   "category": "festival",
+   "tags": [
+    "birthday"
+   ],
+   "titlePinyin": "Xiǎo xióngmāo de shēngrì",
+   "added": "2026-12-24"
   },
   {
    "id": "panda-snow",
@@ -141,7 +224,14 @@
    "emoji": "⛄",
    "level": 2,
    "url": "content/stories/panda-snow.json",
-   "pages": 6
+   "pages": 6,
+   "category": "nature",
+   "tags": [
+    "snow",
+    "winter"
+   ],
+   "titlePinyin": "Xià xuě le",
+   "added": "2026-12-24"
   },
   {
    "id": "panda-train",
@@ -151,7 +241,13 @@
    "emoji": "🚆",
    "level": 3,
    "url": "content/stories/panda-train.json",
-   "pages": 6
+   "pages": 6,
+   "category": "daily",
+   "tags": [
+    "train"
+   ],
+   "titlePinyin": "Zuò huǒchē",
+   "added": "2026-12-24"
   },
   {
    "id": "panda-helping",
@@ -161,7 +257,13 @@
    "emoji": "🧺",
    "level": 3,
    "url": "content/stories/panda-helping.json",
-   "pages": 6
+   "pages": 6,
+   "category": "family",
+   "tags": [
+    "helping"
+   ],
+   "titlePinyin": "Bāngmáng",
+   "added": "2026-12-24"
   },
   {
    "id": "brush-teeth",
@@ -171,7 +273,13 @@
    "emoji": "🪥",
    "level": 1,
    "url": "content/rhymes/brush-teeth.json",
-   "pages": 4
+   "pages": 4,
+   "category": "daily",
+   "tags": [
+    "teeth"
+   ],
+   "titlePinyin": "Shuāyá gē",
+   "added": "2026-12-24"
   },
   {
    "id": "counting-stars",
@@ -181,7 +289,14 @@
    "emoji": "⭐",
    "level": 1,
    "url": "content/rhymes/counting-stars.json",
-   "pages": 4
+   "pages": 4,
+   "category": "nature",
+   "tags": [
+    "stars",
+    "counting"
+   ],
+   "titlePinyin": "Shǔ xīngxing",
+   "added": "2026-12-24"
   },
   {
    "id": "body-song",
@@ -191,7 +306,13 @@
    "emoji": "🙆",
    "level": 1,
    "url": "content/rhymes/body-song.json",
-   "pages": 4
+   "pages": 4,
+   "category": "daily",
+   "tags": [
+    "body"
+   ],
+   "titlePinyin": "Shēntǐ gē",
+   "added": "2026-12-24"
   },
   {
    "id": "seasons",
@@ -201,6 +322,381 @@
    "emoji": "🍂",
    "level": 2,
    "url": "content/rhymes/seasons.json",
+   "pages": 4,
+   "category": "nature",
+   "tags": [
+    "seasons"
+   ],
+   "titlePinyin": "Sìjì gē",
+   "added": "2026-12-24"
+  },
+  {
+   "id": "panda-cat",
+   "type": "story",
+   "titleEn": "A Cat Friend",
+   "titleZh": "小猫朋友",
+   "titlePinyin": "Xiǎomāo péngyou",
+   "emoji": "🐱",
+   "level": 1,
+   "category": "animals",
+   "tags": [
+    "cat",
+    "friend"
+   ],
+   "added": "2026-12-25",
+   "url": "content/stories/panda-cat.json",
+   "pages": 6
+  },
+  {
+   "id": "panda-dog",
+   "type": "story",
+   "titleEn": "The Little Dog",
+   "titleZh": "小狗",
+   "titlePinyin": "Xiǎogǒu",
+   "emoji": "🐶",
+   "level": 1,
+   "category": "animals",
+   "tags": [
+    "dog"
+   ],
+   "added": "2026-12-25",
+   "url": "content/stories/panda-dog.json",
+   "pages": 6
+  },
+  {
+   "id": "panda-bird",
+   "type": "story",
+   "titleEn": "Birds Sing",
+   "titleZh": "小鸟唱歌",
+   "titlePinyin": "Xiǎoniǎo chànggē",
+   "emoji": "🐦",
+   "level": 1,
+   "category": "animals",
+   "tags": [
+    "bird",
+    "song"
+   ],
+   "added": "2026-12-25",
+   "url": "content/stories/panda-bird.json",
+   "pages": 6
+  },
+  {
+   "id": "panda-fish",
+   "type": "story",
+   "titleEn": "Fish in the Pond",
+   "titleZh": "池塘里的鱼",
+   "titlePinyin": "Chítáng lǐ de yú",
+   "emoji": "🐟",
+   "level": 2,
+   "category": "animals",
+   "tags": [
+    "fish",
+    "pond"
+   ],
+   "added": "2026-12-25",
+   "url": "content/stories/panda-fish.json",
+   "pages": 6
+  },
+  {
+   "id": "panda-school",
+   "type": "story",
+   "titleEn": "First Day at School",
+   "titleZh": "第一天上学",
+   "titlePinyin": "Dì yī tiān shàngxué",
+   "emoji": "🎒",
+   "level": 1,
+   "category": "daily",
+   "tags": [
+    "school"
+   ],
+   "added": "2026-12-25",
+   "url": "content/stories/panda-school.json",
+   "pages": 6
+  },
+  {
+   "id": "panda-brush",
+   "type": "story",
+   "titleEn": "Brush Your Teeth",
+   "titleZh": "刷牙",
+   "titlePinyin": "Shuāyá",
+   "emoji": "🪥",
+   "level": 1,
+   "category": "daily",
+   "tags": [
+    "teeth",
+    "morning"
+   ],
+   "added": "2026-12-25",
+   "url": "content/stories/panda-brush.json",
+   "pages": 6
+  },
+  {
+   "id": "panda-market",
+   "type": "story",
+   "titleEn": "At the Market",
+   "titleZh": "去市场",
+   "titlePinyin": "Qù shìchǎng",
+   "emoji": "🧺",
+   "level": 2,
+   "category": "daily",
+   "tags": [
+    "market",
+    "food"
+   ],
+   "added": "2026-12-25",
+   "url": "content/stories/panda-market.json",
+   "pages": 6
+  },
+  {
+   "id": "panda-raincoat",
+   "type": "story",
+   "titleEn": "Rainy Day",
+   "titleZh": "下雨天",
+   "titlePinyin": "Xià yǔ tiān",
+   "emoji": "☔",
+   "level": 1,
+   "category": "nature",
+   "tags": [
+    "rain",
+    "weather"
+   ],
+   "added": "2026-12-25",
+   "url": "content/stories/panda-raincoat.json",
+   "pages": 6
+  },
+  {
+   "id": "panda-tree",
+   "type": "story",
+   "titleEn": "Plant a Tree",
+   "titleZh": "种一棵树",
+   "titlePinyin": "Zhòng yì kē shù",
+   "emoji": "🌱",
+   "level": 2,
+   "category": "nature",
+   "tags": [
+    "tree",
+    "plant"
+   ],
+   "added": "2026-12-25",
+   "url": "content/stories/panda-tree.json",
+   "pages": 6
+  },
+  {
+   "id": "panda-autumn",
+   "type": "story",
+   "titleEn": "Autumn Leaves",
+   "titleZh": "秋天的叶子",
+   "titlePinyin": "Qiūtiān de yèzi",
+   "emoji": "🍂",
+   "level": 1,
+   "category": "nature",
+   "tags": [
+    "autumn",
+    "leaves"
+   ],
+   "added": "2026-12-25",
+   "url": "content/stories/panda-autumn.json",
+   "pages": 6
+  },
+  {
+   "id": "panda-newyear",
+   "type": "story",
+   "titleEn": "Happy New Year",
+   "titleZh": "新年快乐",
+   "titlePinyin": "Xīnnián kuàilè",
+   "emoji": "🧧",
+   "level": 2,
+   "category": "festival",
+   "tags": [
+    "new year",
+    "family"
+   ],
+   "added": "2026-12-25",
+   "url": "content/stories/panda-newyear.json",
+   "pages": 6
+  },
+  {
+   "id": "panda-lantern",
+   "type": "story",
+   "titleEn": "Lantern Festival",
+   "titleZh": "元宵节",
+   "titlePinyin": "Yuánxiāo jié",
+   "emoji": "🏮",
+   "level": 2,
+   "category": "festival",
+   "tags": [
+    "lantern",
+    "festival"
+   ],
+   "added": "2026-12-25",
+   "url": "content/stories/panda-lantern.json",
+   "pages": 6
+  },
+  {
+   "id": "panda-mooncake",
+   "type": "story",
+   "titleEn": "Mooncakes",
+   "titleZh": "月饼",
+   "titlePinyin": "Yuèbǐng",
+   "emoji": "🥮",
+   "level": 2,
+   "category": "festival",
+   "tags": [
+    "mid-autumn",
+    "moon"
+   ],
+   "added": "2026-12-25",
+   "url": "content/stories/panda-mooncake.json",
+   "pages": 6
+  },
+  {
+   "id": "panda-grandma",
+   "type": "story",
+   "titleEn": "Visiting Grandma",
+   "titleZh": "看奶奶",
+   "titlePinyin": "Kàn nǎinai",
+   "emoji": "👵",
+   "level": 1,
+   "category": "family",
+   "tags": [
+    "grandma",
+    "family"
+   ],
+   "added": "2026-12-25",
+   "url": "content/stories/panda-grandma.json",
+   "pages": 6
+  },
+  {
+   "id": "panda-sister",
+   "type": "story",
+   "titleEn": "My Little Sister",
+   "titleZh": "我的妹妹",
+   "titlePinyin": "Wǒ de mèimei",
+   "emoji": "👧",
+   "level": 1,
+   "category": "family",
+   "tags": [
+    "sister",
+    "family"
+   ],
+   "added": "2026-12-25",
+   "url": "content/stories/panda-sister.json",
+   "pages": 6
+  },
+  {
+   "id": "panda-picnic",
+   "type": "story",
+   "titleEn": "Family Picnic",
+   "titleZh": "家庭野餐",
+   "titlePinyin": "Jiātíng yěcān",
+   "emoji": "🧺",
+   "level": 2,
+   "category": "family",
+   "tags": [
+    "picnic",
+    "family"
+   ],
+   "added": "2026-12-25",
+   "url": "content/stories/panda-picnic.json",
+   "pages": 6
+  },
+  {
+   "id": "panda-swim",
+   "type": "story",
+   "titleEn": "Learning to Swim",
+   "titleZh": "学游泳",
+   "titlePinyin": "Xué yóuyǒng",
+   "emoji": "🏊",
+   "level": 2,
+   "category": "daily",
+   "tags": [
+    "swim",
+    "sport"
+   ],
+   "added": "2026-12-25",
+   "url": "content/stories/panda-swim.json",
+   "pages": 6
+  },
+  {
+   "id": "panda-kite",
+   "type": "story",
+   "titleEn": "Flying a Kite",
+   "titleZh": "放风筝",
+   "titlePinyin": "Fàng fēngzheng",
+   "emoji": "🪁",
+   "level": 1,
+   "category": "nature",
+   "tags": [
+    "kite",
+    "wind"
+   ],
+   "added": "2026-12-25",
+   "url": "content/stories/panda-kite.json",
+   "pages": 6
+  },
+  {
+   "id": "clap-hands",
+   "type": "rhyme",
+   "titleEn": "Clap Your Hands",
+   "titleZh": "拍拍手",
+   "titlePinyin": "Pāi pāi shǒu",
+   "emoji": "👏",
+   "level": 1,
+   "category": "daily",
+   "tags": [
+    "hands",
+    "action"
+   ],
+   "added": "2026-12-25",
+   "url": "content/rhymes/clap-hands.json",
+   "pages": 4
+  },
+  {
+   "id": "colours-rhyme",
+   "type": "rhyme",
+   "titleEn": "Red Yellow Blue",
+   "titleZh": "红黄蓝",
+   "titlePinyin": "Hóng huáng lán",
+   "emoji": "🌈",
+   "level": 1,
+   "category": "nature",
+   "tags": [
+    "colours"
+   ],
+   "added": "2026-12-25",
+   "url": "content/rhymes/colours-rhyme.json",
+   "pages": 4
+  },
+  {
+   "id": "family-rhyme",
+   "type": "rhyme",
+   "titleEn": "I Love My Family",
+   "titleZh": "我爱我家",
+   "titlePinyin": "Wǒ ài wǒ jiā",
+   "emoji": "🏠",
+   "level": 1,
+   "category": "family",
+   "tags": [
+    "family"
+   ],
+   "added": "2026-12-25",
+   "url": "content/rhymes/family-rhyme.json",
+   "pages": 4
+  },
+  {
+   "id": "newyear-rhyme",
+   "type": "rhyme",
+   "titleEn": "New Year Song",
+   "titleZh": "新年好",
+   "titlePinyin": "Xīnnián hǎo",
+   "emoji": "🎉",
+   "level": 1,
+   "category": "festival",
+   "tags": [
+    "new year"
+   ],
+   "added": "2026-12-25",
+   "url": "content/rhymes/newyear-rhyme.json",
    "pages": 4
   }
  ]
