@@ -1,0 +1,45 @@
+{
+ "id": "panda-picnic",
+ "type": "story",
+ "titleEn": "Family Picnic",
+ "titleZh": "家庭野餐",
+ "emoji": "🧺",
+ "pages": [
+  {
+   "zh": "星期天，一家人去野餐。",
+   "py": "Xīngqītiān, yì jiā rén qù yěcān.",
+   "en": "On Sunday, the family goes on a picnic.",
+   "emoji": "🧺"
+  },
+  {
+   "zh": "妈妈带了三明治。",
+   "py": "Māma dài le sānmíngzhì.",
+   "en": "Mum brings sandwiches.",
+   "emoji": "🥪"
+  },
+  {
+   "zh": "爸爸带了果汁。",
+   "py": "Bàba dài le guǒzhī.",
+   "en": "Dad brings juice.",
+   "emoji": "🧃"
+  },
+  {
+   "zh": "小熊猫坐在草地上。",
+   "py": "Xiǎo xióngmāo zuò zài cǎodì shàng.",
+   "en": "Little Panda sits on the grass.",
+   "emoji": "🌿"
+  },
+  {
+   "zh": "他们一起吃，一起笑。",
+   "py": "Tāmen yìqǐ chī, yìqǐ xiào.",
+   "en": "They eat and laugh together.",
+   "emoji": "😄"
+  },
+  {
+   "zh": "野餐真开心！",
+   "py": "Yěcān zhēn kāixīn!",
+   "en": "Picnics are fun!",
+   "emoji": "🌞"
+  }
+ ]
+}
