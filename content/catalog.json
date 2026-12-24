@@ -1,7 +1,7 @@
 {
- "version": 1,
+ "version": 2,
  "updated": "2026-12-24",
- "note": "Original bilingual stories and rhymes for Little Panda Chinese. New items can be added here without an APK update.",
+ "note": "Original bilingual stories and rhymes for Little Panda Chinese (12 stories + 8 rhymes). New items can be added here without an APK update.",
  "items": [
   {
    "id": "panda-library",
@@ -10,7 +10,8 @@
    "titleZh": "小熊猫去图书馆",
    "emoji": "📚",
    "url": "content/stories/panda-library.json",
-   "pages": 6
+   "pages": 6,
+   "level": 2
   },
   {
    "id": "panda-garden",
@@ -19,7 +20,8 @@
    "titleZh": "小熊猫的花园",
    "emoji": "🌻",
    "url": "content/stories/panda-garden.json",
-   "pages": 6
+   "pages": 6,
+   "level": 1
   },
   {
    "id": "panda-bus",
@@ -28,7 +30,8 @@
    "titleZh": "小熊猫坐公交车",
    "emoji": "🚌",
    "url": "content/stories/panda-bus.json",
-   "pages": 6
+   "pages": 6,
+   "level": 1
   },
   {
    "id": "panda-moon",
@@ -37,7 +40,8 @@
    "titleZh": "晚安，月亮",
    "emoji": "🌙",
    "url": "content/stories/panda-moon.json",
-   "pages": 6
+   "pages": 6,
+   "level": 1
   },
   {
    "id": "wash-hands",
@@ -46,7 +50,8 @@
    "titleZh": "洗手歌",
    "emoji": "🧼",
    "url": "content/rhymes/wash-hands.json",
-   "pages": 4
+   "pages": 4,
+   "level": 1
   },
   {
    "id": "traffic-light",
@@ -55,7 +60,8 @@
    "titleZh": "红绿灯",
    "emoji": "🚦",
    "url": "content/rhymes/traffic-light.json",
-   "pages": 4
+   "pages": 4,
+   "level": 1
   },
   {
    "id": "rain-rhyme",
@@ -64,7 +70,8 @@
    "titleZh": "下雨了",
    "emoji": "🌧️",
    "url": "content/rhymes/rain-rhyme.json",
-   "pages": 4
+   "pages": 4,
+   "level": 1
   },
   {
    "id": "friend-rhyme",
@@ -73,6 +80,127 @@
    "titleZh": "好朋友",
    "emoji": "💛",
    "url": "content/rhymes/friend-rhyme.json",
+   "pages": 4,
+   "level": 1
+  },
+  {
+   "id": "panda-breakfast",
+   "type": "story",
+   "titleEn": "Breakfast Time",
+   "titleZh": "早餐时间",
+   "emoji": "🥣",
+   "level": 1,
+   "url": "content/stories/panda-breakfast.json",
+   "pages": 6
+  },
+  {
+   "id": "panda-park",
+   "type": "story",
+   "titleEn": "At the Park",
+   "titleZh": "公园里",
+   "emoji": "🛝",
+   "level": 1,
+   "url": "content/stories/panda-park.json",
+   "pages": 6
+  },
+  {
+   "id": "panda-doctor",
+   "type": "story",
+   "titleEn": "Little Panda Sees the Doctor",
+   "titleZh": "小熊猫看医生",
+   "emoji": "🩺",
+   "level": 2,
+   "url": "content/stories/panda-doctor.json",
+   "pages": 6
+  },
+  {
+   "id": "panda-beach",
+   "type": "story",
+   "titleEn": "A Day at the Beach",
+   "titleZh": "海边的一天",
+   "emoji": "🏖️",
+   "level": 2,
+   "url": "content/stories/panda-beach.json",
+   "pages": 6
+  },
+  {
+   "id": "panda-birthday",
+   "type": "story",
+   "titleEn": "Happy Birthday",
+   "titleZh": "生日快乐",
+   "emoji": "🎂",
+   "level": 2,
+   "url": "content/stories/panda-birthday.json",
+   "pages": 6
+  },
+  {
+   "id": "panda-snow",
+   "type": "story",
+   "titleEn": "Snow Day",
+   "titleZh": "下雪了",
+   "emoji": "⛄",
+   "level": 2,
+   "url": "content/stories/panda-snow.json",
+   "pages": 6
+  },
+  {
+   "id": "panda-train",
+   "type": "story",
+   "titleEn": "A Train Trip",
+   "titleZh": "火车旅行",
+   "emoji": "🚆",
+   "level": 3,
+   "url": "content/stories/panda-train.json",
+   "pages": 6
+  },
+  {
+   "id": "panda-helping",
+   "type": "story",
+   "titleEn": "Helping Grandma",
+   "titleZh": "帮助奶奶",
+   "emoji": "🧺",
+   "level": 3,
+   "url": "content/stories/panda-helping.json",
+   "pages": 6
+  },
+  {
+   "id": "brush-teeth",
+   "type": "rhyme",
+   "titleEn": "Brush Your Teeth",
+   "titleZh": "刷牙歌",
+   "emoji": "🪥",
+   "level": 1,
+   "url": "content/rhymes/brush-teeth.json",
+   "pages": 4
+  },
+  {
+   "id": "counting-stars",
+   "type": "rhyme",
+   "titleEn": "Counting Stars",
+   "titleZh": "数星星",
+   "emoji": "⭐",
+   "level": 1,
+   "url": "content/rhymes/counting-stars.json",
+   "pages": 4
+  },
+  {
+   "id": "body-song",
+   "type": "rhyme",
+   "titleEn": "My Body",
+   "titleZh": "身体歌",
+   "emoji": "🙆",
+   "level": 1,
+   "url": "content/rhymes/body-song.json",
+   "pages": 4
+  },
+  {
+   "id": "seasons",
+   "type": "rhyme",
+   "titleEn": "Four Seasons",
+   "titleZh": "四季歌",
+   "emoji": "🍂",
+   "level": 2,
+   "url": "content/rhymes/seasons.json",
    "pages": 4
   }
  ]
