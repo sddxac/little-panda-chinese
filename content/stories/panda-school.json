@@ -1,0 +1,45 @@
+{
+ "id": "panda-school",
+ "type": "story",
+ "titleEn": "First Day at School",
+ "titleZh": "第一天上学",
+ "emoji": "🎒",
+ "pages": [
+  {
+   "zh": "今天小熊猫上学。",
+   "py": "Jīntiān xiǎo xióngmāo shàngxué.",
+   "en": "Today Little Panda goes to school.",
+   "emoji": "🎒"
+  },
+  {
+   "zh": "他背着书包。",
+   "py": "Tā bēi zhe shūbāo.",
+   "en": "He carries his school bag.",
+   "emoji": "🎒"
+  },
+  {
+   "zh": "老师说：早上好！",
+   "py": "Lǎoshī shuō: zǎoshang hǎo!",
+   "en": "The teacher says: Good morning!",
+   "emoji": "👩‍🏫"
+  },
+  {
+   "zh": "小熊猫认识新朋友。",
+   "py": "Xiǎo xióngmāo rènshi xīn péngyou.",
+   "en": "Little Panda meets new friends.",
+   "emoji": "🧒"
+  },
+  {
+   "zh": "他们一起画画。",
+   "py": "Tāmen yìqǐ huàhuà.",
+   "en": "They draw pictures together.",
+   "emoji": "🎨"
+  },
+  {
+   "zh": "上学真好玩！",
+   "py": "Shàngxué zhēn hǎowán!",
+   "en": "School is fun!",
+   "emoji": "😊"
+  }
+ ]
+}
