@@ -1,5 +1,5 @@
 'use strict';
-/* Little Panda Chinese v1.1.1 — English-guided Chinese for overseas kids.
+/* Little Panda Chinese v1.2 — English-guided Chinese for overseas kids.
    Patterns (D-pad focus, safe margins, stars/plan/break) reused from
    Kids Learning Park; all content original/open-licensed (CREDITS.md). */
 const $=s=>document.querySelector(s);
@@ -102,11 +102,46 @@ setInterval(()=>{const now=Date.now();const dt=Math.min(35,(now-lastTick)/1000);
       [{label:'I rested 我休息好了',fn:closeDialog}]);speak([clip('ui-rest.mp3')])}
 },5000);
 
+
+/* ---------- visual theme (v1.2, CSS/SVG only) ---------- */
+const PANDA_SVG='<svg viewBox="0 0 200 190" aria-hidden="true">'+
+ '<ellipse cx="100" cy="152" rx="56" ry="40" fill="#fff" stroke="#2b2b2b" stroke-width="4"/>'+
+ '<ellipse cx="100" cy="160" rx="34" ry="26" fill="#f3f6f0"/>'+
+ '<ellipse cx="52" cy="182" rx="20" ry="10" fill="#2b2b2b"/><ellipse cx="148" cy="182" rx="20" ry="10" fill="#2b2b2b"/>'+
+ '<ellipse cx="46" cy="140" rx="15" ry="30" fill="#2b2b2b" transform="rotate(28 46 140)"/>'+
+ '<g class="panda-arm"><ellipse cx="160" cy="104" rx="15" ry="34" fill="#2b2b2b" transform="rotate(-32 160 104)"/></g>'+
+ '<g transform="rotate(-18 30 118)"><rect x="25" y="78" width="9" height="74" rx="4" fill="#3f9e63"/>'+
+ '<path d="M29 84 Q52 66 72 74 Q52 90 29 84Z" fill="#57b06a"/><path d="M29 104 Q6 88 -12 96 Q8 110 29 104Z" fill="#57b06a"/></g>'+
+ '<circle cx="48" cy="36" r="21" fill="#2b2b2b"/><circle cx="152" cy="36" r="21" fill="#2b2b2b"/>'+
+ '<circle cx="48" cy="36" r="10" fill="#555"/><circle cx="152" cy="36" r="10" fill="#555"/>'+
+ '<ellipse cx="100" cy="80" rx="63" ry="55" fill="#fff" stroke="#2b2b2b" stroke-width="4"/>'+
+ '<ellipse cx="74" cy="74" rx="15" ry="20" fill="#2b2b2b" transform="rotate(-18 74 74)"/>'+
+ '<ellipse cx="126" cy="74" rx="15" ry="20" fill="#2b2b2b" transform="rotate(18 126 74)"/>'+
+ '<g class="panda-eyes"><circle cx="76" cy="72" r="7.5" fill="#fff"/><circle cx="124" cy="72" r="7.5" fill="#fff"/>'+
+ '<circle cx="77" cy="73" r="4" fill="#1c1c1c"/><circle cx="123" cy="73" r="4" fill="#1c1c1c"/>'+
+ '<circle cx="78.6" cy="71.4" r="1.5" fill="#fff"/><circle cx="124.6" cy="71.4" r="1.5" fill="#fff"/></g>'+
+ '<circle cx="56" cy="100" r="10" fill="#ffb3c2" opacity=".75"/><circle cx="144" cy="100" r="10" fill="#ffb3c2" opacity=".75"/>'+
+ '<ellipse cx="100" cy="94" rx="8" ry="6" fill="#2b2b2b"/>'+
+ '<path d="M86 106 Q100 118 114 106" stroke="#2b2b2b" stroke-width="4" fill="none" stroke-linecap="round"/>'+
+ '<path d="M58 126 Q100 144 142 126 L142 140 Q100 158 58 140Z" fill="#e23b3b"/>'+
+ '<path d="M126 138 L140 138 L136 168 L122 164Z" fill="#c92f2f"/></svg>';
+const SCREEN_THEME={home:'home',plan:'home',weak:'home',parents:'home',listening:'home',
+ pinyinMenu:'pinyin',pyLearn:'pinyin',charsMenu:'chars',charsLevel:'chars',charDetail:'chars',
+ speaking:'speaking',scene:'speaking',books:'stories',reader:'stories',myReader:'stories',
+ onlineReader:'stories',songs:'songs',song:'songs',onlineRhyme:'songs'};
+function applyTheme(){
+  let t=SCREEN_THEME[screen]||'home';
+  if(screen==='quiz')t=(curArg==='charListen'||curArg==='charPicture')?'chars':'pinyin';
+  document.body.dataset.theme=t;
+}
+
 /* ---------- shared chrome ---------- */
 function chrome(titleEn,titleZh,body,opts){
   opts=opts||{};
+  applyTheme();
   $('#app').innerHTML=
    '<div class="topbar">'+(opts.noBack?'':'<button class="back" id="backBtn">⬅ Back 返回</button>')+
+   (screen==='home'?'<div class="mascot">'+PANDA_SVG+'</div>':'')+
    '<div class="title">'+esc(titleEn)+' <span class="zh">'+esc(titleZh)+'</span></div>'+
    '<div class="stars" id="stars">⭐ '+stars+'</div></div>'+body;
   const bb=$('#backBtn');if(bb)bb.onclick=()=>window.__back();
@@ -132,17 +167,24 @@ function renderHome(){
    '<button class="btn orange" id="weakBtn">🎯 Weak Words 错词本</button>'+
    '<button class="btn grey" id="parentBtn">👨‍👩‍👧 Parents 家长区</button></div>'+
    '<div class="grid tiles">'+
-   tile('pinyinMenu','#ef8f3c','🔤','Pinyin','拼音','Sounds & tones')+
-   tile('charsMenu','#3a7bd5','🀄','Characters','汉字','Pictures become words')+
-   tile('speaking','#2f9e63','💬','Speaking','口语','Say it out loud')+
-   tile('books','#e2608a','📖','Stories','绘本','Read with Panda')+
-   tile('songs','#8e5fc0','🎵','Songs','儿歌','Sing & listen')+
+   tile('pinyinMenu','linear-gradient(152deg,#ffb347,#ef7d3c 58%,#d95d26)','🔤','Pinyin','拼音','Sounds & tones')+
+   tile('charsMenu','linear-gradient(152deg,#5ea9ff,#3a7bd5 58%,#2456a6)','🀄','Characters','汉字','Pictures become words')+
+   tile('speaking','linear-gradient(152deg,#4fd18b,#2f9e63 58%,#1c7a4a)','💬','Speaking','口语','Say it out loud')+
+   tile('books','linear-gradient(152deg,#ff9ec4,#e2608a 58%,#c24372)','📖','Stories','绘本','Read with Panda')+
+   tile('songs','linear-gradient(152deg,#b18cff,#8e5fc0 58%,#6a3fa0)','🎵','Songs','儿歌','Sing & listen')+
    '</div>'+
+   '<div class="online-banner"><div class="ob-text">'+
+   '<div class="ob-title">🌐 Online Stories &amp; Rhymes 在线新绘本 · 儿歌</div>'+
+   '<div class="ob-sub">New content without updating the app — tap to download, then it works offline. 不用更新 App 就有新内容，点开下载后没网也能看。</div></div>'+
+   '<button class="btn online-btn" id="onlineStoriesBtn">🌐 Online Stories 在线绘本</button>'+
+   '<button class="btn online-btn" id="onlineRhymesBtn">🎵 Online Rhymes 在线童谣</button></div>'+
    '<div class="row" style="justify-content:center;margin-top:1.6vh"><span class="small-note">Speech speed 语速:</span>'+
    [0.75,1,1.25].map(r=>'<button class="btn small '+(settings.rate===r?'':'grey')+'" data-rate="'+r+'">'+(r<1?'🐢 Slow':r>1?'🐇 Fast':'Normal')+'</button>').join('')+
    (isNative()?'<button class="btn small" id="homeUpdateBtn">🔄 Check for updates 检查更新</button><button class="btn small grey" id="exitBtn">🚪 Exit 退出</button>':'<button class="btn small grey" id="dlBtn">⬇️ Download TV APK 下载电视版</button>')+
    '</div>',{noBack:true,focus:'#planBtn'});
   $('#planBtn').onclick=()=>go('plan');$('#listenBtn').onclick=()=>go('listening');
+  $('#onlineStoriesBtn').onclick=()=>go('books');
+  $('#onlineRhymesBtn').onclick=()=>go('songs');
   $('#weakBtn').onclick=()=>go('weak');$('#parentBtn').onclick=()=>go('parents');
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
   document.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>{settings.rate=parseFloat(b.dataset.rate);save('settings',settings);renderHome()});
@@ -273,7 +315,7 @@ function renderQuiz(kind){
   const rounds=shuffle(pool).slice(0,5);let r=0,firstTry=true,score=0;
   function round(){
     if(r>=rounds.length){
-      chrome('Well done!','太棒了','<div class="panel" style="margin:auto;width:70%"><div style="font-size:12vh">🐼🎉</div>'+
+      chrome('Well done!','太棒了','<div class="panel" style="margin:auto;width:70%"><div class="big-panda">'+PANDA_SVG+'</div><div style="font-size:7vh">🎉</div>'+
        '<div class="en" style="font-size:4vh;font-weight:800">You got '+score+' / '+rounds.length+'</div>'+
        '<div class="row"><button class="btn" id="againBtn">🔁 Play again 再玩一次</button>'+
        '<button class="btn grey" id="homeBtn">🏠 Home 首页</button></div></div>');
@@ -372,13 +414,16 @@ function allMyBooks(){
 function renderBooks(){
   const mine=allMyBooks();
   chrome('Stories','绘本','<div class="scroll">'+
-   '<div class="grid menu-grid">'+
+   '<div class="section-head">📖 Built-in Stories 内置绘本 <span class="badge builtin">✅ In the app · works offline 已在 App 里 · 没网也能看</span></div>'+
+   '<p class="section-note">These stories are already inside the app. 这些绘本已经在 App 里，不用下载。</p>'+
+   '<div class="grid menu-grid section-builtin">'+
    DATA.books.map((b,i)=>menuCard('reader',String(i),b.emoji,b.titleEn,b.titleZh,b.pages.length+' pages')).join('')+
    '</div>'+
-   '<h2 style="font-size:3.4vh">🌐 Online Stories 在线绘本 <span class="small-note">new stories without updating · 不用更新就有新故事</span></h2>'+
+   '<div class="section-head">🌐 Online Stories 在线绘本 <span class="badge online">🌐 ONLINE 在线 · new without updating 不用更新就有新故事</span></div>'+
+   '<p class="section-note">Tap a blue dashed card to download it once — after that it is saved on this device and works offline. 点蓝色虚线卡片下载一次，之后保存在本机，没网也能看。</p>'+
    '<div id="onlineStories"><p class="small-note">Loading… 加载中…</p></div>'+
-   '<h2 style="font-size:3.4vh">📚 My Books 我的绘本</h2>'+
-   (mine.length?'<div class="grid menu-grid">'+mine.map((b,i)=>
+   '<div class="section-head">📚 My Books 我的绘本 <span class="badge mine">📕 Imported by parents 家长导入</span></div>'+
+   (mine.length?'<div class="grid menu-grid section-my">'+mine.map((b,i)=>
      '<button class="card menu-card" data-my="'+i+'"><div class="emoji">📕</div><div class="en">'+esc(b.title)+
      '</div><div class="zh">'+b.pages.length+' pages 页</div></button>').join('')+'</div>'
     :'<p class="small-note">No imported books yet. Parents can import a PDF or photos in the Parents area.<br>还没有导入的书，家长可以在家长区导入 PDF 或照片。</p>')+
@@ -439,10 +484,14 @@ function renderMyReader(book){
 
 /* ---------- songs & listening ---------- */
 function renderSongs(){
-  chrome('Songs & Rhymes','儿歌童谣','<div class="scroll"><div class="grid menu-grid">'+
+  chrome('Songs & Rhymes','儿歌童谣','<div class="scroll">'+
+   '<div class="section-head">🎵 Built-in Rhymes 内置儿歌 <span class="badge builtin">✅ In the app · works offline 已在 App 里 · 没网也能听</span></div>'+
+   '<p class="section-note">These rhymes are already inside the app. 这些儿歌已经在 App 里，不用下载。</p>'+
+   '<div class="grid menu-grid section-builtin">'+
    DATA.songs.map((s,i)=>menuCard('song',String(i),s.emoji,s.titleEn,s.titleZh,s.lines.length+' lines')).join('')+
    '</div>'+
-   '<h2 style="font-size:3.4vh">🌐 Online Rhymes 在线童谣</h2>'+
+   '<div class="section-head">🌐 Online Rhymes 在线童谣 <span class="badge online">🌐 ONLINE 在线 · new without updating 不用更新就有新童谣</span></div>'+
+   '<p class="section-note">Tap a blue dashed card to download it once — after that it is saved on this device and works offline. 点蓝色虚线卡片下载一次，之后保存在本机，没网也能听。</p>'+
    '<div id="onlineRhymes"><p class="small-note">Loading… 加载中…</p></div></div>');
   bindMenu();fillOnline('rhyme','#onlineRhymes');
 }
@@ -470,7 +519,7 @@ function listeningPlaylist(){
 function renderListening(){
   const list=listeningPlaylist();let idx=0,playing=false,shuffleOn=false;
   chrome('Listening','熏听','<div class="panel" style="margin:auto;width:76%">'+
-   '<div style="font-size:11vh">🐼🎧</div><div class="en" id="nowLabel" style="font-size:3.6vh;font-weight:800">Press play · 按播放</div>'+
+   '<div class="big-panda">'+PANDA_SVG+'</div><div style="font-size:6vh">🎧</div><div class="en" id="nowLabel" style="font-size:3.6vh;font-weight:800">Press play · 按播放</div>'+
    '<div class="row" style="justify-content:center">'+
    '<button class="btn grey" id="prevBtn">⏮ Prev</button>'+
    '<button class="btn" id="playBtn">▶️ Play 播放</button>'+
@@ -517,8 +566,10 @@ async function fillOnline(type,sel){
     const list=items.filter(x=>x.type===type);
     $(sel).innerHTML=(list.length?'<div class="grid menu-grid">'+list.map(x=>
       '<button class="card menu-card" data-online="'+esc(x.id)+'"><div class="emoji">'+esc(x.emoji||'📖')+
-      '</div><div class="en">'+esc(x.titleEn)+'</div><div class="zh">'+esc(x.titleZh)+' · '+
-      (saved[x.id]?'✅ Saved 已保存':'⬇️ Tap to download 点开下载')+'</div></button>').join('')+'</div>'
+      '</div><div class="en">'+esc(x.titleEn)+'</div><div class="zh">'+esc(x.titleZh)+
+      (x.level?' · Level '+esc(x.level)+' 第'+esc(x.level)+'级':'')+'</div>'+
+      '<div class="online-pill">🌐 ONLINE 在线 · '+
+      (saved[x.id]?'✅ Saved · works offline 已保存 · 没网也能看':'⬇️ Tap to download 点开下载')+'</div></button>').join('')+'</div>'
       :'<p class="small-note">No online '+(type==='story'?'stories':'rhymes')+' yet · 还没有在线内容</p>')+
       (note?'<p class="small-note">'+esc(note)+'</p>':'');
     document.querySelectorAll('[data-online]').forEach(b=>b.onclick=()=>{
@@ -636,7 +687,7 @@ function renderParents(){
    '<button class="card menu-card" id="soundBtn"><div class="emoji">🔊</div><div class="en">Sound test</div><div class="zh">声音测试</div></button>'+
    '<button class="card menu-card" id="backupBtn"><div class="emoji">💾</div><div class="en">Backup</div><div class="zh">导出/导入备份</div></button>'+
    (isNative()?'':'<button class="card menu-card" id="dlApkBtn"><div class="emoji">⬇️</div><div class="en">Download TV APK</div><div class="zh">下载电视版 APK</div></button>')+
-   '<button class="card menu-card" id="updateBtn"><div class="emoji">🔄</div><div class="en">Check for updates</div><div class="zh">检查更新 v1.1.1</div></button>'+
+   '<button class="card menu-card" id="updateBtn"><div class="emoji">🔄</div><div class="en">Check for updates</div><div class="zh">检查更新 v1.2</div></button>'+
    '</div>'+
    (mine.length?'<h2 style="font-size:3.2vh">My Books 我的绘本</h2>'+mine.map((b,i)=>
      '<div class="plan-step"><span class="ic">📕</span><span class="tx">'+esc(b.title)+' · '+b.pages.length+' pages</span>'+
@@ -663,7 +714,7 @@ function renderParents(){
        {label:'Cancel 取消',cls:'grey',fn:closeDialog}]);
   });
 }
-const APP_VERSION_CODE=4, APP_VERSION='1.1.1';
+const APP_VERSION_CODE=5, APP_VERSION='1.2';
 const UPDATE_URL='https://raw.githubusercontent.com/sddxac/little-panda-chinese/main/releases/version.json';
 const DOWNLOAD_URL='https://github.com/sddxac/little-panda-chinese/releases/latest/download/little-panda-chinese.apk';
 let updateInfo=load('updateInfo',null);
