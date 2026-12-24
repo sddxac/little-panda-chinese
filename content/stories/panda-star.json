@@ -1,0 +1,45 @@
+{
+ "id": "panda-star",
+ "type": "story",
+ "titleEn": "Counting Stars",
+ "titleZh": "数星星",
+ "emoji": "⭐",
+ "pages": [
+  {
+   "zh": "晚上，星星出来了。",
+   "py": "Wǎnshang, xīngxing chūlái le.",
+   "en": "At night, the stars come out.",
+   "emoji": "⭐"
+  },
+  {
+   "zh": "一颗，两颗，三颗。",
+   "py": "Yì kē, liǎng kē, sān kē.",
+   "en": "One, two, three.",
+   "emoji": "🔢"
+  },
+  {
+   "zh": "四颗，五颗。",
+   "py": "Sì kē, wǔ kē.",
+   "en": "Four, five.",
+   "emoji": "✨"
+  },
+  {
+   "zh": "星星太多了！",
+   "py": "Xīngxing tài duō le!",
+   "en": "There are too many stars!",
+   "emoji": "🌌"
+  },
+  {
+   "zh": "小熊猫打哈欠。",
+   "py": "Xiǎo xióngmāo dǎ hāqian.",
+   "en": "Little Panda yawns.",
+   "emoji": "🥱"
+  },
+  {
+   "zh": "晚安，星星。",
+   "py": "Wǎn'ān, xīngxing.",
+   "en": "Goodnight, stars.",
+   "emoji": "😴"
+  }
+ ]
+}
