@@ -1,0 +1,45 @@
+{
+ "id": "panda-river",
+ "type": "story",
+ "titleEn": "By the River",
+ "titleZh": "小河边",
+ "emoji": "🏞️",
+ "pages": [
+  {
+   "zh": "小熊猫来到小河边。",
+   "py": "Xiǎo xióngmāo lái dào xiǎo hé biān.",
+   "en": "Little Panda comes to the river.",
+   "emoji": "🏞️"
+  },
+  {
+   "zh": "水清清的。",
+   "py": "Shuǐ qīngqīng de.",
+   "en": "The water is clear.",
+   "emoji": "💧"
+  },
+  {
+   "zh": "小鱼游来游去。",
+   "py": "Xiǎo yú yóu lái yóu qù.",
+   "en": "Little fish swim about.",
+   "emoji": "🐟"
+  },
+  {
+   "zh": "他扔了一块石头。",
+   "py": "Tā rēng le yí kuài shítou.",
+   "en": "He throws a stone.",
+   "emoji": "🪨"
+  },
+  {
+   "zh": "扑通！",
+   "py": "Pūtōng!",
+   "en": "Splash!",
+   "emoji": "💦"
+  },
+  {
+   "zh": "河边真好玩。",
+   "py": "Hé biān zhēn hǎowán.",
+   "en": "The river is fun.",
+   "emoji": "😄"
+  }
+ ]
+}
