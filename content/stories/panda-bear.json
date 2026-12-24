@@ -1,0 +1,45 @@
+{
+ "id": "panda-bear",
+ "type": "story",
+ "titleEn": "Brown Bear's Honey",
+ "titleZh": "棕熊的蜂蜜",
+ "emoji": "🐻",
+ "pages": [
+  {
+   "zh": "棕熊喜欢蜂蜜。",
+   "py": "Zōngxióng xǐhuan fēngmì.",
+   "en": "Brown Bear loves honey.",
+   "emoji": "🍯"
+  },
+  {
+   "zh": "蜜蜂在花上飞。",
+   "py": "Mìfēng zài huā shang fēi.",
+   "en": "Bees fly over the flowers.",
+   "emoji": "🐝"
+  },
+  {
+   "zh": "棕熊轻轻地走。",
+   "py": "Zōngxióng qīngqīng de zǒu.",
+   "en": "Brown Bear walks quietly.",
+   "emoji": "🐻"
+  },
+  {
+   "zh": "它吃了一口蜂蜜。",
+   "py": "Tā chī le yì kǒu fēngmì.",
+   "en": "It tastes the honey.",
+   "emoji": "😋"
+  },
+  {
+   "zh": "它分给小熊猫一点。",
+   "py": "Tā fēn gěi Xiǎo xióngmāo yìdiǎn.",
+   "en": "It shares some with Little Panda.",
+   "emoji": "🎁"
+  },
+  {
+   "zh": "蜂蜜真甜！",
+   "py": "Fēngmì zhēn tián!",
+   "en": "The honey is so sweet!",
+   "emoji": "🍯"
+  }
+ ]
+}
