@@ -1,0 +1,45 @@
+{
+ "id": "panda-lost",
+ "type": "story",
+ "titleEn": "The Lost Teddy",
+ "titleZh": "找不到小熊了",
+ "emoji": "🧸",
+ "pages": [
+  {
+   "zh": "小熊猫找不到小熊了。",
+   "py": "Xiǎo xióngmāo zhǎo bú dào xiǎoxióng le.",
+   "en": "Little Panda can't find Teddy.",
+   "emoji": "🧸"
+  },
+  {
+   "zh": "在床上吗？没有。",
+   "py": "Zài chuáng shang ma? Méiyǒu.",
+   "en": "On the bed? No.",
+   "emoji": "🛏️"
+  },
+  {
+   "zh": "在椅子下吗？没有。",
+   "py": "Zài yǐzi xià ma? Méiyǒu.",
+   "en": "Under the chair? No.",
+   "emoji": "🪑"
+  },
+  {
+   "zh": "在书包里吗？没有。",
+   "py": "Zài shūbāo lǐ ma? Méiyǒu.",
+   "en": "In the school bag? No.",
+   "emoji": "🎒"
+  },
+  {
+   "zh": "啊，在沙发后面！",
+   "py": "A, zài shāfā hòumiàn!",
+   "en": "Ah, behind the sofa!",
+   "emoji": "🛋️"
+  },
+  {
+   "zh": "找到你了！",
+   "py": "Zhǎodào nǐ le!",
+   "en": "Found you!",
+   "emoji": "🎉"
+  }
+ ]
+}
