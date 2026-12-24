@@ -1,0 +1,46 @@
+{
+ "id": "panda-snow",
+ "type": "story",
+ "titleEn": "Snow Day",
+ "titleZh": "下雪了",
+ "emoji": "⛄",
+ "level": 2,
+ "pages": [
+  {
+   "zh": "下雪了！",
+   "py": "Xià xuě le!",
+   "en": "It is snowing!",
+   "emoji": "❄️"
+  },
+  {
+   "zh": "雪花白白的。",
+   "py": "Xuěhuā báibái de.",
+   "en": "The snowflakes are white.",
+   "emoji": "🌨️"
+  },
+  {
+   "zh": "小熊猫戴上手套。",
+   "py": "Xiǎo xióngmāo dài shàng shǒutào.",
+   "en": "Little Panda puts on his gloves.",
+   "emoji": "🧤"
+  },
+  {
+   "zh": "他堆了一个雪人。",
+   "py": "Tā duī le yí gè xuěrén.",
+   "en": "He builds a snowman.",
+   "emoji": "⛄"
+  },
+  {
+   "zh": "雪人有胡萝卜鼻子。",
+   "py": "Xuěrén yǒu húluóbo bízi.",
+   "en": "The snowman has a carrot nose.",
+   "emoji": "🥕"
+  },
+  {
+   "zh": "回家喝热汤。",
+   "py": "Huí jiā hē rè tāng.",
+   "en": "Home for hot soup.",
+   "emoji": "🍲"
+  }
+ ]
+}
