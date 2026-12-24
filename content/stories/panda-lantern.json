@@ -1,0 +1,45 @@
+{
+ "id": "panda-lantern",
+ "type": "story",
+ "titleEn": "Lantern Festival",
+ "titleZh": "元宵节",
+ "emoji": "🏮",
+ "pages": [
+  {
+   "zh": "今天是元宵节。",
+   "py": "Jīntiān shì Yuánxiāo jié.",
+   "en": "Today is the Lantern Festival.",
+   "emoji": "🏮"
+  },
+  {
+   "zh": "小熊猫做灯笼。",
+   "py": "Xiǎo xióngmāo zuò dēnglong.",
+   "en": "Little Panda makes a lantern.",
+   "emoji": "🏮"
+  },
+  {
+   "zh": "灯笼是红色的。",
+   "py": "Dēnglong shì hóngsè de.",
+   "en": "The lantern is red.",
+   "emoji": "🔴"
+  },
+  {
+   "zh": "晚上灯笼亮了。",
+   "py": "Wǎnshang dēnglong liàng le.",
+   "en": "At night the lantern glows.",
+   "emoji": "✨"
+  },
+  {
+   "zh": "一家人吃汤圆。",
+   "py": "Yì jiā rén chī tāngyuán.",
+   "en": "The family eats sweet rice balls.",
+   "emoji": "🍡"
+  },
+  {
+   "zh": "汤圆甜甜的。",
+   "py": "Tāngyuán tiántián de.",
+   "en": "The rice balls are sweet.",
+   "emoji": "😋"
+  }
+ ]
+}
