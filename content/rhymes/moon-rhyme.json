@@ -1,0 +1,30 @@
+{
+ "id": "moon-rhyme",
+ "type": "rhyme",
+ "titleEn": "Moon Rhyme",
+ "titleZh": "月亮谣",
+ "emoji": "🌙",
+ "level": 1,
+ "lines": [
+  {
+   "zh": "月亮圆圆挂天上。",
+   "py": "Yuèliang yuányuán guà tiān shang.",
+   "en": "The round moon hangs in the sky."
+  },
+  {
+   "zh": "星星眨眼亮晶晶。",
+   "py": "Xīngxing zhǎyǎn liàngjīngjīng.",
+   "en": "The stars twinkle bright."
+  },
+  {
+   "zh": "小熊猫，睡觉觉。",
+   "py": "Xiǎo xióngmāo, shuì jiàojiào.",
+   "en": "Little Panda, time to sleep."
+  },
+  {
+   "zh": "做个好梦甜甜甜。",
+   "py": "Zuò gè hǎo mèng tiántiántián.",
+   "en": "Have a sweet, sweet dream."
+  }
+ ]
+}
