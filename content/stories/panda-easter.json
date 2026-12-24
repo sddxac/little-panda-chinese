@@ -1,0 +1,45 @@
+{
+ "id": "panda-easter",
+ "type": "story",
+ "titleEn": "Easter Eggs",
+ "titleZh": "复活节彩蛋",
+ "emoji": "🥚",
+ "pages": [
+  {
+   "zh": "今天是复活节。",
+   "py": "Jīntiān shì Fùhuójié.",
+   "en": "Today is Easter.",
+   "emoji": "🐣"
+  },
+  {
+   "zh": "花园里藏着彩蛋。",
+   "py": "Huāyuán lǐ cángzhe cǎidàn.",
+   "en": "Eggs are hidden in the garden.",
+   "emoji": "🌷"
+  },
+  {
+   "zh": "小熊猫找呀找。",
+   "py": "Xiǎo xióngmāo zhǎo ya zhǎo.",
+   "en": "Little Panda searches.",
+   "emoji": "🔍"
+  },
+  {
+   "zh": "找到一个红色的！",
+   "py": "Zhǎodào yí gè hóngsè de!",
+   "en": "Found a red one!",
+   "emoji": "🥚"
+  },
+  {
+   "zh": "又找到一个蓝色的！",
+   "py": "Yòu zhǎodào yí gè lánsè de!",
+   "en": "Found a blue one too!",
+   "emoji": "💙"
+  },
+  {
+   "zh": "篮子满了。",
+   "py": "Lánzi mǎn le.",
+   "en": "The basket is full.",
+   "emoji": "🧺"
+  }
+ ]
+}
