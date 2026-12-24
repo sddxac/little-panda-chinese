@@ -1,0 +1,45 @@
+{
+ "id": "panda-wind",
+ "type": "story",
+ "titleEn": "The Wind",
+ "titleZh": "风来了",
+ "emoji": "🍃",
+ "pages": [
+  {
+   "zh": "风来了。",
+   "py": "Fēng lái le.",
+   "en": "The wind comes.",
+   "emoji": "🍃"
+  },
+  {
+   "zh": "树叶沙沙响。",
+   "py": "Shùyè shāshā xiǎng.",
+   "en": "The leaves rustle.",
+   "emoji": "🌳"
+  },
+  {
+   "zh": "小熊猫的帽子飞了。",
+   "py": "Xiǎo xióngmāo de màozi fēi le.",
+   "en": "Little Panda's hat flies off.",
+   "emoji": "🧢"
+  },
+  {
+   "zh": "他追呀追。",
+   "py": "Tā zhuī ya zhuī.",
+   "en": "He chases it.",
+   "emoji": "🏃"
+  },
+  {
+   "zh": "他抓住帽子了。",
+   "py": "Tā zhuāzhù màozi le.",
+   "en": "He catches the hat.",
+   "emoji": "🎉"
+  },
+  {
+   "zh": "风停了。",
+   "py": "Fēng tíng le.",
+   "en": "The wind stops.",
+   "emoji": "😊"
+  }
+ ]
+}
