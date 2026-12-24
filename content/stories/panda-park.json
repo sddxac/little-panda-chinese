@@ -1,0 +1,46 @@
+{
+ "id": "panda-park",
+ "type": "story",
+ "titleEn": "At the Park",
+ "titleZh": "公园里",
+ "emoji": "🛝",
+ "level": 1,
+ "pages": [
+  {
+   "zh": "小熊猫去公园。",
+   "py": "Xiǎo xióngmāo qù gōngyuán.",
+   "en": "Little Panda goes to the park.",
+   "emoji": "🌳"
+  },
+  {
+   "zh": "他玩滑梯。",
+   "py": "Tā wán huátī.",
+   "en": "He plays on the slide.",
+   "emoji": "🛝"
+  },
+  {
+   "zh": "他荡秋千。",
+   "py": "Tā dàng qiūqiān.",
+   "en": "He swings on the swing.",
+   "emoji": "🎠"
+  },
+  {
+   "zh": "小鸟在唱歌。",
+   "py": "Xiǎoniǎo zài chànggē.",
+   "en": "The little bird is singing.",
+   "emoji": "🐦"
+  },
+  {
+   "zh": "他和朋友踢球。",
+   "py": "Tā hé péngyou tī qiú.",
+   "en": "He kicks a ball with his friend.",
+   "emoji": "⚽"
+  },
+  {
+   "zh": "玩得真开心！",
+   "py": "Wán de zhēn kāixīn!",
+   "en": "What fun playing!",
+   "emoji": "😄"
+  }
+ ]
+}
