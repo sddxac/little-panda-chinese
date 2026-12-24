@@ -1,0 +1,45 @@
+{
+ "id": "panda-duck",
+ "type": "story",
+ "titleEn": "Five Little Ducks",
+ "titleZh": "五只小鸭子",
+ "emoji": "🦆",
+ "pages": [
+  {
+   "zh": "五只小鸭子去游泳。",
+   "py": "Wǔ zhī xiǎo yāzi qù yóuyǒng.",
+   "en": "Five little ducks go swimming.",
+   "emoji": "🦆"
+  },
+  {
+   "zh": "一只鸭子游远了。",
+   "py": "Yì zhī yāzi yóu yuǎn le.",
+   "en": "One duck swims far away.",
+   "emoji": "🌊"
+  },
+  {
+   "zh": "妈妈叫：回来！",
+   "py": "Māma jiào: huílái!",
+   "en": "Mum calls: come back!",
+   "emoji": "📣"
+  },
+  {
+   "zh": "四只鸭子回来了。",
+   "py": "Sì zhī yāzi huílái le.",
+   "en": "Four ducks come back.",
+   "emoji": "🦆"
+  },
+  {
+   "zh": "最后一只也回来了。",
+   "py": "Zuìhòu yì zhī yě huílái le.",
+   "en": "The last one comes back too.",
+   "emoji": "🎉"
+  },
+  {
+   "zh": "五只鸭子在一起。",
+   "py": "Wǔ zhī yāzi zài yìqǐ.",
+   "en": "All five ducks are together.",
+   "emoji": "❤️"
+  }
+ ]
+}
