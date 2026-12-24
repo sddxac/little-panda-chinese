@@ -1,0 +1,45 @@
+{
+ "id": "panda-mountain",
+ "type": "story",
+ "titleEn": "Climbing the Hill",
+ "titleZh": "爬山",
+ "emoji": "⛰️",
+ "pages": [
+  {
+   "zh": "今天去爬山。",
+   "py": "Jīntiān qù pá shān.",
+   "en": "Today we climb the hill.",
+   "emoji": "⛰️"
+  },
+  {
+   "zh": "小熊猫走在前面。",
+   "py": "Xiǎo xióngmāo zǒu zài qiánmiàn.",
+   "en": "Little Panda walks in front.",
+   "emoji": "🚶"
+  },
+  {
+   "zh": "他有点累了。",
+   "py": "Tā yǒudiǎn lèi le.",
+   "en": "He is a bit tired.",
+   "emoji": "😮‍💨"
+  },
+  {
+   "zh": "他喝了一口水。",
+   "py": "Tā hē le yì kǒu shuǐ.",
+   "en": "He drinks some water.",
+   "emoji": "💧"
+  },
+  {
+   "zh": "到山顶了！",
+   "py": "Dào shāndǐng le!",
+   "en": "We are at the top!",
+   "emoji": "🏆"
+  },
+  {
+   "zh": "风景真美。",
+   "py": "Fēngjǐng zhēn měi.",
+   "en": "The view is beautiful.",
+   "emoji": "🌄"
+  }
+ ]
+}
