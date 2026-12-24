@@ -1,0 +1,46 @@
+{
+ "id": "panda-birthday",
+ "type": "story",
+ "titleEn": "Happy Birthday",
+ "titleZh": "生日快乐",
+ "emoji": "🎂",
+ "level": 2,
+ "pages": [
+  {
+   "zh": "今天是小熊猫的生日。",
+   "py": "Jīntiān shì Xiǎo xióngmāo de shēngrì.",
+   "en": "Today is Little Panda's birthday.",
+   "emoji": "🎂"
+  },
+  {
+   "zh": "他五岁了。",
+   "py": "Tā wǔ suì le.",
+   "en": "He is five years old.",
+   "emoji": "5️⃣"
+  },
+  {
+   "zh": "朋友们都来了。",
+   "py": "Péngyoumen dōu lái le.",
+   "en": "All his friends have come.",
+   "emoji": "🎉"
+  },
+  {
+   "zh": "蛋糕上有五根蜡烛。",
+   "py": "Dàngāo shàng yǒu wǔ gēn làzhú.",
+   "en": "There are five candles on the cake.",
+   "emoji": "🕯️"
+  },
+  {
+   "zh": "他许了一个愿。",
+   "py": "Tā xǔ le yí gè yuàn.",
+   "en": "He makes a wish.",
+   "emoji": "🌟"
+  },
+  {
+   "zh": "大家一起唱生日歌。",
+   "py": "Dàjiā yìqǐ chàng shēngrì gē.",
+   "en": "Everyone sings the birthday song together.",
+   "emoji": "🎵"
+  }
+ ]
+}
