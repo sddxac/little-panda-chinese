@@ -1,0 +1,45 @@
+{
+ "id": "panda-haircut",
+ "type": "story",
+ "titleEn": "A Haircut",
+ "titleZh": "剪头发",
+ "emoji": "💇",
+ "pages": [
+  {
+   "zh": "小熊猫的头发长了。",
+   "py": "Xiǎo xióngmāo de tóufa cháng le.",
+   "en": "Little Panda's hair is long.",
+   "emoji": "💇"
+  },
+  {
+   "zh": "妈妈带他去剪头发。",
+   "py": "Māma dài tā qù jiǎn tóufa.",
+   "en": "Mum takes him for a haircut.",
+   "emoji": "✂️"
+  },
+  {
+   "zh": "他坐在椅子上。",
+   "py": "Tā zuò zài yǐzi shang.",
+   "en": "He sits on the chair.",
+   "emoji": "🪑"
+  },
+  {
+   "zh": "咔嚓，咔嚓。",
+   "py": "Kāchā, kāchā.",
+   "en": "Snip, snip.",
+   "emoji": "✂️"
+  },
+  {
+   "zh": "头发短了。",
+   "py": "Tóufa duǎn le.",
+   "en": "His hair is short now.",
+   "emoji": "😊"
+  },
+  {
+   "zh": "真帅！",
+   "py": "Zhēn shuài!",
+   "en": "So smart!",
+   "emoji": "⭐"
+  }
+ ]
+}
