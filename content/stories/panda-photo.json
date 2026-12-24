@@ -1,0 +1,45 @@
+{
+ "id": "panda-photo",
+ "type": "story",
+ "titleEn": "Family Photo",
+ "titleZh": "全家福",
+ "emoji": "📷",
+ "pages": [
+  {
+   "zh": "今天拍全家福。",
+   "py": "Jīntiān pāi quánjiāfú.",
+   "en": "Today we take a family photo.",
+   "emoji": "📷"
+  },
+  {
+   "zh": "爸爸妈妈站中间。",
+   "py": "Bàba māma zhàn zhōngjiān.",
+   "en": "Dad and Mum stand in the middle.",
+   "emoji": "👨‍👩‍👦"
+  },
+  {
+   "zh": "爷爷奶奶坐前面。",
+   "py": "Yéye nǎinai zuò qiánmiàn.",
+   "en": "Grandpa and Grandma sit in front.",
+   "emoji": "👴"
+  },
+  {
+   "zh": "小熊猫笑一笑。",
+   "py": "Xiǎo xióngmāo xiào yi xiào.",
+   "en": "Little Panda smiles.",
+   "emoji": "😄"
+  },
+  {
+   "zh": "一、二、三，茄子！",
+   "py": "Yī, èr, sān, qiézi!",
+   "en": "One, two, three, cheese!",
+   "emoji": "📸"
+  },
+  {
+   "zh": "照片真好看。",
+   "py": "Zhàopiàn zhēn hǎokàn.",
+   "en": "The photo is lovely.",
+   "emoji": "🖼️"
+  }
+ ]
+}
