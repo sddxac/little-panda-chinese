@@ -1,0 +1,45 @@
+{
+ "id": "panda-bird",
+ "type": "story",
+ "titleEn": "Birds Sing",
+ "titleZh": "小鸟唱歌",
+ "emoji": "🐦",
+ "pages": [
+  {
+   "zh": "早上，小鸟唱歌。",
+   "py": "Zǎoshang, xiǎoniǎo chànggē.",
+   "en": "In the morning, birds sing.",
+   "emoji": "🐦"
+  },
+  {
+   "zh": "小熊猫听见了。",
+   "py": "Xiǎo xióngmāo tīngjiàn le.",
+   "en": "Little Panda hears them.",
+   "emoji": "👂"
+  },
+  {
+   "zh": "一只鸟是红色的。",
+   "py": "Yì zhī niǎo shì hóngsè de.",
+   "en": "One bird is red.",
+   "emoji": "🔴"
+  },
+  {
+   "zh": "一只鸟是蓝色的。",
+   "py": "Yì zhī niǎo shì lánsè de.",
+   "en": "One bird is blue.",
+   "emoji": "🔵"
+  },
+  {
+   "zh": "小鸟飞上天。",
+   "py": "Xiǎoniǎo fēi shàng tiān.",
+   "en": "The birds fly into the sky.",
+   "emoji": "☁️"
+  },
+  {
+   "zh": "再见，小鸟！",
+   "py": "Zàijiàn, xiǎoniǎo!",
+   "en": "Goodbye, birds!",
+   "emoji": "👋"
+  }
+ ]
+}
