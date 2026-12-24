@@ -1,0 +1,29 @@
+{
+ "id": "newyear-rhyme",
+ "type": "rhyme",
+ "titleEn": "New Year Song",
+ "titleZh": "新年好",
+ "emoji": "🎉",
+ "lines": [
+  {
+   "zh": "新年好，新年好。",
+   "py": "Xīnnián hǎo, xīnnián hǎo.",
+   "en": "Happy New Year, happy New Year."
+  },
+  {
+   "zh": "穿新衣，戴新帽。",
+   "py": "Chuān xīn yī, dài xīn mào.",
+   "en": "Wear new clothes, wear a new hat."
+  },
+  {
+   "zh": "见了朋友问声好。",
+   "py": "Jiàn le péngyou wèn shēng hǎo.",
+   "en": "Say hello to your friends."
+  },
+  {
+   "zh": "大家一起哈哈笑。",
+   "py": "Dàjiā yìqǐ hāhā xiào.",
+   "en": "Everyone laughs together."
+  }
+ ]
+}
