@@ -1,0 +1,30 @@
+{
+ "id": "body-song",
+ "type": "rhyme",
+ "titleEn": "My Body",
+ "titleZh": "身体歌",
+ "emoji": "🙆",
+ "level": 1,
+ "lines": [
+  {
+   "zh": "摸摸头，拍拍手。",
+   "py": "Mō mo tóu, pāi pai shǒu.",
+   "en": "Touch your head, clap your hands."
+  },
+  {
+   "zh": "扭扭腰，跺跺脚。",
+   "py": "Niǔ niu yāo, duò duo jiǎo.",
+   "en": "Wiggle your waist, stomp your feet."
+  },
+  {
+   "zh": "眨眨眼，笑一笑。",
+   "py": "Zhǎ zha yǎn, xiào yi xiào.",
+   "en": "Blink your eyes, give a smile."
+  },
+  {
+   "zh": "我的身体真棒！",
+   "py": "Wǒ de shēntǐ zhēn bàng!",
+   "en": "My body is great!"
+  }
+ ]
+}
