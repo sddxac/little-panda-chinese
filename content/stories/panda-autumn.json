@@ -1,0 +1,45 @@
+{
+ "id": "panda-autumn",
+ "type": "story",
+ "titleEn": "Autumn Leaves",
+ "titleZh": "秋天的叶子",
+ "emoji": "🍂",
+ "pages": [
+  {
+   "zh": "秋天来了。",
+   "py": "Qiūtiān lái le.",
+   "en": "Autumn is here.",
+   "emoji": "🍂"
+  },
+  {
+   "zh": "叶子是黄色的。",
+   "py": "Yèzi shì huángsè de.",
+   "en": "The leaves are yellow.",
+   "emoji": "🟡"
+  },
+  {
+   "zh": "叶子是红色的。",
+   "py": "Yèzi shì hóngsè de.",
+   "en": "The leaves are red.",
+   "emoji": "🔴"
+  },
+  {
+   "zh": "叶子落下来。",
+   "py": "Yèzi luò xiàlái.",
+   "en": "The leaves fall down.",
+   "emoji": "🍁"
+  },
+  {
+   "zh": "小熊猫踩叶子。",
+   "py": "Xiǎo xióngmāo cǎi yèzi.",
+   "en": "Little Panda steps on the leaves.",
+   "emoji": "👟"
+  },
+  {
+   "zh": "沙沙沙，真好听。",
+   "py": "Shā shā shā, zhēn hǎotīng.",
+   "en": "Crunch, crunch — what a nice sound.",
+   "emoji": "🎵"
+  }
+ ]
+}
