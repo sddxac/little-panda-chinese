@@ -1,0 +1,30 @@
+{
+ "id": "fruit-rhyme",
+ "type": "rhyme",
+ "titleEn": "Fruit Rhyme",
+ "titleZh": "水果谣",
+ "emoji": "🍎",
+ "level": 1,
+ "lines": [
+  {
+   "zh": "苹果红，香蕉黄。",
+   "py": "Píngguǒ hóng, xiāngjiāo huáng.",
+   "en": "Apples are red, bananas yellow."
+  },
+  {
+   "zh": "葡萄紫，西瓜绿。",
+   "py": "Pútao zǐ, xīguā lǜ.",
+   "en": "Grapes are purple, melons green."
+  },
+  {
+   "zh": "吃水果，身体棒。",
+   "py": "Chī shuǐguǒ, shēntǐ bàng.",
+   "en": "Eat fruit, grow strong."
+  },
+  {
+   "zh": "每天一个，笑哈哈。",
+   "py": "Měitiān yí gè, xiào hāhā.",
+   "en": "One a day, hooray!"
+  }
+ ]
+}
