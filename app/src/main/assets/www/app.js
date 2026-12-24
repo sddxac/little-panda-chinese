@@ -1,9 +1,10 @@
 'use strict';
-/* Little Panda Chinese v1.3 — English-guided Chinese for overseas kids.
+/* Little Panda Chinese v1.3.1 — English-guided Chinese for overseas kids.
    Patterns (D-pad focus, safe margins, stars/plan/break) reused from
    Kids Learning Park; all content original/open-licensed (CREDITS.md). */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cleanTitle=t=>{let s=String(t||'').replace(/\.[A-Za-z0-9]+$/,'').replace(/[_\-]+/g,' ').replace(/\s+/g,' ').trim();s=s.replace(/\s+[0-9a-f]{8,}(\s+[0-9a-f]{4,})*$/i,'').replace(/\s+\d{10,}$/,'').trim();return s||'My Book'};
 const isNative=()=>!!(window.AndroidBridge&&window.AndroidBridge.isNative&&window.AndroidBridge.isNative());
 const today=()=>new Date().toISOString().slice(0,10);
 function load(k,d){try{const v=localStorage.getItem('lpc-'+k);return v?JSON.parse(v):d}catch(e){return d}}
@@ -11,7 +12,7 @@ function save(k,v){try{localStorage.setItem('lpc-'+k,JSON.stringify(v))}catch(e)
 let stars=load('stars',0), progress=load('progress',{}), settings=Object.assign({pinyin:true,breakMin:15,rate:1},load('settings',{}));
 let planDone=load('planDone',{}); if(planDone.date!==today())planDone={date:today(),steps:{}};
 let myBooksWeb=load('myBooksWeb',[]);
-let screen='home', navStack=[], overlayOpen=false, breakTimer=null, activeSec=0, lastTick=Date.now();
+let screen='home', navStack=[], overlayOpen=false, screenGen=0, dialogLock=null, breakTimer=null, activeSec=0, lastTick=Date.now();
 let audioQueue=[], audioCb=null, audioGen=0;
 
 function toast(msg,ms){const t=$('#toast');t.innerHTML='<div class="toast">'+esc(msg)+'</div>';clearTimeout(t._h);t._h=setTimeout(()=>t.innerHTML='',ms||2600)}
@@ -49,7 +50,7 @@ const sayZh=t=>({text:t,lang:'zh'}), sayEn=t=>({text:t,lang:'en'});
 
 /* ---------- focus / D-pad ---------- */
 function focusables(){const root=overlayOpen?$('#overlay'):$('#app');
-  return Array.from(root.querySelectorAll('button:not([disabled]),input:not([disabled])')).filter(el=>el.offsetParent!==null||el===document.activeElement)}
+  return Array.from(root.querySelectorAll('button:not([disabled]),input:not([disabled]),[tabindex="0"]')).filter(el=>el.offsetParent!==null||el===document.activeElement)}
 function setFocus(el){document.querySelectorAll('.focused').forEach(e=>e.classList.remove('focused'));
   if(el){el.classList.add('focused');el.focus({preventScroll:true});
     el.scrollIntoView({block:'nearest',inline:'nearest'})}}
@@ -61,6 +62,12 @@ document.addEventListener('keydown',e=>{
   if(k==='Enter'||k===' '){const f=document.querySelector('.focused');if(f){e.preventDefault();f.click()}return}
   const dirs={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};
   if(!dirs[k])return;e.preventDefault();
+  const foc=document.querySelector('.focused');
+  if(foc&&foc.classList.contains('scrollable')&&(k==='ArrowDown'||k==='ArrowUp')){
+    const max=foc.scrollHeight-foc.clientHeight;
+    if(max>4){const before=foc.scrollTop;
+      foc.scrollTop=Math.max(0,Math.min(max,before+(k==='ArrowDown'?1:-1)*foc.clientHeight*.55));
+      if(foc.scrollTop!==before)return}}
   const els=focusables();if(!els.length)return;
   const cur=document.querySelector('.focused')||els[0];const r=cur.getBoundingClientRect();
   const cx=r.left+r.width/2,cy=r.top+r.height/2;let best=null,bestScore=1e18;
@@ -85,14 +92,14 @@ function go(name,arg){navStack.push({name:screen,arg:curArg});render(name,arg)}
 let curArg=null;
 
 /* ---------- dialog ---------- */
-function dialog(title,html,buttons){
-  overlayOpen=true;
+function dialog(title,html,buttons,opts){
+  overlayOpen=true;dialogLock=(opts&&opts.onCancel)||null;
   $('#overlay').innerHTML='<div class="overlay"><div class="dialog"><h2>'+esc(title)+'</h2>'+html+
     '<div>'+buttons.map((b,i)=>'<button class="btn '+(b.cls||'')+'" data-dlg="'+i+'">'+esc(b.label)+'</button>').join('')+'</div></div></div>';
   buttons.forEach((b,i)=>{document.querySelector('[data-dlg="'+i+'"]').onclick=()=>b.fn&&b.fn()});
   focusFirst('[data-dlg="0"]');
 }
-function closeDialog(){overlayOpen=false;$('#overlay').innerHTML='';focusFirst()}
+function closeDialog(force){if(dialogLock&&!force){dialogLock();return}dialogLock=null;overlayOpen=false;$('#overlay').innerHTML='';focusFirst()}
 
 /* ---------- break reminder ---------- */
 setInterval(()=>{const now=Date.now();const dt=Math.min(35,(now-lastTick)/1000);lastTick=now;
@@ -338,7 +345,7 @@ function renderQuiz(kind){
       const x=opts[+b.dataset.i];
       if(x===target){b.classList.add('right');record(target.key,firstTry);if(firstTry)score++;
         $('#fb').textContent='✅ Yes! 对了！';
-        speak([clip('ui-yes.mp3'),clip(target.clip)],()=>setTimeout(()=>{r++;round()},350));
+        speak([clip('ui-yes.mp3'),clip(target.clip)],()=>setTimeout(()=>{if(screen==='quiz'){r++;round()}},350));
       }else{b.classList.add('wrong');b.disabled=true;firstTry=false;
         $('#fb').textContent='💪 Try again! 再试试！';speak([clip('ui-tryagain.mp3')]);
         const els=focusables();if(els.length)setFocus(els.find(e=>e.classList.contains('opt'))||els[0])}
@@ -425,7 +432,7 @@ function renderBooks(){
    '<div id="onlineStories"><p class="small-note">Loading… 加载中…</p></div>'+
    '<div class="section-head">📚 My Books 我的绘本 <span class="badge mine">📕 Imported by parents 家长导入</span></div>'+
    (mine.length?'<div class="grid menu-grid section-my">'+mine.map((b,i)=>
-     '<button class="card menu-card" data-my="'+i+'"><div class="emoji">📕</div><div class="en">'+esc(b.title)+
+     '<button class="card menu-card" data-my="'+i+'"><div class="emoji">📕</div><div class="en">'+esc(cleanTitle(b.title))+
      '</div><div class="zh">'+b.pages.length+' pages 页</div></button>').join('')+'</div>'
     :'<p class="small-note">No imported books yet. Parents can import a PDF or photos in the Parents area.<br>还没有导入的书，家长可以在家长区导入 PDF 或照片。</p>')+
    '</div>');
@@ -433,12 +440,12 @@ function renderBooks(){
   document.querySelectorAll('[data-my]').forEach(b=>b.onclick=()=>go('myReader',mine[+b.dataset.my]));
 }
 function renderReader(bookIdx){
-  const b=DATA.books[bookIdx];let page=0,auto=false;
+  const gen=screenGen;const b=DATA.books[bookIdx];let page=0,auto=false;
   function show(){
     const p=b.pages[page];
     chrome(b.titleEn,b.titleZh,
      '<div class="reader"><div class="scene">'+p.emoji+'</div>'+
-     '<div class="page-text"><div class="zh">'+esc(p.zh)+'</div>'+
+     '<div class="page-text scrollable" tabindex="0"><div class="zh">'+esc(p.zh)+'</div>'+
      (settings.pinyin?'<div class="py">'+esc(p.py)+'</div>':'')+
      '<div class="en">'+esc(p.en)+'</div>'+
      '<div class="small-note">Page '+(page+1)+' / '+b.pages.length+'</div></div></div>'+
@@ -448,33 +455,35 @@ function renderReader(bookIdx){
      '<button class="btn pink" id="autoBtn">🔁 Auto-turn 自动翻页: '+(auto?'On 开':'Off 关')+'</button>'+
      '<button class="btn grey" id="nextBtn">Next 下一页 ➡</button></div>',{focus:'#readBtn'});
     const read=()=>speak([clip('book-'+bookIdx+'-'+page+'.mp3')],()=>{
-      if(auto&&page<b.pages.length-1)setTimeout(()=>{page++;show()},700);
+      if(auto&&page<b.pages.length-1)setTimeout(()=>{if(gen===screenGen){page++;show()}},700);
       if(page===b.pages.length-1)markPlan('book')});
     $('#readBtn').onclick=read;
     $('#prevBtn').onclick=()=>{if(page>0){page--;show()}};
     $('#nextBtn').onclick=()=>{if(page<b.pages.length-1){page++;show()}else markPlan('book')};
     $('#pyBtn').onclick=()=>{settings.pinyin=!settings.pinyin;save('settings',settings);show()};
     $('#autoBtn').onclick=()=>{auto=!auto;show();if(auto)read()};
-    setTimeout(read,300);
+    setTimeout(()=>{if(gen===screenGen)read()},300);
   }
   show();
 }
 function renderMyReader(book){
-  let page=0,auto=false;
+  const gen=screenGen;let page=0,auto=false;
   function imgSrc(p){return book.source==='native'
     ?'https://littlepanda.local/mybooks/'+book.id+'/'+p.img:p.img}
   function show(){
     const p=book.pages[page];
-    chrome(book.title,'我的绘本',
+    chrome(cleanTitle(book.title),'我的绘本',
      '<div class="reader"><div class="scene"><img src="'+esc(imgSrc(p))+'" alt=""></div>'+
-     '<div class="page-text"><div class="zh" style="font-size:3.6vh">'+esc(p.text||'（这一页没有文字 No text on this page）')+'</div>'+
+     '<div class="page-text scrollable" tabindex="0"><div class="zh" style="font-size:3.6vh">'+esc(p.text||'（这一页没有文字 No text on this page）')+'</div>'+
      '<div class="small-note">Page '+(page+1)+' / '+book.pages.length+'</div></div></div>'+
      '<div class="controls"><button class="btn grey" id="prevBtn">⬅ Prev 上一页</button>'+
      '<button class="btn" id="readBtn">🔊 Read to me 读给我听</button>'+
      '<button class="btn pink" id="autoBtn">🔁 Auto-turn 自动翻页: '+(auto?'On 开':'Off 关')+'</button>'+
-     '<button class="btn grey" id="nextBtn">Next 下一页 ➡</button></div>',{focus:'#readBtn'});
+     '<button class="btn grey" id="nextBtn">Next 下一页 ➡</button>'+
+     '<button class="btn pink" id="delBookBtn">🗑 Delete 删除这本书</button></div>',{focus:'#readBtn'});
+    $('#delBookBtn').onclick=()=>confirmDeleteBook(book,()=>{navStack=[];render('books')});
     const read=()=>{if(p.text)speak([sayZh(p.text)],()=>{
-      if(auto&&page<book.pages.length-1)setTimeout(()=>{page++;show()},700)})};
+      if(auto&&page<book.pages.length-1)setTimeout(()=>{if(gen===screenGen){page++;show()}},700)})};
     $('#readBtn').onclick=read;
     $('#prevBtn').onclick=()=>{if(page>0){page--;show()}};
     $('#nextBtn').onclick=()=>{if(page<book.pages.length-1){page++;show()}};
@@ -630,12 +639,12 @@ async function openOnlineItem(item){
   }catch(e){toast('Download failed (offline?) 下载失败，可能没网')}
 }
 function renderOnlineReader(b){
-  let page=0,auto=false;
+  const gen=screenGen;let page=0,auto=false;
   function show(){
     const p=b.pages[page];
     chrome(b.titleEn,b.titleZh,
      '<div class="reader"><div class="scene">'+esc(p.emoji||b.emoji||'📖')+'</div>'+
-     '<div class="page-text"><div class="zh">'+esc(p.zh)+'</div>'+
+     '<div class="page-text scrollable" tabindex="0"><div class="zh">'+esc(p.zh)+'</div>'+
      (settings.pinyin&&p.py?'<div class="py">'+esc(p.py)+'</div>':'')+
      '<div class="en">'+esc(p.en||'')+'</div>'+
      '<div class="small-note">🌐 Online story · saved on this device 已保存在本机 · Page '+(page+1)+' / '+b.pages.length+'</div></div></div>'+
@@ -645,14 +654,14 @@ function renderOnlineReader(b){
      '<button class="btn pink" id="autoBtn">🔁 Auto-turn 自动翻页: '+(auto?'On 开':'Off 关')+'</button>'+
      '<button class="btn grey" id="nextBtn">Next 下一页 ➡</button></div>',{focus:'#readBtn'});
     const read=()=>speak([sayZh(p.zh)],()=>{
-      if(auto&&page<b.pages.length-1)setTimeout(()=>{page++;show()},700);
+      if(auto&&page<b.pages.length-1)setTimeout(()=>{if(gen===screenGen){page++;show()}},700);
       if(page===b.pages.length-1)markPlan('book')});
     $('#readBtn').onclick=read;
     $('#prevBtn').onclick=()=>{if(page>0){page--;show()}};
     $('#nextBtn').onclick=()=>{if(page<b.pages.length-1){page++;show()}else markPlan('book')};
     $('#pyBtn').onclick=()=>{settings.pinyin=!settings.pinyin;save('settings',settings);show()};
     $('#autoBtn').onclick=()=>{auto=!auto;show();if(auto)read()};
-    setTimeout(read,300);
+    setTimeout(()=>{if(gen===screenGen)read()},300);
   }
   show();
 }
@@ -688,6 +697,16 @@ function renderWeak(){
     const x=weak[+b.dataset.i];speak([clip(x.clip)]);record(x.key,true)});
 }
 
+function confirmDeleteBook(book,after){
+  const a=3+Math.floor(Math.random()*6),b=3+Math.floor(Math.random()*6);
+  dialog('Delete book? 删除绘本？','<p>'+esc(cleanTitle(book.title))+'</p><p>Grown-ups: what is '+a+' × '+b+' ? 家长验证</p>',
+   shuffle([a*b,a*b+a,a*b-b]).map(v=>({label:String(v),cls:v===a*b?'pink':'grey',fn:()=>{
+     if(v!==a*b){toast('Try again · 再试试');return}
+     closeDialog();stopAudio();
+     if(book.source==='native'){window.__bookDeleted=after;AndroidBridge.deleteMyBook(book.id)}
+     else{myBooksWeb=myBooksWeb.filter(x=>x.id!==book.id);save('myBooksWeb',myBooksWeb);after()}
+   }})));
+}
 /* ---------- parents ---------- */
 let parentUnlocked=false;
 function renderParents(){
@@ -713,10 +732,10 @@ function renderParents(){
    '<button class="card menu-card" id="soundBtn"><div class="emoji">🔊</div><div class="en">Sound test</div><div class="zh">声音测试</div></button>'+
    '<button class="card menu-card" id="backupBtn"><div class="emoji">💾</div><div class="en">Backup</div><div class="zh">导出/导入备份</div></button>'+
    (isNative()?'':'<button class="card menu-card" id="dlApkBtn"><div class="emoji">⬇️</div><div class="en">Download TV APK</div><div class="zh">下载电视版 APK</div></button>')+
-   '<button class="card menu-card" id="updateBtn"><div class="emoji">🔄</div><div class="en">Check for updates</div><div class="zh">检查更新 v1.3</div></button>'+
+   '<button class="card menu-card" id="updateBtn"><div class="emoji">🔄</div><div class="en">Check for updates</div><div class="zh">检查更新 v1.3.1</div></button>'+
    '</div>'+
    (mine.length?'<h2 style="font-size:3.2vh">My Books 我的绘本</h2>'+mine.map((b,i)=>
-     '<div class="plan-step"><span class="ic">📕</span><span class="tx">'+esc(b.title)+' · '+b.pages.length+' pages</span>'+
+     '<div class="plan-step"><span class="ic">📕</span><span class="tx">'+esc(cleanTitle(b.title))+' · '+b.pages.length+' pages</span>'+
      '<button class="btn small pink" data-del="'+i+'">🗑 Delete 删除</button></div>').join(''):'')+
    '<p class="small-note">About: Little Panda Chinese helps overseas children who speak English learn Chinese — pinyin, characters with stroke order, speaking, stories and songs. No ads, no account, progress stays on this device. Imported books are your responsibility: only import content you created or have the right to use, for family use; files stay on this device and are never uploaded.<br>'+
    '关于：为英文较好的海外华人孩子学中文设计。无广告、无账号，进度只存本机。导入内容请确保为自创或有权使用，仅供家庭使用，文件不上传。<br>'+
@@ -733,14 +752,14 @@ function renderParents(){
   $('#backupBtn').onclick=backupDialog;
   document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
     const book=mine[+b.dataset.del];
-    dialog('Delete book? 删除绘本？','<p>'+esc(book.title)+'</p>',
+    dialog('Delete book? 删除绘本？','<p>'+esc(cleanTitle(book.title))+'</p>',
       [{label:'Delete 删除',cls:'pink',fn:()=>{closeDialog();
         if(book.source==='native'){window.__bookDeleted=()=>renderParents();AndroidBridge.deleteMyBook(book.id)}
         else{myBooksWeb=myBooksWeb.filter(x=>x.id!==book.id);save('myBooksWeb',myBooksWeb);renderParents()}}},
        {label:'Cancel 取消',cls:'grey',fn:closeDialog}]);
   });
 }
-const APP_VERSION_CODE=6, APP_VERSION='1.3';
+const APP_VERSION_CODE=7, APP_VERSION='1.3.1';
 const UPDATE_URL='https://raw.githubusercontent.com/sddxac/little-panda-chinese/main/releases/version.json';
 const DOWNLOAD_URL='https://github.com/sddxac/little-panda-chinese/releases/latest/download/little-panda-chinese.apk';
 let updateInfo=load('updateInfo',null);
@@ -771,12 +790,13 @@ async function silentUpdateCheck(){
 function startUpdateDownload(v){
   if(!isNative()||!AndroidBridge.downloadUpdate){
     window.open(DOWNLOAD_URL,'_blank');return}
+  const cancelUpd=()=>{const el=$('#updStage');if(el)el.textContent='Cancelling… 正在取消…';AndroidBridge.cancelUpdateDownload()};
   dialog('Downloading update 下载更新中',
    '<p id="updStage">Downloading v'+esc(v.versionName)+'… 正在下载…</p>',
-   [{label:'Cancel 取消',cls:'grey',fn:()=>{AndroidBridge.cancelUpdateDownload()}}]);
+   [{label:'✖ Cancel 取消',cls:'grey',fn:cancelUpd}],{onCancel:cancelUpd});
   window.__updateProgress=pct=>{const el=$('#updStage');
     if(el)el.textContent='Downloading… '+pct+'% · 正在下载 '+pct+'%'};
-  window.__updateDone=(ok,err)=>{closeDialog();
+  window.__updateDone=(ok,err)=>{closeDialog(true);
     if(ok)toast('Downloaded — please confirm install · 下载完成，请确认安装');
     else if(err==='cancelled')toast('Cancelled 已取消');
     else if(err==='install-not-allowed'){
@@ -823,12 +843,15 @@ function importBook(){
 }
 function doImport(){
   if(isNative()){
+    const cancelImp=()=>{const el=$('#impStage');if(el)el.textContent='Cancelling… 正在取消…';AndroidBridge.cancelImport()};
     dialog('Importing… 导入中','<p id="impStage">Reading pages and recognising text (OCR)…<br>正在读页面并识字…</p>',
-      [{label:'Cancel 取消',cls:'grey',fn:()=>{AndroidBridge.cancelImport()}}]);
+      [{label:'✖ Cancel 取消',cls:'grey',fn:cancelImp}],{onCancel:cancelImp});
     window.__importProgress=(done,total,stage)=>{const el=$('#impStage');
       if(el)el.textContent='Page '+done+' / '+total+' · 第 '+done+' / '+total+' 页'};
-    window.__importDone=(json,err)=>{closeDialog();
-      if(json){toast('Book imported! 导入成功');renderParents()}
+    window.__importDone=(json,err)=>{closeDialog(true);
+      if(json){let warn='';try{const m=JSON.parse(json);if(m.ocrFailed)warn=' · '+m.ocrFailed+' page(s) could not be read 有'+m.ocrFailed+'页没认出字'}catch(e){}
+        toast('Book imported! 导入成功'+warn);renderParents()}
+      else if(err==='ocr-failed')toast('Could not read text from these pages · 没认出文字，请换更清晰的照片');
       else if(err!=='cancelled')toast('Import failed 导入失败: '+err)};
     AndroidBridge.importBook();return;
   }
@@ -841,7 +864,7 @@ function doImport(){
     files.forEach((f,i)=>{const r=new FileReader();
       r.onload=()=>{pages[i]={img:r.result,text:''};done++;
         if(done===files.length){
-          myBooksWeb.push({id:'w'+Date.now(),title:f.name.replace(/\.[^.]+$/,'')||'My Book',pages});
+          myBooksWeb.push({id:'w'+Date.now(),title:cleanTitle(f.name),pages});
           save('myBooksWeb',myBooksWeb);toast('Book imported! 导入成功');renderParents()}};
       r.readAsDataURL(f)});
   };
@@ -850,7 +873,7 @@ function doImport(){
 
 /* ---------- router ---------- */
 function render(name,arg,fromBack){
-  screen=name;curArg=arg;stopAudio();clearInterval(strokeTimer);
+  screenGen++;screen=name;curArg=arg;stopAudio();clearInterval(strokeTimer);
   const R={home:renderHome,plan:renderPlan,pinyinMenu:renderPinyinMenu,pyLearn:()=>renderPyLearn(arg),
     charsMenu:renderCharsMenu,charsLevel:()=>renderCharsLevel(arg),charDetail:()=>renderCharDetail(arg),
     quiz:()=>renderQuiz(arg),speaking:renderSpeaking,scene:()=>renderScene(+arg),
