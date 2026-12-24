@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Little Panda Chinese · 小熊猫学中文</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;font-family:"Segoe UI",system-ui,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(160deg,#173628,#1f5c3d 55%,#2e7d50);color:#fff}
+#app{height:100%;padding:4.5vh 4vw;display:flex;flex-direction:column}
+button{font-family:inherit;cursor:pointer;border:none;color:#fff}
+.focused{outline:.45vh solid #ffd65a!important;outline-offset:.3vh;transform:scale(1.04);z-index:2}
+.topbar{display:flex;align-items:center;gap:1.2vw;margin-bottom:1.6vh;min-height:7vh}
+.back{background:rgba(255,255,255,.18);border-radius:99px;padding:1vh 1.6vw;font-size:2.6vh;font-weight:700}
+.title{font-size:4.2vh;font-weight:800;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.title .zh{color:#ffe9a8}
+.stars{background:rgba(0,0,0,.25);border-radius:99px;padding:.8vh 1.4vw;font-size:2.8vh;font-weight:800}
+.scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:.6vh .4vw 2vh;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.grid{display:grid;gap:1.6vh 1.2vw}
+.tiles{grid-template-columns:repeat(5,1fr);flex:1;min-height:0}
+.tile{border-radius:3vh;padding:2vh 1vw;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;text-align:center;box-shadow:0 .8vh 0 rgba(0,0,0,.25)}
+.tile .icon{font-size:9vh;line-height:1}
+.tile .en{font-size:3.4vh;font-weight:800}
+.tile .zh{font-size:2.6vh;opacity:.95}
+.tile .desc{font-size:2vh;opacity:.85}
+.row{display:flex;gap:1vw;flex-wrap:wrap;align-items:center}
+.btn{background:#2f9e63;border-radius:99px;padding:1.4vh 2vw;font-size:2.7vh;font-weight:800;box-shadow:0 .6vh 0 rgba(0,0,0,.25)}
+.btn.alt{background:#3a7bd5}.btn.pink{background:#e2608a}.btn.orange{background:#ef8f3c}.btn.grey{background:rgba(255,255,255,.2);box-shadow:none}
+.btn.small{font-size:2.3vh;padding:1vh 1.5vw}
+.card{background:rgba(255,255,255,.96);color:#234;border-radius:2.4vh;padding:2vh 1vw;text-align:center;box-shadow:0 .6vh 0 rgba(0,0,0,.2)}
+.card .big{font-size:7vh;font-weight:800;line-height:1.15}
+.card .py{font-size:3vh;color:#c0392b;font-weight:700}
+.card .en{font-size:2.4vh;color:#456}
+.card .emoji{font-size:6vh}
+.learn-grid{grid-template-columns:repeat(6,1fr)}
+.menu-grid{grid-template-columns:repeat(3,1fr)}
+.menu-card{min-height:24vh;display:flex;flex-direction:column;justify-content:center;gap:1vh}
+.menu-card .emoji{font-size:8vh}
+.menu-card .en{font-size:3.4vh;font-weight:800;color:#234}
+.menu-card .zh{font-size:2.6vh;color:#678}
+.prompt{text-align:center;font-size:3.6vh;font-weight:800;margin:1vh 0 2vh}
+.prompt .sub{font-size:2.5vh;font-weight:600;opacity:.9}
+.options{display:grid;grid-template-columns:repeat(4,1fr);gap:1.4vw;max-width:88vw;margin:0 auto}
+.opt{min-height:26vh;display:flex;flex-direction:column;justify-content:center;gap:.6vh}
+.opt.wrong{background:#f6c9c9!important;opacity:.65}
+.opt.right{background:#b9ecc9!important}
+.feedback{text-align:center;font-size:3.4vh;font-weight:800;min-height:5vh;margin-top:2vh}
+.detail{display:flex;gap:2vw;flex:1;min-height:0;align-items:stretch}
+.panel{background:rgba(255,255,255,.96);color:#234;border-radius:3vh;padding:3vh 2vw;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4vh;text-align:center;min-height:0;overflow-y:auto}
+.panel .huge{font-size:16vh;font-weight:800;line-height:1.1}
+.panel .py{font-size:5vh;color:#c0392b;font-weight:800}
+.panel .en{font-size:3.4vh;color:#456}
+.panel .hint{font-size:2.7vh;color:#678;max-width:90%}
+.stroke-box{width:min(38vw,58vh);height:min(38vw,58vh);background:#fff8e6;border-radius:2vh;border:.4vh dashed #d9b45b}
+.line-row{width:100%;text-align:left;background:#f2f7f2;border-radius:2vh;padding:1.6vh 1.6vw;margin-bottom:1.2vh;color:#234}
+.line-row .zh{font-size:4vh;font-weight:800}
+.line-row .py{font-size:2.6vh;color:#c0392b;font-weight:700}
+.line-row .en{font-size:2.5vh;color:#567}
+.reader{display:flex;gap:2vw;flex:1;min-height:0}
+.scene{flex:1.15;border-radius:3vh;background:linear-gradient(180deg,#bfe8ff,#e8fbff 60%,#cdeecb);display:flex;align-items:center;justify-content:center;font-size:24vh;min-height:0;overflow:hidden}
+.scene img{width:100%;height:100%;object-fit:contain;background:#fff}
+.page-text{flex:1;background:rgba(255,255,255,.96);color:#234;border-radius:3vh;padding:3vh 2vw;display:flex;flex-direction:column;justify-content:center;gap:1.6vh;overflow-y:auto;min-height:0}
+.page-text .zh{font-size:5vh;font-weight:800;line-height:1.35}
+.page-text .py{font-size:3vh;color:#c0392b;font-weight:700;line-height:1.4}
+.page-text .en{font-size:3vh;color:#567;line-height:1.4}
+.controls{display:flex;gap:1vw;justify-content:center;margin-top:1.8vh;flex-wrap:wrap}
+.overlay{position:fixed;inset:0;background:rgba(10,30,20,.82);display:flex;align-items:center;justify-content:center;z-index:50;padding:5vh 5vw}
+.dialog{background:#fff;color:#234;border-radius:3vh;padding:4vh 3vw;max-width:72vw;max-height:86vh;overflow-y:auto;text-align:center}
+.dialog h2{font-size:4vh;margin:0 0 1.6vh}
+.dialog p{font-size:2.8vh;line-height:1.5;color:#456}
+.dialog .btn{margin:.6vh .4vw}
+.dim{background:rgba(0,0,0,.94)}
+.toast{position:fixed;left:50%;bottom:7vh;transform:translateX(-50%);background:rgba(0,0,0,.85);padding:1.4vh 2.4vw;border-radius:99px;font-size:2.7vh;font-weight:700;z-index:60;max-width:86vw;text-align:center}
+.plan-step{display:flex;align-items:center;gap:1.2vw;background:rgba(255,255,255,.96);color:#234;border-radius:2.4vh;padding:2.2vh 2vw;margin-bottom:1.4vh;width:100%;text-align:left}
+.plan-step .ic{font-size:5vh}.plan-step .tx{flex:1;font-size:3.2vh;font-weight:800}
+.plan-step .tick{font-size:4.5vh}
+input[type=text]{font-size:3vh;padding:1.2vh 1.4vw;border-radius:1.6vh;border:.3vh solid #cbd5cb;width:100%;margin-bottom:1.4vh}
+.small-note{font-size:2.3vh;opacity:.9;line-height:1.5}
+@media (max-aspect-ratio:1/1){.tiles{grid-template-columns:repeat(2,1fr)}.learn-grid{grid-template-columns:repeat(3,1fr)}.options{grid-template-columns:repeat(2,1fr)}.reader,.detail{flex-direction:column}.scene{font-size:16vh}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="overlay"></div>
+<div id="toast"></div>
+<script src="data.js"></script>
+<script src="strokes.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

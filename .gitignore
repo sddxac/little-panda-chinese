@@ -1,0 +1,4 @@
+build/
+toolchain/
+*.keystore
+*.apk

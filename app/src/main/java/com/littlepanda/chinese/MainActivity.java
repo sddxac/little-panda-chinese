@@ -1,0 +1,427 @@
+package com.littlepanda.chinese;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.res.AssetFileDescriptor;
+import android.database.Cursor;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Color;
+import android.graphics.pdf.PdfRenderer;
+import android.media.MediaPlayer;
+import android.media.MediaRecorder;
+import android.net.Uri;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.ParcelFileDescriptor;
+import android.provider.OpenableColumns;
+import android.view.KeyEvent;
+import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+
+import com.google.android.gms.tasks.Tasks;
+import com.google.mlkit.vision.common.InputImage;
+import com.google.mlkit.vision.text.TextRecognition;
+import com.google.mlkit.vision.text.TextRecognizer;
+import com.google.mlkit.vision.text.chinese.ChineseTextRecognizerOptions;
+import com.tom_roush.pdfbox.android.PDFBoxResourceLoader;
+import com.tom_roush.pdfbox.pdmodel.PDDocument;
+import com.tom_roush.pdfbox.text.PDFTextStripper;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.net.URLEncoder;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+
+/** Little Panda Chinese: WebView shell + native audio/record/import bridge.
+ *  Patterns reused from Kids Learning Park (same family of apps). */
+public class MainActivity extends Activity {
+    private WebView webView;
+    private final Handler ui = new Handler(Looper.getMainLooper());
+    private final ExecutorService io = Executors.newSingleThreadExecutor();
+    private MediaPlayer player;
+    private MediaRecorder recorder;
+    private File recFile;
+    private volatile int audioGen = 0;
+    private static final int REQ_IMPORT = 41;
+    private static final int REQ_MIC = 42;
+    private volatile boolean importCancelled = false;
+
+    @Override protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        webView = new WebView(this);
+        webView.setBackgroundColor(Color.rgb(23, 54, 40));
+        WebSettings s = webView.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setMediaPlaybackRequiresUserGesture(false);
+        s.setTextZoom(100);
+        s.setAllowFileAccess(false);
+        s.setAllowContentAccess(false);
+        webView.setWebChromeClient(new WebChromeClient());
+        webView.setWebViewClient(new WebViewClient() {
+            @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest req) {
+                Uri u = req.getUrl();
+                if (u != null && "littlepanda.local".equals(u.getHost())) {
+                    String path = u.getPath();
+                    if (path == null) path = "/index.html";
+                    try {
+                        if (path.startsWith("/mybooks/")) {
+                            File f = new File(getFilesDir(), path.substring(1));
+                            String canon = f.getCanonicalPath();
+                            if (!canon.startsWith(new File(getFilesDir(), "mybooks").getCanonicalPath()))
+                                return new WebResourceResponse("text/plain", "utf-8", 403, "Forbidden", null,
+                                        new ByteArrayInputStream(new byte[0]));
+                            return new WebResourceResponse(mime(path), null, new FileInputStream(f));
+                        }
+                        String asset = "www" + path;
+                        return new WebResourceResponse(mime(path), "utf-8", getAssets().open(asset));
+                    } catch (Exception e) {
+                        return new WebResourceResponse("text/plain", "utf-8", 404, "Not found", null,
+                                new ByteArrayInputStream(new byte[0]));
+                    }
+                }
+                return super.shouldInterceptRequest(v, req);
+            }
+        });
+        webView.addJavascriptInterface(new Bridge(), "AndroidBridge");
+        setContentView(webView);
+        webView.loadUrl("https://littlepanda.local/index.html");
+        io.execute(() -> { try { PDFBoxResourceLoader.init(getApplicationContext()); } catch (Exception ignored) {} });
+    }
+
+    private String mime(String p) {
+        if (p.endsWith(".html")) return "text/html";
+        if (p.endsWith(".js")) return "text/javascript";
+        if (p.endsWith(".css")) return "text/css";
+        if (p.endsWith(".mp3")) return "audio/mpeg";
+        if (p.endsWith(".jpg") || p.endsWith(".jpeg")) return "image/jpeg";
+        if (p.endsWith(".png")) return "image/png";
+        if (p.endsWith(".svg")) return "image/svg+xml";
+        if (p.endsWith(".json")) return "application/json";
+        if (p.endsWith(".webmanifest")) return "application/manifest+json";
+        return "application/octet-stream";
+    }
+
+    @Override public boolean onKeyDown(int code, KeyEvent e) {
+        if (code == KeyEvent.KEYCODE_BACK) {
+            webView.evaluateJavascript("window.__back && window.__back()", null);
+            return true;
+        }
+        return super.onKeyDown(code, e);
+    }
+
+    private void js(final String script) { ui.post(() -> webView.evaluateJavascript(script, null)); }
+    private static String q(String s) { return JSONObject.quote(s == null ? "" : s); }
+
+    private synchronized void stopPlayer() {
+        audioGen++;
+        if (player != null) {
+            try { player.stop(); } catch (Exception ignored) {}
+            try { player.release(); } catch (Exception ignored) {}
+            player = null;
+        }
+    }
+
+    private void playFile(File f, float rate) {
+        stopPlayer();
+        final int gen = audioGen;
+        try {
+            player = new MediaPlayer();
+            player.setDataSource(f.getAbsolutePath());
+            player.setOnPreparedListener(mp -> {
+                try { if (rate != 1f) mp.setPlaybackParams(mp.getPlaybackParams().setSpeed(rate)); } catch (Exception ignored) {}
+                mp.start();
+            });
+            player.setOnCompletionListener(mp -> { if (gen == audioGen) js("window.__clipDone && window.__clipDone(true)"); });
+            player.setOnErrorListener((mp, w, x) -> { if (gen == audioGen) js("window.__clipDone && window.__clipDone(false)"); return true; });
+            player.prepareAsync();
+        } catch (Exception e) { js("window.__clipDone && window.__clipDone(false)"); }
+    }
+
+    public class Bridge {
+        @JavascriptInterface public boolean isNative() { return true; }
+        @JavascriptInterface public String version() { return "1.0.1"; }
+
+        @JavascriptInterface public void playClip(String path, float rate) {
+            ui.post(() -> {
+                stopPlayer();
+                final int gen = audioGen;
+                try {
+                    AssetFileDescriptor afd = getAssets().openFd("www/" + path);
+                    player = new MediaPlayer();
+                    player.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
+                    player.setOnPreparedListener(mp -> {
+                        try { if (rate != 1f) mp.setPlaybackParams(mp.getPlaybackParams().setSpeed(rate)); } catch (Exception ignored) {}
+                        mp.start();
+                    });
+                    player.setOnCompletionListener(mp -> { if (gen == audioGen) js("window.__clipDone && window.__clipDone(true)"); });
+                    player.setOnErrorListener((mp, w, x) -> { if (gen == audioGen) js("window.__clipDone && window.__clipDone(false)"); return true; });
+                    player.prepareAsync();
+                } catch (Exception e) { js("window.__clipDone && window.__clipDone(false)"); }
+            });
+        }
+
+        /** Online TTS fallback (unofficial Google endpoint, cached). */
+        @JavascriptInterface public void speakOnline(final String text, final String lang, final float rate) {
+            io.execute(() -> {
+                try {
+                    File dir = new File(getCacheDir(), "tts"); dir.mkdirs();
+                    File f = new File(dir, Math.abs((text + lang).hashCode()) + ".mp3");
+                    if (!f.exists() || f.length() < 1000) {
+                        String tl = "zh".equals(lang) ? "zh-CN" : "en-GB";
+                        String url = "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=" + tl
+                                + "&q=" + URLEncoder.encode(text, "UTF-8");
+                        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+                        c.setRequestProperty("User-Agent", "Mozilla/5.0");
+                        c.setConnectTimeout(10000); c.setReadTimeout(15000);
+                        try (InputStream in = c.getInputStream(); FileOutputStream out = new FileOutputStream(f)) {
+                            byte[] buf = new byte[8192]; int n;
+                            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                        }
+                    }
+                    ui.post(() -> playFile(f, rate));
+                } catch (Exception e) { js("window.__clipDone && window.__clipDone(false)"); }
+            });
+        }
+
+        @JavascriptInterface public void stopAudio() { ui.post(MainActivity.this::stopPlayer); }
+
+        @JavascriptInterface public void startRecord() {
+            if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, REQ_MIC);
+                js("window.__recError && window.__recError('permission')");
+                return;
+            }
+            ui.post(() -> {
+                try {
+                    stopPlayer();
+                    recFile = new File(getFilesDir(), "recording.m4a");
+                    recorder = new MediaRecorder();
+                    recorder.setAudioSource(MediaRecorder.AudioSource.MIC);
+                    recorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);
+                    recorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC);
+                    recorder.setOutputFile(recFile.getAbsolutePath());
+                    recorder.prepare(); recorder.start();
+                    js("window.__recStarted && window.__recStarted()");
+                } catch (Exception e) { js("window.__recError && window.__recError('start')"); }
+            });
+        }
+
+        @JavascriptInterface public void stopRecord() {
+            ui.post(() -> {
+                try { if (recorder != null) { recorder.stop(); recorder.release(); recorder = null; } }
+                catch (Exception ignored) { recorder = null; }
+                js("window.__recStopped && window.__recStopped()");
+            });
+        }
+
+        @JavascriptInterface public void playRecording(float rate) {
+            File f = new File(getFilesDir(), "recording.m4a");
+            if (f.exists()) ui.post(() -> playFile(f, rate));
+            else js("window.__clipDone && window.__clipDone(false)");
+        }
+
+        @JavascriptInterface public void importBook() {
+            importCancelled = false;
+            Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            i.addCategory(Intent.CATEGORY_OPENABLE);
+            i.setType("*/*");
+            i.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"application/pdf", "image/*"});
+            i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+            try { startActivityForResult(i, REQ_IMPORT); }
+            catch (Exception e) { js("window.__importDone && window.__importDone(null,'no-picker')"); }
+        }
+
+        @JavascriptInterface public void cancelImport() { importCancelled = true; }
+
+        @JavascriptInterface public String listMyBooks() {
+            try {
+                JSONArray arr = new JSONArray();
+                File root = new File(getFilesDir(), "mybooks");
+                File[] dirs = root.listFiles();
+                if (dirs != null) for (File d : dirs) {
+                    File meta = new File(d, "meta.json");
+                    if (meta.exists()) arr.put(new JSONObject(readFile(meta)));
+                }
+                return arr.toString();
+            } catch (Exception e) { return "[]"; }
+        }
+
+        @JavascriptInterface public void deleteMyBook(String id) {
+            io.execute(() -> {
+                File d = new File(new File(getFilesDir(), "mybooks"), id.replaceAll("[^A-Za-z0-9_-]", ""));
+                deleteTree(d);
+                js("window.__bookDeleted && window.__bookDeleted()");
+            });
+        }
+
+        @JavascriptInterface public void exitApp() { finish(); }
+        @JavascriptInterface public void openUrl(String url) {
+            if (url == null || !(url.startsWith("https://github.com/sddxac/little-panda-chinese/")
+                    || url.startsWith("https://sddxac.github.io/little-panda-chinese/"))) return;
+            ui.post(() -> { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
+                catch (Exception ignored) {} });
+        }
+    }
+
+    private String readFile(File f) throws Exception {
+        try (FileInputStream in = new FileInputStream(f)) {
+            byte[] b = new byte[(int) f.length()]; int off = 0, n;
+            while ((n = in.read(b, off, b.length - off)) > 0) off += n;
+            return new String(b, 0, off, "UTF-8");
+        }
+    }
+    private void deleteTree(File f) {
+        if (f.isDirectory()) { File[] c = f.listFiles(); if (c != null) for (File x : c) deleteTree(x); }
+        f.delete();
+    }
+    private String displayName(Uri u) {
+        try (Cursor c = getContentResolver().query(u, null, null, null, null)) {
+            if (c != null && c.moveToFirst()) {
+                int i = c.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+                if (i >= 0) return c.getString(i);
+            }
+        } catch (Exception ignored) {}
+        return "My Book";
+    }
+
+    @Override protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req != REQ_IMPORT) return;
+        if (res != RESULT_OK || data == null) { js("window.__importDone && window.__importDone(null,'cancelled')"); return; }
+        final List<Uri> uris = new ArrayList<>();
+        if (data.getClipData() != null) {
+            for (int i = 0; i < data.getClipData().getItemCount(); i++) uris.add(data.getClipData().getItemAt(i).getUri());
+        } else if (data.getData() != null) uris.add(data.getData());
+        if (uris.isEmpty()) { js("window.__importDone && window.__importDone(null,'empty')"); return; }
+        io.execute(() -> doImport(uris));
+    }
+
+    private void progress(int done, int total, String stage) {
+        js("window.__importProgress && window.__importProgress(" + done + "," + total + "," + q(stage) + ")");
+    }
+
+    private void doImport(List<Uri> uris) {
+        String id = "b" + System.currentTimeMillis();
+        File dir = new File(new File(getFilesDir(), "mybooks"), id);
+        dir.mkdirs();
+        JSONArray pages = new JSONArray();
+        String title = displayName(uris.get(0)).replaceAll("\\.[A-Za-z0-9]+$", "")
+                .replaceAll("[_\\-]+", " ").trim();
+        if (title.isEmpty()) title = "My Book";
+        TextRecognizer recognizer = null;
+        try {
+            recognizer = TextRecognition.getClient(new ChineseTextRecognizerOptions.Builder().build());
+            int pageNo = 0;
+            for (Uri uri : uris) {
+                if (importCancelled) throw new InterruptedException();
+                String type = getContentResolver().getType(uri);
+                if (type != null && type.contains("pdf")) {
+                    // text layer first
+                    List<String> texts = new ArrayList<>();
+                    try (InputStream in = getContentResolver().openInputStream(uri);
+                         PDDocument doc = PDDocument.load(in)) {
+                        PDFTextStripper stripper = new PDFTextStripper();
+                        for (int i = 0; i < doc.getNumberOfPages(); i++) {
+                            stripper.setStartPage(i + 1); stripper.setEndPage(i + 1);
+                            texts.add(stripper.getText(doc).trim());
+                        }
+                    } catch (Exception ignored) {}
+                    try (ParcelFileDescriptor fd = getContentResolver().openFileDescriptor(uri, "r");
+                         PdfRenderer renderer = new PdfRenderer(fd)) {
+                        int total = Math.min(renderer.getPageCount(), 60);
+                        for (int i = 0; i < total; i++) {
+                            if (importCancelled) throw new InterruptedException();
+                            progress(i, total, "pages");
+                            try (PdfRenderer.Page page = renderer.openPage(i)) {
+                                int w = 1200, h = Math.max(1, w * page.getHeight() / page.getWidth());
+                                Bitmap bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+                                bmp.eraseColor(Color.WHITE);
+                                page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
+                                String text = i < texts.size() ? texts.get(i) : "";
+                                if (text.length() < 2) text = ocr(recognizer, bmp);
+                                savePage(dir, pages, pageNo++, bmp, text);
+                                bmp.recycle();
+                            }
+                        }
+                    }
+                } else {
+                    progress(pageNo, uris.size(), "pages");
+                    try (InputStream in = getContentResolver().openInputStream(uri)) {
+                        Bitmap bmp = BitmapFactory.decodeStream(in);
+                        if (bmp == null) continue;
+                        if (bmp.getWidth() > 1400) {
+                            int h = bmp.getHeight() * 1400 / bmp.getWidth();
+                            bmp = Bitmap.createScaledBitmap(bmp, 1400, h, true);
+                        }
+                        String text = ocr(recognizer, bmp);
+                        savePage(dir, pages, pageNo++, bmp, text);
+                        bmp.recycle();
+                    }
+                }
+                if (pageNo >= 60) break;
+            }
+            if (pages.length() == 0) throw new Exception("no-pages");
+            JSONObject meta = new JSONObject();
+            meta.put("id", id); meta.put("title", title); meta.put("pages", pages);
+            meta.put("importedAt", System.currentTimeMillis());
+            try (FileOutputStream out = new FileOutputStream(new File(dir, "meta.json"))) {
+                out.write(meta.toString().getBytes("UTF-8"));
+            }
+            js("window.__importDone && window.__importDone(" + q(meta.toString()) + ",null)");
+        } catch (InterruptedException e) {
+            deleteTree(dir);
+            js("window.__importDone && window.__importDone(null,'cancelled')");
+        } catch (Exception e) {
+            deleteTree(dir);
+            js("window.__importDone && window.__importDone(null," + q(String.valueOf(e.getMessage())) + ")");
+        } finally {
+            if (recognizer != null) try { recognizer.close(); } catch (Exception ignored) {}
+        }
+    }
+
+    private void savePage(File dir, JSONArray pages, int idx, Bitmap bmp, String text) throws Exception {
+        String name = "page" + idx + ".jpg";
+        try (FileOutputStream out = new FileOutputStream(new File(dir, name))) {
+            bmp.compress(Bitmap.CompressFormat.JPEG, 82, out);
+        }
+        JSONObject p = new JSONObject();
+        p.put("img", name); p.put("text", text == null ? "" : text.trim());
+        pages.put(p);
+    }
+
+    private String ocr(TextRecognizer recognizer, Bitmap bmp) {
+        try {
+            InputImage img = InputImage.fromBitmap(bmp, 0);
+            return Tasks.await(recognizer.process(img), 60, TimeUnit.SECONDS).getText();
+        } catch (Exception e) { return ""; }
+    }
+
+    @Override protected void onDestroy() {
+        stopPlayer();
+        if (recorder != null) { try { recorder.release(); } catch (Exception ignored) {} }
+        super.onDestroy();
+    }
+}

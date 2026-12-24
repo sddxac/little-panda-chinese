@@ -1,0 +1,637 @@
+'use strict';
+/* Little Panda Chinese v1.0.1 — English-guided Chinese for overseas kids.
+   Patterns (D-pad focus, safe margins, stars/plan/break) reused from
+   Kids Learning Park; all content original/open-licensed (CREDITS.md). */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isNative=()=>!!(window.AndroidBridge&&window.AndroidBridge.isNative&&window.AndroidBridge.isNative());
+const today=()=>new Date().toISOString().slice(0,10);
+function load(k,d){try{const v=localStorage.getItem('lpc-'+k);return v?JSON.parse(v):d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem('lpc-'+k,JSON.stringify(v))}catch(e){}}
+let stars=load('stars',0), progress=load('progress',{}), settings=Object.assign({pinyin:true,breakMin:15,rate:1},load('settings',{}));
+let planDone=load('planDone',{}); if(planDone.date!==today())planDone={date:today(),steps:{}};
+let myBooksWeb=load('myBooksWeb',[]);
+let screen='home', navStack=[], overlayOpen=false, breakTimer=null, activeSec=0, lastTick=Date.now();
+let audioQueue=[], audioCb=null, audioGen=0;
+
+function toast(msg,ms){const t=$('#toast');t.innerHTML='<div class="toast">'+esc(msg)+'</div>';clearTimeout(t._h);t._h=setTimeout(()=>t.innerHTML='',ms||2600)}
+function addStars(n){stars+=n;save('stars',stars);const el=$('#stars');if(el)el.textContent='⭐ '+stars}
+function record(key,ok){const p=progress[key]||{r:0,w:0};ok?p.r++:p.w++;progress[key]=p;save('progress',progress)}
+function markPlan(step){if(!planDone.steps[step]){planDone.steps[step]=true;save('planDone',planDone);
+  if(PLAN_STEPS.every(s=>planDone.steps[s.id])&&!planDone.celebrated){planDone.celebrated=true;save('planDone',planDone);addStars(5);
+    setTimeout(()=>dialog('🎉 Plan complete! 今日计划完成！','<p>You finished today\'s plan. +5 stars! ⭐</p>',[{label:'Hooray! 太棒了',fn:closeDialog}]),400)}}}
+
+/* ---------- audio ---------- */
+window.__clipDone=function(ok){const cb=audioCb;audioCb=null;if(cb)cb(ok)};
+function stopAudio(){audioGen++;audioQueue=[];audioCb=null;
+  if(isNative())AndroidBridge.stopAudio();
+  if(window._audioEl){try{window._audioEl.pause()}catch(e){}}}
+function playOne(item,cb){
+  if(item.clip){
+    if(isNative()){audioCb=cb;AndroidBridge.playClip('audio/'+item.clip,settings.rate);return}
+    const a=new Audio('audio/'+item.clip);window._audioEl=a;a.playbackRate=settings.rate;
+    a.onended=()=>cb(true);a.onerror=()=>cb(false);a.play().catch(()=>cb(false));return;
+  }
+  // dynamic text: online TTS fallback
+  if(isNative()){audioCb=cb;AndroidBridge.speakOnline(item.text,item.lang||'zh',settings.rate);return}
+  const tl=item.lang==='en'?'en-GB':'zh-CN';
+  const a=new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl='+tl+'&q='+encodeURIComponent(item.text.slice(0,180)));
+  window._audioEl=a;a.onended=()=>cb(true);a.onerror=()=>cb(false);a.play().catch(()=>cb(false));
+}
+function speak(items,done){ // items: [{clip}|{text,lang}]
+  stopAudio();const gen=audioGen;const list=Array.isArray(items)?items.slice():[items];
+  (function next(){if(gen!==audioGen)return;const it=list.shift();
+    if(!it){if(done)done();return}
+    playOne(it,()=>{if(gen===audioGen)setTimeout(next,120)})})();
+}
+const clip=n=>({clip:n});
+const sayZh=t=>({text:t,lang:'zh'}), sayEn=t=>({text:t,lang:'en'});
+
+/* ---------- focus / D-pad ---------- */
+function focusables(){const root=overlayOpen?$('#overlay'):$('#app');
+  return Array.from(root.querySelectorAll('button:not([disabled])')).filter(el=>el.offsetParent!==null||el===document.activeElement)}
+function setFocus(el){document.querySelectorAll('.focused').forEach(e=>e.classList.remove('focused'));
+  if(el){el.classList.add('focused');el.focus({preventScroll:true});
+    el.scrollIntoView({block:'nearest',inline:'nearest'})}}
+function focusFirst(sel){const els=focusables();const t=(sel&&$(sel))||els[0];setFocus(t)}
+document.addEventListener('keydown',e=>{
+  const k=e.key;
+  if(k==='Escape'||k==='Backspace'){e.preventDefault();window.__back();return}
+  if(k==='Enter'||k===' '){const f=document.querySelector('.focused');if(f){e.preventDefault();f.click()}return}
+  const dirs={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};
+  if(!dirs[k])return;e.preventDefault();
+  const els=focusables();if(!els.length)return;
+  const cur=document.querySelector('.focused')||els[0];const r=cur.getBoundingClientRect();
+  const cx=r.left+r.width/2,cy=r.top+r.height/2;let best=null,bestScore=1e18;
+  for(const el of els){if(el===cur)continue;const b=el.getBoundingClientRect();
+    const dx=(b.left+b.width/2)-cx,dy=(b.top+b.height/2)-cy;
+    if(dirs[k][0]&&Math.sign(dx)!==dirs[k][0])continue;
+    if(dirs[k][1]&&Math.sign(dy)!==dirs[k][1])continue;
+    const score=Math.abs(dirs[k][0]?dx:dy)*2+Math.abs(dirs[k][0]?dy:dx);
+    if(score<bestScore){bestScore=score;best=el}}
+  if(best)setFocus(best);
+});
+document.addEventListener('click',e=>{const b=e.target.closest('button');
+  // Don't steal focus back to a button an overlay now covers.
+  if(b&&document.contains(b)&&(!overlayOpen||$('#overlay').contains(b)))setFocus(b)});
+window.__back=function(){
+  if(overlayOpen){closeDialog();return}
+  stopAudio();
+  const prev=navStack.pop();
+  if(prev)render(prev.name,prev.arg,true);else if(screen!=='home')render('home',null,true);
+};
+function go(name,arg){navStack.push({name:screen,arg:curArg});render(name,arg)}
+let curArg=null;
+
+/* ---------- dialog ---------- */
+function dialog(title,html,buttons){
+  overlayOpen=true;
+  $('#overlay').innerHTML='<div class="overlay"><div class="dialog"><h2>'+esc(title)+'</h2>'+html+
+    '<div>'+buttons.map((b,i)=>'<button class="btn '+(b.cls||'')+'" data-dlg="'+i+'">'+esc(b.label)+'</button>').join('')+'</div></div></div>';
+  buttons.forEach((b,i)=>{document.querySelector('[data-dlg="'+i+'"]').onclick=()=>b.fn&&b.fn()});
+  focusFirst('[data-dlg="0"]');
+}
+function closeDialog(){overlayOpen=false;$('#overlay').innerHTML='';focusFirst()}
+
+/* ---------- break reminder ---------- */
+setInterval(()=>{const now=Date.now();const dt=Math.min(35,(now-lastTick)/1000);lastTick=now;
+  if(document.hidden||overlayOpen||!settings.breakMin)return;
+  activeSec+=dt;
+  if(activeSec>=settings.breakMin*60){activeSec=0;stopAudio();
+    dialog('👀 Eye rest 休息一下眼睛','<p>Look far away, blink, and stretch!<br>看看远处，眨眨眼，伸个懒腰！</p>',
+      [{label:'I rested 我休息好了',fn:closeDialog}]);speak([clip('ui-rest.mp3')])}
+},5000);
+
+/* ---------- shared chrome ---------- */
+function chrome(titleEn,titleZh,body,opts){
+  opts=opts||{};
+  $('#app').innerHTML=
+   '<div class="topbar">'+(opts.noBack?'':'<button class="back" id="backBtn">⬅ Back 返回</button>')+
+   '<div class="title">'+esc(titleEn)+' <span class="zh">'+esc(titleZh)+'</span></div>'+
+   '<div class="stars" id="stars">⭐ '+stars+'</div></div>'+body;
+  const bb=$('#backBtn');if(bb)bb.onclick=()=>window.__back();
+  focusFirst(opts.focus);
+}
+const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+const sample=(a,n,exclude)=>shuffle(a.filter(x=>x!==exclude)).slice(0,n);
+
+/* ---------- home ---------- */
+const PLAN_STEPS=[
+ {id:'pinyin',icon:'🔤',en:'Pinyin game',zh:'拼音游戏',go:'pinyinMenu'},
+ {id:'chars',icon:'🀄',en:'Character game',zh:'汉字游戏',go:'charsMenu'},
+ {id:'speaking',icon:'💬',en:'Speaking practice',zh:'口语练习',go:'speaking'},
+ {id:'book',icon:'📖',en:'Read a story',zh:'读一本绘本',go:'books'},
+ {id:'listen',icon:'🎧',en:'Listening time',zh:'熏听时间',go:'listening'}];
+function renderHome(){
+  const done=PLAN_STEPS.filter(s=>planDone.steps[s.id]).length;
+  chrome('Little Panda Chinese','小熊猫学中文',
+   '<div class="row" style="margin-bottom:1.8vh;justify-content:center">'+
+   '<button class="btn" id="planBtn">📋 Today\'s Plan 今日计划 '+done+'/'+PLAN_STEPS.length+'</button>'+
+   '<button class="btn pink" id="listenBtn">🎧 Listening 熏听</button>'+
+   '<button class="btn orange" id="weakBtn">🎯 Weak Words 错词本</button>'+
+   '<button class="btn grey" id="parentBtn">👨‍👩‍👧 Parents 家长区</button></div>'+
+   '<div class="grid tiles">'+
+   tile('pinyinMenu','#ef8f3c','🔤','Pinyin','拼音','Sounds & tones')+
+   tile('charsMenu','#3a7bd5','🀄','Characters','汉字','Pictures become words')+
+   tile('speaking','#2f9e63','💬','Speaking','口语','Say it out loud')+
+   tile('books','#e2608a','📖','Stories','绘本','Read with Panda')+
+   tile('songs','#8e5fc0','🎵','Songs','儿歌','Sing & listen')+
+   '</div>'+
+   '<div class="row" style="justify-content:center;margin-top:1.6vh"><span class="small-note">Speech speed 语速:</span>'+
+   [0.75,1,1.25].map(r=>'<button class="btn small '+(settings.rate===r?'':'grey')+'" data-rate="'+r+'">'+(r<1?'🐢 Slow':r>1?'🐇 Fast':'Normal')+'</button>').join('')+
+   (isNative()?'<button class="btn small grey" id="exitBtn">🚪 Exit 退出</button>':'<button class="btn small grey" id="dlBtn">⬇️ Download TV APK 下载电视版</button>')+
+   '</div>',{noBack:true,focus:'#planBtn'});
+  $('#planBtn').onclick=()=>go('plan');$('#listenBtn').onclick=()=>go('listening');
+  $('#weakBtn').onclick=()=>go('weak');$('#parentBtn').onclick=()=>go('parents');
+  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+  document.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>{settings.rate=parseFloat(b.dataset.rate);save('settings',settings);renderHome()});
+  const ex=$('#exitBtn');if(ex)ex.onclick=()=>AndroidBridge.exitApp();
+  const dl=$('#dlBtn');if(dl)dl.onclick=()=>toast('APK link coming with the GitHub release · 下载链接随 GitHub 发布');
+}
+function tile(goName,color,icon,en,zh,desc){
+  return '<button class="tile" data-go="'+goName+'" style="background:'+color+'"><div class="icon">'+icon+
+   '</div><div class="en">'+en+'</div><div class="zh">'+zh+'</div><div class="desc">'+desc+'</div></button>'}
+
+/* ---------- plan ---------- */
+function renderPlan(){
+  chrome("Today's Plan",'今日计划','<div class="scroll">'+
+   PLAN_STEPS.map(s=>'<button class="plan-step" data-step="'+s.id+'"><span class="ic">'+s.icon+
+     '</span><span class="tx">'+s.en+' · '+s.zh+'</span><span class="tick">'+(planDone.steps[s.id]?'✅':'⬜')+'</span></button>').join('')+
+   '<p class="small-note">Finish all 5 for +5 stars. 全部完成得 5 颗星。</p></div>');
+  document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{
+    const s=PLAN_STEPS.find(x=>x.id===b.dataset.step);go(s.go)});
+}
+
+/* ---------- pinyin ---------- */
+function renderPinyinMenu(){
+  chrome('Pinyin','拼音','<div class="scroll"><div class="grid menu-grid">'+
+   menuCard('pyLearn','initials','🅱️','Initials','声母','b p m f …')+
+   menuCard('pyLearn','finals','🅰️','Finals','韵母','a o e i u ü …')+
+   menuCard('pyLearn','tones','🎢','Tones','四声','mā má mǎ mà')+
+   menuCard('pyLearn','blends','🧩','Blend it!','拼一拼','b + a = ba')+
+   menuCard('quiz','pinyin','👂','Listening Game','听音游戏','Hear it, tap it')+
+   menuCard('quiz','blend','🎯','Blend Game','拼读游戏','Build the sound')+
+   '</div></div>');
+  bindMenu();
+}
+function menuCard(goName,arg,emoji,en,zh,desc){
+  return '<button class="card menu-card" data-go="'+goName+'" data-arg="'+esc(arg)+'"><div class="emoji">'+emoji+
+   '</div><div class="en">'+en+'</div><div class="zh">'+zh+' · '+esc(desc)+'</div></button>'}
+function bindMenu(){document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go,b.dataset.arg))}
+function pyItems(kind){
+  if(kind==='initials')return DATA.pinyin.initials.map((x,i)=>({...x,key:'init-'+i,clip:'py-init-'+i+'.mp3',show:x.py}));
+  if(kind==='finals')return DATA.pinyin.finals.map((x,i)=>({...x,key:'fin-'+i,clip:'py-fin-'+i+'.mp3',show:x.py}));
+  if(kind==='tones')return DATA.pinyin.tones.map((x,i)=>({...x,key:'tone-'+i,clip:'tone-'+i+'.mp3',show:x.py}));
+  return DATA.pinyin.blends.map((x,i)=>({...x,key:'blend-'+i,clip:'blend-'+i+'.mp3',show:x.py}));
+}
+function renderPyLearn(kind){
+  const items=pyItems(kind);
+  const titles={initials:['Initials','声母'],finals:['Finals','韵母'],tones:['Four Tones','四声'],blends:['Blend It','拼一拼']};
+  chrome(titles[kind][0],titles[kind][1],
+   '<p class="prompt" style="margin-top:0">Tap a card to hear it <span class="sub">点卡片听发音</span></p>'+
+   '<div class="scroll"><div class="grid learn-grid">'+
+   items.map((x,i)=>'<button class="card" data-i="'+i+'"><div class="big">'+esc(x.show)+'</div>'+
+     (x.emoji?'<div class="emoji">'+x.emoji+'</div>':'')+
+     '<div class="py">'+esc(x.say||'')+(x.ex?' · '+esc(x.ex)+' '+esc(x.exPy||''):'')+'</div>'+
+     '<div class="en">'+esc(x.en||x.exEn||'')+'</div></button>').join('')+'</div></div>');
+  document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{
+    const x=items[+b.dataset.i];speak([clip(x.clip)]);record(x.key,true)});
+}
+
+/* ---------- characters ---------- */
+function renderCharsMenu(){
+  chrome('Characters','汉字','<div class="scroll"><div class="grid menu-grid">'+
+   [1,2,3].map(l=>menuCard('charsLevel',String(l),['🌱','🌿','🌳'][l-1],'Level '+l,'第'+['一','二','三'][l-1]+'级',
+     ['Picture words','Family & numbers','School & nature'][l-1])).join('')+
+   menuCard('quiz','charListen','👂','Listening Game','听音选字','Hear it, tap it')+
+   menuCard('quiz','charPicture','🖼️','Picture Game','看图选字','See it, tap it')+
+   '</div></div>');
+  bindMenu();
+}
+function charItems(level){
+  return DATA.chars.map((x,i)=>({...x,idx:i,key:'char-'+i,clip:'char-'+i+'.mp3'}))
+    .filter(x=>!level||x.level===level);
+}
+function renderCharsLevel(level){
+  const items=charItems(+level);
+  chrome('Level '+level+' Characters','汉字',
+   '<p class="prompt" style="margin-top:0">Tap a character <span class="sub">点汉字学一学</span></p>'+
+   '<div class="scroll"><div class="grid learn-grid">'+
+   items.map(x=>'<button class="card" data-i="'+x.idx+'"><div class="big">'+esc(x.c)+'</div>'+
+     '<div class="py">'+esc(x.py)+'</div><div class="emoji">'+x.emoji+'</div>'+
+     '<div class="en">'+esc(x.en)+'</div></button>').join('')+'</div></div>');
+  document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>go('charDetail',+b.dataset.i));
+}
+let strokeTimer=null;
+function renderCharDetail(idx){
+  const x=charItems()[idx]||DATA.chars[idx];
+  const st=(typeof STROKES!=='undefined')?STROKES[x.c]:null;
+  const svg=st?'<svg class="stroke-box" viewBox="0 0 1024 1024"><g transform="scale(1,-1) translate(0,-900)">'+
+    st.strokes.map((d,i)=>'<path d="'+d+'" fill="#e3d9c2" data-stroke="'+i+'"/>').join('')+'</g></svg>'
+    :'<div class="huge">'+esc(x.c)+'</div>';
+  chrome('Character','汉字','<div class="detail"><div class="panel">'+svg+
+    '<div class="row"><button class="btn" id="hearBtn">🔊 Hear it 听一听</button>'+
+    (st?'<button class="btn alt" id="strokeBtn">✍️ Stroke order 笔顺</button>':'')+'</div></div>'+
+    '<div class="panel"><div class="huge" style="font-size:11vh">'+esc(x.c)+'</div>'+
+    '<div class="py">'+esc(x.py)+'</div><div class="en">'+x.emoji+' '+esc(x.en)+'</div>'+
+    '<div class="en">'+esc(x.word)+' <span style="color:#c0392b;font-weight:700">'+esc(x.wordPy)+'</span> · '+esc(x.wordEn)+'</div>'+
+    '<div class="hint">'+esc(x.hint||'')+'</div></div></div>');
+  $('#hearBtn').onclick=()=>{speak([clip('char-'+idx+'.mp3')]);record('char-'+idx,true)};
+  const sb=$('#strokeBtn');
+  if(sb)sb.onclick=()=>{
+    const paths=document.querySelectorAll('[data-stroke]');
+    paths.forEach(p=>p.setAttribute('fill','#e3d9c2'));
+    let i=0;clearInterval(strokeTimer);
+    strokeTimer=setInterval(()=>{if(i>=paths.length){clearInterval(strokeTimer);return}
+      paths[i].setAttribute('fill','#234');i++},650);
+    speak([clip('char-'+idx+'.mp3')]);
+  };
+  speak([clip('char-'+idx+'.mp3')]);
+}
+
+/* ---------- generic quiz ---------- */
+function renderQuiz(kind){
+  let pool,promptEn,promptZh,planStep,optHtml,speakItem;
+  if(kind==='pinyin'){pool=pyItems('initials').concat(pyItems('finals'));planStep='pinyin';
+    promptEn='Listen! Which sound is it?';promptZh='听一听，是哪个音？';
+    optHtml=x=>'<div class="big">'+esc(x.show)+'</div>';speakItem=x=>speak([clip(x.clip)])}
+  else if(kind==='blend'){pool=pyItems('blends');planStep='pinyin';
+    promptEn='Listen! Which syllable is it?';promptZh='听一听，是哪个音节？';
+    optHtml=x=>'<div class="big">'+esc(x.show)+'</div><div class="emoji">'+(x.emoji||'')+'</div>';
+    speakItem=x=>speak([clip(x.clip)])}
+  else if(kind==='charListen'){pool=charItems();planStep='chars';
+    promptEn='Listen! Which character is it?';promptZh='听一听，是哪个字？';
+    optHtml=x=>'<div class="big">'+esc(x.c)+'</div>';speakItem=x=>speak([clip(x.clip)])}
+  else{pool=charItems();planStep='chars';
+    promptEn='Look at the picture! Which character?';promptZh='看图片，是哪个字？';
+    optHtml=x=>'<div class="big">'+esc(x.c)+'</div><div class="py">'+esc(x.py)+'</div>';
+    speakItem=x=>speak([clip('ui-look.mp3')])}
+  const rounds=shuffle(pool).slice(0,5);let r=0,firstTry=true,score=0;
+  function round(){
+    if(r>=rounds.length){
+      chrome('Well done!','太棒了','<div class="panel" style="margin:auto;width:70%"><div style="font-size:12vh">🐼🎉</div>'+
+       '<div class="en" style="font-size:4vh;font-weight:800">You got '+score+' / '+rounds.length+'</div>'+
+       '<div class="row"><button class="btn" id="againBtn">🔁 Play again 再玩一次</button>'+
+       '<button class="btn grey" id="homeBtn">🏠 Home 首页</button></div></div>');
+      addStars(score);markPlan(planStep);speak([clip('ui-welldone.mp3')]);
+      $('#againBtn').onclick=()=>renderQuiz(kind);
+      $('#homeBtn').onclick=()=>{navStack=[];render('home')};
+      return;
+    }
+    const target=rounds[r];firstTry=true;
+    const opts=shuffle([target].concat(sample(pool,3,target)));
+    chrome('Game '+(r+1)+' / '+rounds.length,'游戏',
+     '<div class="prompt">'+promptEn+' <span class="sub">'+promptZh+'</span>'+
+     (kind==='charPicture'?'<div style="font-size:13vh;line-height:1.2">'+target.emoji+'</div>':'')+
+     '<div><button class="btn small alt" id="replayBtn">🔊 Hear again 再听一次</button></div></div>'+
+     '<div class="options">'+opts.map((x,i)=>'<button class="card opt" data-i="'+i+'">'+optHtml(x)+'</button>').join('')+'</div>'+
+     '<div class="feedback" id="fb"></div>');
+    $('#replayBtn').onclick=()=>speakItem(target);
+    document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      const x=opts[+b.dataset.i];
+      if(x===target){b.classList.add('right');record(target.key,firstTry);if(firstTry)score++;
+        $('#fb').textContent='✅ Yes! 对了！';
+        speak([clip('ui-yes.mp3'),clip(target.clip)],()=>setTimeout(()=>{r++;round()},350));
+      }else{b.classList.add('wrong');b.disabled=true;firstTry=false;
+        $('#fb').textContent='💪 Try again! 再试试！';speak([clip('ui-tryagain.mp3')]);
+        const els=focusables();if(els.length)setFocus(els.find(e=>e.classList.contains('opt'))||els[0])}
+    });
+    setTimeout(()=>speakItem(target),250);
+  }
+  round();
+}
+
+/* ---------- speaking ---------- */
+function renderSpeaking(){
+  chrome('Speaking','口语','<div class="scroll"><div class="grid menu-grid">'+
+   DATA.scenes.map((s,i)=>menuCard('scene',String(i),s.emoji,s.titleEn,s.titleZh,s.lines.length+' phrases')).join('')+
+   '</div></div>');
+  bindMenu();
+}
+let recState='idle';
+function renderScene(idx){
+  const s=DATA.scenes[idx];let current=0;
+  chrome(s.titleEn,s.titleZh,'<div class="scroll">'+
+   s.lines.map((l,i)=>'<button class="line-row" data-i="'+i+'"><div class="zh">'+esc(l.zh)+'</div>'+
+     (settings.pinyin?'<div class="py">'+esc(l.py)+'</div>':'')+
+     '<div class="en">'+esc(l.en)+'</div></button>').join('')+
+   '<div class="controls"><button class="btn pink" id="recBtn">🎤 Record me 录我的声音</button>'+
+   '<button class="btn alt" id="playRecBtn">▶️ My voice 我的录音</button>'+
+   '<button class="btn" id="playAllBtn">🔊 Play all 全部播放</button></div>'+
+   '<p class="small-note" style="text-align:center">Tap a line to hear it, then record yourself and compare. 点句子听一听，再录下来对比。</p></div>');
+  document.querySelectorAll('.line-row').forEach(b=>b.onclick=()=>{
+    current=+b.dataset.i;speak([clip('scene-'+idx+'-'+current+'.mp3')]);record('scene-'+idx+'-'+current,true)});
+  $('#playAllBtn').onclick=()=>speak(s.lines.map((l,i)=>clip('scene-'+idx+'-'+i+'.mp3')),
+    ()=>markPlan('speaking'));
+  const recBtn=$('#recBtn');
+  recBtn.onclick=()=>{
+    if(recState==='recording'){stopRecording();return}
+    startRecording(ok=>{if(ok){recState='recording';recBtn.textContent='⏹️ Stop 停止录音'}
+      else toast('Microphone not available here · 这里没有麦克风')});
+  };
+  $('#playRecBtn').onclick=()=>playRecording();
+  markPlan('speaking');
+}
+function startRecording(cb){
+  if(isNative()){
+    window.__recStarted=()=>cb(true);
+    window.__recError=()=>cb(false);
+    AndroidBridge.startRecord();return;
+  }
+  if(!navigator.mediaDevices||!window.MediaRecorder){cb(false);return}
+  navigator.mediaDevices.getUserMedia({audio:true}).then(stream=>{
+    const mr=new MediaRecorder(stream);const chunks=[];
+    window._mr=mr;window._mrChunks=chunks;
+    mr.ondataavailable=e=>chunks.push(e.data);
+    mr.onstop=()=>{stream.getTracks().forEach(t=>t.stop());
+      window._recUrl=URL.createObjectURL(new Blob(chunks,{type:mr.mimeType}))};
+    mr.start();cb(true);
+  }).catch(()=>cb(false));
+}
+function stopRecording(){
+  recState='idle';const b=$('#recBtn');if(b)b.textContent='🎤 Record me 录我的声音';
+  if(isNative()){window.__recStopped=()=>toast('Saved! Now play your voice. 录好了，听听你的声音');AndroidBridge.stopRecord()}
+  else if(window._mr){window._mr.stop();toast('Saved! Now play your voice. 录好了')}
+}
+function playRecording(){
+  if(isNative()){speak([]);AndroidBridge.playRecording(settings.rate);return}
+  if(window._recUrl){stopAudio();const a=new Audio(window._recUrl);window._audioEl=a;a.play().catch(()=>{})}
+  else toast('Record yourself first · 先录音哦');
+}
+
+/* ---------- books ---------- */
+function allMyBooks(){
+  let native=[];
+  if(isNative()){try{native=JSON.parse(AndroidBridge.listMyBooks())}catch(e){}}
+  return native.map(b=>({...b,source:'native'})).concat(myBooksWeb.map(b=>({...b,source:'web'})));
+}
+function renderBooks(){
+  const mine=allMyBooks();
+  chrome('Stories','绘本','<div class="scroll">'+
+   '<div class="grid menu-grid">'+
+   DATA.books.map((b,i)=>menuCard('reader',String(i),b.emoji,b.titleEn,b.titleZh,b.pages.length+' pages')).join('')+
+   '</div>'+
+   '<h2 style="font-size:3.4vh">📚 My Books 我的绘本</h2>'+
+   (mine.length?'<div class="grid menu-grid">'+mine.map((b,i)=>
+     '<button class="card menu-card" data-my="'+i+'"><div class="emoji">📕</div><div class="en">'+esc(b.title)+
+     '</div><div class="zh">'+b.pages.length+' pages 页</div></button>').join('')+'</div>'
+    :'<p class="small-note">No imported books yet. Parents can import a PDF or photos in the Parents area.<br>还没有导入的书，家长可以在家长区导入 PDF 或照片。</p>')+
+   '</div>');
+  bindMenu();
+  document.querySelectorAll('[data-my]').forEach(b=>b.onclick=()=>go('myReader',mine[+b.dataset.my]));
+}
+function renderReader(bookIdx){
+  const b=DATA.books[bookIdx];let page=0,auto=false;
+  function show(){
+    const p=b.pages[page];
+    chrome(b.titleEn,b.titleZh,
+     '<div class="reader"><div class="scene">'+p.emoji+'</div>'+
+     '<div class="page-text"><div class="zh">'+esc(p.zh)+'</div>'+
+     (settings.pinyin?'<div class="py">'+esc(p.py)+'</div>':'')+
+     '<div class="en">'+esc(p.en)+'</div>'+
+     '<div class="small-note">Page '+(page+1)+' / '+b.pages.length+'</div></div></div>'+
+     '<div class="controls"><button class="btn grey" id="prevBtn">⬅ Prev 上一页</button>'+
+     '<button class="btn" id="readBtn">🔊 Read to me 读给我听</button>'+
+     '<button class="btn alt" id="pyBtn">拼音 Pinyin: '+(settings.pinyin?'On 开':'Off 关')+'</button>'+
+     '<button class="btn pink" id="autoBtn">🔁 Auto-turn 自动翻页: '+(auto?'On 开':'Off 关')+'</button>'+
+     '<button class="btn grey" id="nextBtn">Next 下一页 ➡</button></div>',{focus:'#readBtn'});
+    const read=()=>speak([clip('book-'+bookIdx+'-'+page+'.mp3')],()=>{
+      if(auto&&page<b.pages.length-1)setTimeout(()=>{page++;show()},700);
+      if(page===b.pages.length-1)markPlan('book')});
+    $('#readBtn').onclick=read;
+    $('#prevBtn').onclick=()=>{if(page>0){page--;show()}};
+    $('#nextBtn').onclick=()=>{if(page<b.pages.length-1){page++;show()}else markPlan('book')};
+    $('#pyBtn').onclick=()=>{settings.pinyin=!settings.pinyin;save('settings',settings);show()};
+    $('#autoBtn').onclick=()=>{auto=!auto;show();if(auto)read()};
+    setTimeout(read,300);
+  }
+  show();
+}
+function renderMyReader(book){
+  let page=0,auto=false;
+  function imgSrc(p){return book.source==='native'
+    ?'https://littlepanda.local/mybooks/'+book.id+'/'+p.img:p.img}
+  function show(){
+    const p=book.pages[page];
+    chrome(book.title,'我的绘本',
+     '<div class="reader"><div class="scene"><img src="'+esc(imgSrc(p))+'" alt=""></div>'+
+     '<div class="page-text"><div class="zh" style="font-size:3.6vh">'+esc(p.text||'（这一页没有文字 No text on this page）')+'</div>'+
+     '<div class="small-note">Page '+(page+1)+' / '+book.pages.length+'</div></div></div>'+
+     '<div class="controls"><button class="btn grey" id="prevBtn">⬅ Prev 上一页</button>'+
+     '<button class="btn" id="readBtn">🔊 Read to me 读给我听</button>'+
+     '<button class="btn pink" id="autoBtn">🔁 Auto-turn 自动翻页: '+(auto?'On 开':'Off 关')+'</button>'+
+     '<button class="btn grey" id="nextBtn">Next 下一页 ➡</button></div>',{focus:'#readBtn'});
+    const read=()=>{if(p.text)speak([sayZh(p.text)],()=>{
+      if(auto&&page<book.pages.length-1)setTimeout(()=>{page++;show()},700)})};
+    $('#readBtn').onclick=read;
+    $('#prevBtn').onclick=()=>{if(page>0){page--;show()}};
+    $('#nextBtn').onclick=()=>{if(page<book.pages.length-1){page++;show()}};
+    $('#autoBtn').onclick=()=>{auto=!auto;show();if(auto)read()};
+  }
+  show();
+}
+
+/* ---------- songs & listening ---------- */
+function renderSongs(){
+  chrome('Songs & Rhymes','儿歌童谣','<div class="scroll"><div class="grid menu-grid">'+
+   DATA.songs.map((s,i)=>menuCard('song',String(i),s.emoji,s.titleEn,s.titleZh,s.lines.length+' lines')).join('')+
+   '</div></div>');
+  bindMenu();
+}
+function renderSong(idx){
+  const s=DATA.songs[idx];
+  chrome(s.titleEn,s.titleZh,'<div class="scroll">'+
+   s.lines.map((l,i)=>'<button class="line-row" data-i="'+i+'"><div class="zh">'+esc(l.zh)+'</div>'+
+     (settings.pinyin?'<div class="py">'+esc(l.py)+'</div>':'')+
+     '<div class="en">'+esc(l.en)+'</div></button>').join('')+
+   '<div class="controls"><button class="btn" id="playAllBtn">🎵 Sing along 一起唱</button></div></div>');
+  document.querySelectorAll('.line-row').forEach(b=>b.onclick=()=>
+    speak([clip('song-'+idx+'-'+b.dataset.i+'.mp3')]));
+  $('#playAllBtn').onclick=()=>speak(s.lines.map((l,i)=>clip('song-'+idx+'-'+i+'.mp3')),
+    ()=>markPlan('listen'));
+}
+function listeningPlaylist(){
+  const list=[];
+  DATA.books.forEach((b,bi)=>b.pages.forEach((p,pi)=>list.push({label:b.titleZh+' · '+(pi+1),clip:'book-'+bi+'-'+pi+'.mp3'})));
+  DATA.songs.forEach((s,si)=>s.lines.forEach((l,li)=>list.push({label:s.titleZh+' · '+(li+1),clip:'song-'+si+'-'+li+'.mp3'})));
+  DATA.scenes.forEach((s,si)=>s.lines.forEach((l,li)=>list.push({label:s.titleZh+' · '+l.zh,clip:'scene-'+si+'-'+li+'.mp3'})));
+  return list;
+}
+function renderListening(){
+  const list=listeningPlaylist();let idx=0,playing=false,shuffleOn=false;
+  chrome('Listening','熏听','<div class="panel" style="margin:auto;width:76%">'+
+   '<div style="font-size:11vh">🐼🎧</div><div class="en" id="nowLabel" style="font-size:3.6vh;font-weight:800">Press play · 按播放</div>'+
+   '<div class="row" style="justify-content:center">'+
+   '<button class="btn grey" id="prevBtn">⏮ Prev</button>'+
+   '<button class="btn" id="playBtn">▶️ Play 播放</button>'+
+   '<button class="btn grey" id="nextBtn">⏭ Next</button>'+
+   '<button class="btn alt" id="shuffleBtn">🔀 Shuffle 随机: Off</button>'+
+   '<button class="btn pink" id="dimBtn">🌙 Dim screen 息屏听</button></div>'+
+   '<p class="small-note">Stories, songs and phrases play one after another. 故事、儿歌、句子连续播放，磨耳朵。</p></div>',
+   {focus:'#playBtn'});
+  function playAt(i){
+    idx=(i+list.length)%list.length;playing=true;
+    $('#playBtn').textContent='⏸ Pause 暂停';
+    $('#nowLabel').textContent=list[idx].label;
+    speak([clip(list[idx].clip)],()=>{markPlan('listen');
+      if(playing)playAt(shuffleOn?Math.floor(Math.random()*list.length):idx+1)});
+  }
+  $('#playBtn').onclick=()=>{if(playing){playing=false;stopAudio();$('#playBtn').textContent='▶️ Play 播放'}
+    else playAt(idx)};
+  $('#nextBtn').onclick=()=>playAt(idx+1);
+  $('#prevBtn').onclick=()=>playAt(idx-1);
+  $('#shuffleBtn').onclick=e=>{shuffleOn=!shuffleOn;e.target.textContent='🔀 Shuffle 随机: '+(shuffleOn?'On 开':'Off 关')};
+  $('#dimBtn').onclick=()=>{
+    overlayOpen=true;
+    $('#overlay').innerHTML='<div class="overlay dim"><button class="btn grey" id="wakeBtn">🌙 Tap / OK to wake 点亮屏幕</button></div>';
+    $('#wakeBtn').onclick=closeDialog;focusFirst('#wakeBtn');
+  };
+}
+
+/* ---------- weak words ---------- */
+function weakItems(){
+  const all=[];
+  pyItems('initials').concat(pyItems('finals')).concat(pyItems('blends')).forEach(x=>
+    all.push({key:x.key,label:x.show+' · '+(x.say||''),clip:x.clip}));
+  charItems().forEach(x=>all.push({key:x.key,label:x.c+' '+x.py+' · '+x.en,clip:x.clip}));
+  return all.filter(x=>{const p=progress[x.key];return p&&(p.r+p.w)>=2&&p.r/(p.r+p.w)<0.7});
+}
+function renderWeak(){
+  const weak=weakItems();
+  chrome('Weak Words','错词本','<div class="scroll">'+
+   (weak.length?weak.map((x,i)=>'<button class="plan-step" data-i="'+i+'"><span class="ic">🎯</span>'+
+     '<span class="tx">'+esc(x.label)+'</span><span class="tick">🔊</span></button>').join('')+
+     '<p class="small-note">Tap to hear and practise. 答对多了就会离开错词本。</p>'
+    :'<div class="panel"><div style="font-size:11vh">🏆</div><div class="en">Nothing here yet — great job!<br>错词本是空的，太棒了！</div></div>')+
+   '</div>');
+  document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{
+    const x=weak[+b.dataset.i];speak([clip(x.clip)]);record(x.key,true)});
+}
+
+/* ---------- parents ---------- */
+let parentUnlocked=false;
+function renderParents(){
+  if(!parentUnlocked){
+    const a=3+Math.floor(Math.random()*6),b=3+Math.floor(Math.random()*6);
+    chrome('Parents','家长区','<div class="panel" style="margin:auto;width:64%">'+
+     '<div class="en" style="font-size:3.6vh;font-weight:800">Grown-ups only 家长验证</div>'+
+     '<div class="en">What is '+a+' × '+b+' ?</div>'+
+     '<div class="row" style="justify-content:center">'+
+     shuffle([a*b,a*b+a,a*b-b,a*b+2]).map(v=>'<button class="btn" data-v="'+v+'">'+v+'</button>').join('')+
+     '</div></div>');
+    document.querySelectorAll('[data-v]').forEach(btn=>btn.onclick=()=>{
+      if(+btn.dataset.v===a*b){parentUnlocked=true;renderParents()}
+      else toast('Try again · 再试试')});
+    return;
+  }
+  const mine=allMyBooks();
+  chrome('Parents','家长区','<div class="scroll">'+
+   '<div class="grid menu-grid">'+
+   '<button class="card menu-card" id="importBtn"><div class="emoji">📥</div><div class="en">Import a book</div><div class="zh">导入绘本 PDF/照片'+(isNative()?' + OCR 识字':'（网页版仅照片）')+'</div></button>'+
+   '<button class="card menu-card" id="breakBtn"><div class="emoji">👀</div><div class="en">Eye rest: '+(settings.breakMin?settings.breakMin+' min':'Off')+'</div><div class="zh">护眼休息提醒</div></button>'+
+   '<button class="card menu-card" id="pyBtn"><div class="emoji">拼音</div><div class="en">Pinyin: '+(settings.pinyin?'On':'Off')+'</div><div class="zh">拼音标注开关</div></button>'+
+   '<button class="card menu-card" id="soundBtn"><div class="emoji">🔊</div><div class="en">Sound test</div><div class="zh">声音测试</div></button>'+
+   '<button class="card menu-card" id="backupBtn"><div class="emoji">💾</div><div class="en">Backup</div><div class="zh">导出/导入备份</div></button>'+
+   '<button class="card menu-card" id="updateBtn"><div class="emoji">🔄</div><div class="en">Check for updates</div><div class="zh">检查更新 v1.0.1</div></button>'+
+   '</div>'+
+   (mine.length?'<h2 style="font-size:3.2vh">My Books 我的绘本</h2>'+mine.map((b,i)=>
+     '<div class="plan-step"><span class="ic">📕</span><span class="tx">'+esc(b.title)+' · '+b.pages.length+' pages</span>'+
+     '<button class="btn small pink" data-del="'+i+'">🗑 Delete 删除</button></div>').join(''):'')+
+   '<p class="small-note">About: Little Panda Chinese helps overseas children who speak English learn Chinese — pinyin, characters with stroke order, speaking, stories and songs. No ads, no account, progress stays on this device. Imported books are your responsibility: only import content you created or have the right to use, for family use; files stay on this device and are never uploaded.<br>'+
+   '关于：为英文较好的海外华人孩子学中文设计。无广告、无账号，进度只存本机。导入内容请确保为自创或有权使用，仅供家庭使用，文件不上传。<br>'+
+   'Credits: stroke-order data from Make Me a Hanzi (Arphic Public License, subsetted); OCR by Google ML Kit (on-device); PDF by PdfBox-Android (Apache-2.0). Full credits in CREDITS.md.</p>'+
+   '</div>');
+  $('#importBtn').onclick=importBook;
+  $('#breakBtn').onclick=()=>{const opts=[0,10,15,20,30];
+    settings.breakMin=opts[(opts.indexOf(settings.breakMin)+1)%opts.length];
+    save('settings',settings);activeSec=0;renderParents()};
+  $('#pyBtn').onclick=()=>{settings.pinyin=!settings.pinyin;save('settings',settings);renderParents()};
+  $('#soundBtn').onclick=()=>speak([clip('ui-hello-en.mp3'),clip('ui-hello-zh.mp3')]);
+  $('#updateBtn').onclick=checkUpdate;
+  $('#backupBtn').onclick=backupDialog;
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
+    const book=mine[+b.dataset.del];
+    dialog('Delete book? 删除绘本？','<p>'+esc(book.title)+'</p>',
+      [{label:'Delete 删除',cls:'pink',fn:()=>{closeDialog();
+        if(book.source==='native'){window.__bookDeleted=()=>renderParents();AndroidBridge.deleteMyBook(book.id)}
+        else{myBooksWeb=myBooksWeb.filter(x=>x.id!==book.id);save('myBooksWeb',myBooksWeb);renderParents()}}},
+       {label:'Cancel 取消',cls:'grey',fn:closeDialog}]);
+  });
+}
+const APP_VERSION_CODE=2, APP_VERSION='1.0.1';
+const UPDATE_URL='https://raw.githubusercontent.com/sddxac/little-panda-chinese/main/releases/version.json';
+const DOWNLOAD_URL='https://github.com/sddxac/little-panda-chinese/releases/latest/download/little-panda-chinese.apk';
+async function checkUpdate(){
+  toast('Checking… 检查中…');
+  try{
+    const r=await fetch(UPDATE_URL,{cache:'no-store'});
+    if(!r.ok) throw new Error(r.status);
+    const v=await r.json();
+    if(v.versionCode>APP_VERSION_CODE){
+      dialog('Update available 有新版本','<p>v'+esc(v.versionName)+' · '+esc(v.notesEn||'')+'<br>'+esc(v.notesZh||'')+'</p>',
+        [{label:'Download 下载',fn:()=>{closeDialog();
+          if(isNative()&&AndroidBridge.openUrl) AndroidBridge.openUrl(DOWNLOAD_URL);
+          else window.open(DOWNLOAD_URL,'_blank')}},
+         {label:'Later 稍后',cls:'grey',fn:closeDialog}]);
+    } else toast('You are on the latest v'+APP_VERSION+' 已是最新版');
+  }catch(e){ toast('Could not check (offline?) 检查失败，可能没网'); }
+}
+function backupDialog(){
+  const data=JSON.stringify({stars,progress,settings,planDone,myBooksWeb});
+  dialog('Backup 备份','<p>Copy this text somewhere safe, or paste a backup to restore.<br>复制保存，或粘贴备份恢复。</p>'+
+   '<input type="text" id="backupText" value="'+esc(data)+'">',
+   [{label:'Restore 恢复',fn:()=>{try{const d=JSON.parse($('#backupText').value);
+      stars=d.stars||0;progress=d.progress||{};settings=Object.assign(settings,d.settings||{});
+      planDone=d.planDone||planDone;myBooksWeb=d.myBooksWeb||[];
+      save('stars',stars);save('progress',progress);save('settings',settings);
+      save('planDone',planDone);save('myBooksWeb',myBooksWeb);
+      closeDialog();toast('Restored 恢复成功');renderParents();
+    }catch(e){toast('Invalid backup 备份无效')}}},
+    {label:'Close 关闭',cls:'grey',fn:closeDialog}]);
+}
+function importBook(){
+  dialog('Import a book 导入绘本',
+   '<p>Only import books you created or have the right to use, for family use. Files stay on this device.<br>'+
+   '只导入自创或有权使用的内容，仅供家庭使用，文件只存本机。</p>',
+   [{label:'I understand, continue 我确认，继续',fn:()=>{closeDialog();doImport()}},
+    {label:'Cancel 取消',cls:'grey',fn:closeDialog}]);
+}
+function doImport(){
+  if(isNative()){
+    dialog('Importing… 导入中','<p id="impStage">Reading pages and recognising text (OCR)…<br>正在读页面并识字…</p>',
+      [{label:'Cancel 取消',cls:'grey',fn:()=>{AndroidBridge.cancelImport()}}]);
+    window.__importProgress=(done,total,stage)=>{const el=$('#impStage');
+      if(el)el.textContent='Page '+done+' / '+total+' · 第 '+done+' / '+total+' 页'};
+    window.__importDone=(json,err)=>{closeDialog();
+      if(json){toast('Book imported! 导入成功');renderParents()}
+      else if(err!=='cancelled')toast('Import failed 导入失败: '+err)};
+    AndroidBridge.importBook();return;
+  }
+  // web: photos only (PDF/OCR in TV app for now)
+  const input=document.createElement('input');
+  input.type='file';input.accept='image/*';input.multiple=true;
+  input.onchange=()=>{
+    const files=Array.from(input.files||[]).slice(0,30);if(!files.length)return;
+    const pages=[];let done=0;
+    files.forEach((f,i)=>{const r=new FileReader();
+      r.onload=()=>{pages[i]={img:r.result,text:''};done++;
+        if(done===files.length){
+          myBooksWeb.push({id:'w'+Date.now(),title:f.name.replace(/\.[^.]+$/,'')||'My Book',pages});
+          save('myBooksWeb',myBooksWeb);toast('Book imported! 导入成功');renderParents()}};
+      r.readAsDataURL(f)});
+  };
+  input.click();
+}
+
+/* ---------- router ---------- */
+function render(name,arg,fromBack){
+  screen=name;curArg=arg;stopAudio();clearInterval(strokeTimer);
+  const R={home:renderHome,plan:renderPlan,pinyinMenu:renderPinyinMenu,pyLearn:()=>renderPyLearn(arg),
+    charsMenu:renderCharsMenu,charsLevel:()=>renderCharsLevel(arg),charDetail:()=>renderCharDetail(arg),
+    quiz:()=>renderQuiz(arg),speaking:renderSpeaking,scene:()=>renderScene(+arg),
+    books:renderBooks,reader:()=>renderReader(+arg),myReader:()=>renderMyReader(arg),
+    songs:renderSongs,song:()=>renderSong(+arg),listening:renderListening,
+    weak:renderWeak,parents:renderParents};
+  (R[name]||renderHome)();
+}
+render('home');

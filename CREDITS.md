@@ -1,0 +1,19 @@
+# Credits / 版权与署名
+
+- All lessons, stories, songs, dialogues and illustrations (emoji scenes,
+  panda icon/banner drawn in code) are original to this project.
+- Stroke-order data (`strokes.js`): from Make Me a Hanzi `graphics.txt`,
+  derived from Arphic PL KaitiM GB and Arphic PL UKai fonts, redistributed
+  under the Arphic Public License. Licence text ships in the app as
+  `ARPHICPL.TXT` (also in `APL/`). Modification notice: subsetted to 67
+  characters on 2026-12-24; paths/medians otherwise unaltered.
+- OCR: Google ML Kit Text Recognition, bundled Chinese+Latin model,
+  on-device, no Play services/network (Google ML Kit Terms; free to use,
+  not open source).
+- PDF text extraction: PdfBox-Android 2.0.27.0 (Apache-2.0).
+- Narration clips: generated for this project (Chinese warm female voice,
+  British English female voice). Online TTS fallback uses an unofficial
+  Google Translate endpoint for imported-book text only; it can break and
+  is not a commercial route.
+- User-imported books: user's own responsibility (own creation or rights
+  held), family use only, stored only on the device, never uploaded.
