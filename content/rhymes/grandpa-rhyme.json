@@ -1,0 +1,30 @@
+{
+ "id": "grandpa-rhyme",
+ "type": "rhyme",
+ "titleEn": "Grandpa's Garden",
+ "titleZh": "爷爷的花园",
+ "emoji": "👴",
+ "level": 2,
+ "lines": [
+  {
+   "zh": "爷爷的花园大又大。",
+   "py": "Yéye de huāyuán dà yòu dà.",
+   "en": "Grandpa's garden is big."
+  },
+  {
+   "zh": "种了瓜，种了花。",
+   "py": "Zhòng le guā, zhòng le huā.",
+   "en": "He grows melons and flowers."
+  },
+  {
+   "zh": "我来浇水，他来笑。",
+   "py": "Wǒ lái jiāo shuǐ, tā lái xiào.",
+   "en": "I water them, he smiles."
+  },
+  {
+   "zh": "花儿开得红又红。",
+   "py": "Huār kāi de hóng yòu hóng.",
+   "en": "The flowers bloom red."
+  }
+ ]
+}
