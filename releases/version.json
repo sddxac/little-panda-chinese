@@ -1,9 +1,9 @@
 {
-  "versionCode": 3,
-  "versionName": "1.1",
+  "versionCode": 4,
+  "versionName": "1.1.1",
   "apkFile": "little-panda-chinese.apk",
   "apkSize": 17733227,
   "apkUrl": "https://github.com/sddxac/little-panda-chinese/releases/latest/download/little-panda-chinese.apk",
-  "notesEn": "Update banner, 213 characters, more stories/scenes/songs, online stories & rhymes.",
-  "notesZh": "更新横幅、213个汉字、更多绘本/口语/儿歌、在线绘本童谣。"
+  "notesEn": "Home Check for updates button, same as Kids Learning Park.",
+  "notesZh": "首页加检查更新按钮，与儿童学习乐园统一。"
 }
