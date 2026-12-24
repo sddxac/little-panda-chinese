@@ -1,9 +1,9 @@
 {
-  "versionCode": 2,
-  "versionName": "1.0.1",
+  "versionCode": 3,
+  "versionName": "1.1",
   "apkFile": "little-panda-chinese.apk",
-  "apkSize": 15281220,
+  "apkSize": 17733227,
   "apkUrl": "https://github.com/sddxac/little-panda-chinese/releases/latest/download/little-panda-chinese.apk",
-  "notesEn": "First public release with in-app update check.",
-  "notesZh": "首个公开版，带应用内检查更新。"
+  "notesEn": "Update banner, 213 characters, more stories/scenes/songs, online stories & rhymes.",
+  "notesZh": "更新横幅、213个汉字、更多绘本/口语/儿歌、在线绘本童谣。"
 }
