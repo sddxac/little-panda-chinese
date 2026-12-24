@@ -1,0 +1,45 @@
+{
+ "id": "panda-elephant",
+ "type": "story",
+ "titleEn": "The Big Elephant",
+ "titleZh": "大象真大",
+ "emoji": "🐘",
+ "pages": [
+  {
+   "zh": "大象真大。",
+   "py": "Dàxiàng zhēn dà.",
+   "en": "The elephant is really big.",
+   "emoji": "🐘"
+  },
+  {
+   "zh": "它的鼻子长长的。",
+   "py": "Tā de bízi chángcháng de.",
+   "en": "Its trunk is very long.",
+   "emoji": "👃"
+  },
+  {
+   "zh": "它用鼻子喝水。",
+   "py": "Tā yòng bízi hē shuǐ.",
+   "en": "It drinks water with its trunk.",
+   "emoji": "💧"
+  },
+  {
+   "zh": "它用鼻子喷水。",
+   "py": "Tā yòng bízi pēn shuǐ.",
+   "en": "It sprays water with its trunk.",
+   "emoji": "💦"
+  },
+  {
+   "zh": "小熊猫笑了。",
+   "py": "Xiǎo xióngmāo xiào le.",
+   "en": "Little Panda laughs.",
+   "emoji": "😄"
+  },
+  {
+   "zh": "大象摇摇耳朵。",
+   "py": "Dàxiàng yáo yao ěrduo.",
+   "en": "The elephant flaps its ears.",
+   "emoji": "👂"
+  }
+ ]
+}
