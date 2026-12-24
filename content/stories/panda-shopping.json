@@ -1,0 +1,45 @@
+{
+ "id": "panda-shopping",
+ "type": "story",
+ "titleEn": "Buying Shoes",
+ "titleZh": "买新鞋",
+ "emoji": "👟",
+ "pages": [
+  {
+   "zh": "小熊猫的鞋小了。",
+   "py": "Xiǎo xióngmāo de xié xiǎo le.",
+   "en": "Little Panda's shoes are too small.",
+   "emoji": "👟"
+  },
+  {
+   "zh": "他去商店买鞋。",
+   "py": "Tā qù shāngdiàn mǎi xié.",
+   "en": "He goes to the shop for shoes.",
+   "emoji": "🏬"
+  },
+  {
+   "zh": "红色的还是蓝色的？",
+   "py": "Hóngsè de háishì lánsè de?",
+   "en": "Red ones or blue ones?",
+   "emoji": "🤔"
+  },
+  {
+   "zh": "他选了蓝色的。",
+   "py": "Tā xuǎn le lánsè de.",
+   "en": "He chooses the blue ones.",
+   "emoji": "💙"
+  },
+  {
+   "zh": "他试了试，正好。",
+   "py": "Tā shì le shì, zhènghǎo.",
+   "en": "He tries them; they fit.",
+   "emoji": "👍"
+  },
+  {
+   "zh": "新鞋真舒服。",
+   "py": "Xīn xié zhēn shūfu.",
+   "en": "The new shoes are comfy.",
+   "emoji": "😄"
+  }
+ ]
+}
