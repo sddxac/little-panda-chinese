@@ -1,0 +1,45 @@
+{
+ "id": "panda-bath",
+ "type": "story",
+ "titleEn": "Bath Time",
+ "titleZh": "洗澡时间",
+ "emoji": "🛁",
+ "pages": [
+  {
+   "zh": "洗澡时间到了。",
+   "py": "Xǐzǎo shíjiān dào le.",
+   "en": "It is bath time.",
+   "emoji": "🛁"
+  },
+  {
+   "zh": "水暖暖的。",
+   "py": "Shuǐ nuǎnnuǎn de.",
+   "en": "The water is warm.",
+   "emoji": "💧"
+  },
+  {
+   "zh": "有好多泡泡。",
+   "py": "Yǒu hǎoduō pàopao.",
+   "en": "There are lots of bubbles.",
+   "emoji": "🫧"
+  },
+  {
+   "zh": "小熊猫玩小鸭子。",
+   "py": "Xiǎo xióngmāo wán xiǎo yāzi.",
+   "en": "Little Panda plays with a duck.",
+   "emoji": "🦆"
+  },
+  {
+   "zh": "妈妈帮他洗头。",
+   "py": "Māma bāng tā xǐ tóu.",
+   "en": "Mum helps wash his hair.",
+   "emoji": "🧴"
+  },
+  {
+   "zh": "洗完真舒服。",
+   "py": "Xǐ wán zhēn shūfu.",
+   "en": "All clean and cosy.",
+   "emoji": "😊"
+  }
+ ]
+}
