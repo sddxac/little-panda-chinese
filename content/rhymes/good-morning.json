@@ -1,0 +1,30 @@
+{
+ "id": "good-morning",
+ "type": "rhyme",
+ "titleEn": "Good Morning",
+ "titleZh": "早上好",
+ "emoji": "🌅",
+ "level": 1,
+ "lines": [
+  {
+   "zh": "早上好，太阳公公。",
+   "py": "Zǎoshang hǎo, tàiyáng gōnggong.",
+   "en": "Good morning, Mr Sun."
+  },
+  {
+   "zh": "早上好，小鸟。",
+   "py": "Zǎoshang hǎo, xiǎoniǎo.",
+   "en": "Good morning, little bird."
+  },
+  {
+   "zh": "早上好，妈妈。",
+   "py": "Zǎoshang hǎo, māma.",
+   "en": "Good morning, Mum."
+  },
+  {
+   "zh": "新的一天开始了。",
+   "py": "Xīn de yì tiān kāishǐ le.",
+   "en": "A new day begins."
+  }
+ ]
+}
