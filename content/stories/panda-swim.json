@@ -1,0 +1,45 @@
+{
+ "id": "panda-swim",
+ "type": "story",
+ "titleEn": "Learning to Swim",
+ "titleZh": "学游泳",
+ "emoji": "🏊",
+ "pages": [
+  {
+   "zh": "小熊猫学游泳。",
+   "py": "Xiǎo xióngmāo xué yóuyǒng.",
+   "en": "Little Panda learns to swim.",
+   "emoji": "🏊"
+  },
+  {
+   "zh": "水有点凉。",
+   "py": "Shuǐ yǒudiǎn liáng.",
+   "en": "The water is a bit cold.",
+   "emoji": "💧"
+  },
+  {
+   "zh": "爸爸扶着他。",
+   "py": "Bàba fú zhe tā.",
+   "en": "Dad holds him up.",
+   "emoji": "👨"
+  },
+  {
+   "zh": "他慢慢游。",
+   "py": "Tā mànman yóu.",
+   "en": "He swims slowly.",
+   "emoji": "🐢"
+  },
+  {
+   "zh": "他游到对面了！",
+   "py": "Tā yóu dào duìmiàn le!",
+   "en": "He swims to the other side!",
+   "emoji": "🎉"
+  },
+  {
+   "zh": "我会游泳了！",
+   "py": "Wǒ huì yóuyǒng le!",
+   "en": "I can swim now!",
+   "emoji": "😄"
+  }
+ ]
+}
