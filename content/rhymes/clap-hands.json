@@ -1,0 +1,29 @@
+{
+ "id": "clap-hands",
+ "type": "rhyme",
+ "titleEn": "Clap Your Hands",
+ "titleZh": "拍拍手",
+ "emoji": "👏",
+ "lines": [
+  {
+   "zh": "拍拍手，拍拍手。",
+   "py": "Pāi pāi shǒu, pāi pāi shǒu.",
+   "en": "Clap, clap your hands."
+  },
+  {
+   "zh": "跺跺脚，跺跺脚。",
+   "py": "Duò duò jiǎo, duò duò jiǎo.",
+   "en": "Stomp, stomp your feet."
+  },
+  {
+   "zh": "转个圈，转个圈。",
+   "py": "Zhuàn gè quān, zhuàn gè quān.",
+   "en": "Turn around, turn around."
+  },
+  {
+   "zh": "坐下来，笑一笑。",
+   "py": "Zuò xiàlái, xiào yi xiào.",
+   "en": "Sit down and smile."
+  }
+ ]
+}
