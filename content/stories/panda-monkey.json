@@ -1,0 +1,45 @@
+{
+ "id": "panda-monkey",
+ "type": "story",
+ "titleEn": "The Cheeky Monkey",
+ "titleZh": "调皮的猴子",
+ "emoji": "🐵",
+ "pages": [
+  {
+   "zh": "猴子爬上树。",
+   "py": "Hóuzi pá shàng shù.",
+   "en": "The monkey climbs the tree.",
+   "emoji": "🌳"
+  },
+  {
+   "zh": "它摘了一个香蕉。",
+   "py": "Tā zhāi le yí gè xiāngjiāo.",
+   "en": "It picks a banana.",
+   "emoji": "🍌"
+  },
+  {
+   "zh": "它把香蕉皮扔下来。",
+   "py": "Tā bǎ xiāngjiāo pí rēng xiàlái.",
+   "en": "It throws the peel down.",
+   "emoji": "😲"
+  },
+  {
+   "zh": "小熊猫说：不要乱扔！",
+   "py": "Xiǎo xióngmāo shuō: búyào luàn rēng!",
+   "en": "Little Panda says: don't litter!",
+   "emoji": "🗑️"
+  },
+  {
+   "zh": "猴子把皮捡起来。",
+   "py": "Hóuzi bǎ pí jiǎn qǐlái.",
+   "en": "The monkey picks up the peel.",
+   "emoji": "👍"
+  },
+  {
+   "zh": "大家都笑了。",
+   "py": "Dàjiā dōu xiào le.",
+   "en": "Everyone laughs.",
+   "emoji": "😄"
+  }
+ ]
+}
