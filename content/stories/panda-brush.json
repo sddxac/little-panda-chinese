@@ -1,0 +1,45 @@
+{
+ "id": "panda-brush",
+ "type": "story",
+ "titleEn": "Brush Your Teeth",
+ "titleZh": "刷牙",
+ "emoji": "🪥",
+ "pages": [
+  {
+   "zh": "早上起床了。",
+   "py": "Zǎoshang qǐchuáng le.",
+   "en": "It is time to get up.",
+   "emoji": "🌞"
+  },
+  {
+   "zh": "小熊猫刷牙。",
+   "py": "Xiǎo xióngmāo shuāyá.",
+   "en": "Little Panda brushes his teeth.",
+   "emoji": "🪥"
+  },
+  {
+   "zh": "上刷刷，下刷刷。",
+   "py": "Shàng shuā shuā, xià shuā shuā.",
+   "en": "Brush up, brush down.",
+   "emoji": "⬆️"
+  },
+  {
+   "zh": "漱漱口。",
+   "py": "Shù shù kǒu.",
+   "en": "Rinse your mouth.",
+   "emoji": "💧"
+  },
+  {
+   "zh": "牙齿白白的。",
+   "py": "Yáchǐ báibái de.",
+   "en": "His teeth are white.",
+   "emoji": "😁"
+  },
+  {
+   "zh": "妈妈说：真棒！",
+   "py": "Māma shuō: zhēn bàng!",
+   "en": "Mum says: Great job!",
+   "emoji": "👍"
+  }
+ ]
+}
