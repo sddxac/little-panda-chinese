@@ -1,0 +1,29 @@
+{
+ "id": "rain-rhyme",
+ "type": "rhyme",
+ "titleEn": "Rain, Rain",
+ "titleZh": "下雨了",
+ "emoji": "🌧️",
+ "lines": [
+  {
+   "zh": "下雨了，滴滴答。",
+   "py": "Xià yǔ le, dī dī dā.",
+   "en": "Rain is falling, drip drip drop."
+  },
+  {
+   "zh": "小花喝水，笑哈哈。",
+   "py": "Xiǎohuā hē shuǐ, xiào hāhā.",
+   "en": "Little flowers drink and laugh."
+  },
+  {
+   "zh": "小鱼游，游呀游。",
+   "py": "Xiǎoyú yóu, yóu ya yóu.",
+   "en": "Little fish swim, swim, swim."
+  },
+  {
+   "zh": "雨停了，彩虹来。",
+   "py": "Yǔ tíng le, cǎihóng lái.",
+   "en": "Rain stops, a rainbow comes."
+  }
+ ]
+}

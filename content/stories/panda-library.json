@@ -1,0 +1,45 @@
+{
+ "id": "panda-library",
+ "type": "story",
+ "titleEn": "Little Panda at the Library",
+ "titleZh": "小熊猫去图书馆",
+ "emoji": "📚",
+ "pages": [
+  {
+   "zh": "小熊猫去图书馆。",
+   "py": "Xiǎo xióngmāo qù túshūguǎn.",
+   "en": "Little Panda goes to the library.",
+   "emoji": "📚"
+  },
+  {
+   "zh": "图书馆里有很多书。",
+   "py": "Túshūguǎn lǐ yǒu hěnduō shū.",
+   "en": "There are many books in the library.",
+   "emoji": "📖"
+  },
+  {
+   "zh": "他选了一本动物书。",
+   "py": "Tā xuǎn le yì běn dòngwù shū.",
+   "en": "He chooses an animal book.",
+   "emoji": "🐼"
+  },
+  {
+   "zh": "他小声读。",
+   "py": "Tā xiǎoshēng dú.",
+   "en": "He reads in a quiet voice.",
+   "emoji": "🤫"
+  },
+  {
+   "zh": "他把书放回去。",
+   "py": "Tā bǎ shū fàng huíqù.",
+   "en": "He puts the book back.",
+   "emoji": "↩️"
+  },
+  {
+   "zh": "明天我还来！",
+   "py": "Míngtiān wǒ hái lái!",
+   "en": "I will come again tomorrow!",
+   "emoji": "🌞"
+  }
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "version": 1,
+ "updated": "2026-12-24",
+ "note": "Original bilingual stories and rhymes for Little Panda Chinese. New items can be added here without an APK update.",
+ "items": [
+  {
+   "id": "panda-library",
+   "type": "story",
+   "titleEn": "Little Panda at the Library",
+   "titleZh": "小熊猫去图书馆",
+   "emoji": "📚",
+   "url": "content/stories/panda-library.json",
+   "pages": 6
+  },
+  {
+   "id": "panda-garden",
+   "type": "story",
+   "titleEn": "Little Panda’s Garden",
+   "titleZh": "小熊猫的花园",
+   "emoji": "🌻",
+   "url": "content/stories/panda-garden.json",
+   "pages": 6
+  },
+  {
+   "id": "panda-bus",
+   "type": "story",
+   "titleEn": "Little Panda Rides the Bus",
+   "titleZh": "小熊猫坐公交车",
+   "emoji": "🚌",
+   "url": "content/stories/panda-bus.json",
+   "pages": 6
+  },
+  {
+   "id": "panda-moon",
+   "type": "story",
+   "titleEn": "Goodnight, Moon",
+   "titleZh": "晚安，月亮",
+   "emoji": "🌙",
+   "url": "content/stories/panda-moon.json",
+   "pages": 6
+  },
+  {
+   "id": "wash-hands",
+   "type": "rhyme",
+   "titleEn": "Wash Your Hands",
+   "titleZh": "洗手歌",
+   "emoji": "🧼",
+   "url": "content/rhymes/wash-hands.json",
+   "pages": 4
+  },
+  {
+   "id": "traffic-light",
+   "type": "rhyme",
+   "titleEn": "Traffic Light",
+   "titleZh": "红绿灯",
+   "emoji": "🚦",
+   "url": "content/rhymes/traffic-light.json",
+   "pages": 4
+  },
+  {
+   "id": "rain-rhyme",
+   "type": "rhyme",
+   "titleEn": "Rain, Rain",
+   "titleZh": "下雨了",
+   "emoji": "🌧️",
+   "url": "content/rhymes/rain-rhyme.json",
+   "pages": 4
+  },
+  {
+   "id": "friend-rhyme",
+   "type": "rhyme",
+   "titleEn": "Good Friends",
+   "titleZh": "好朋友",
+   "emoji": "💛",
+   "url": "content/rhymes/friend-rhyme.json",
+   "pages": 4
+  }
+ ]
+}

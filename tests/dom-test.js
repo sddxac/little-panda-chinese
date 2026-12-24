@@ -22,9 +22,10 @@ const key = k => doc.dispatchEvent(new w.KeyboardEvent('keydown', { key: k, bubb
 // data integrity
 ok(w.eval('window.DATA.pinyin.initials.length') === 23, '23 initials');
 ok(w.eval('window.DATA.pinyin.finals.length') === 24, '24 finals');
-ok(w.eval('window.DATA.chars.length') === 60, '60 chars');
+ok(w.eval('window.DATA.chars.length') >= 200, '200+ chars');
+ok(w.eval('[1,2,3,4,5,6].every(l=>window.DATA.chars.filter(c=>c.level===l).length>=20)'), '6 graded levels');
 ok(w.eval('window.DATA.chars.every(c=>window.STROKES[c.c]&&window.STROKES[c.c].strokes.length>0)'), 'strokes for all chars');
-ok(w.eval('window.DATA.books.length===4&&DATA.songs.length===4&&DATA.scenes.length===6'), 'books/songs/scenes');
+ok(w.eval('window.DATA.books.length>=8&&DATA.songs.length>=8&&DATA.scenes.length>=12&&DATA.pinyin.blends.length>=48'), 'books/songs/scenes/blends expanded');
 
 // every referenced clip exists
 const clips = [];
@@ -48,6 +49,8 @@ ok(missing.length === 0, 'all ' + clips.length + ' clips exist ' + missing.join(
 ok(text().includes('Little Panda Chinese') && text().includes('小熊猫学中文'), 'home title');
 ok(doc.querySelectorAll('.tile').length === 5, '5 home tiles');
 ok(text().includes("Today's Plan"), 'plan entry');
+ok(!!doc.querySelector('#dlBtn'), 'web APK download button on home');
+ok(!doc.querySelector('#bannerUpdateBtn'), 'no update banner on web');
 
 // D-pad moves focus
 key('ArrowDown');
@@ -65,6 +68,7 @@ key('Escape'); key('Escape');
 
 // chars + stroke detail
 click('[data-go="charsMenu"]');
+ok(doc.querySelectorAll('[data-arg]').length >= 8, 'chars menu 6 levels + games');
 click('[data-arg="1"]');
 ok(doc.querySelectorAll('.card').length === 20, 'level1 cards');
 doc.querySelector('.card').click();
@@ -99,6 +103,7 @@ key('Escape'); key('Escape');
 // books reader + pinyin toggle
 click('[data-go="books"]');
 ok(text().includes('My Books'), 'my books section');
+ok(text().includes('Online Stories'), 'online stories section');
 doc.querySelector('[data-arg="0"]').click();
 ok(text().includes('Page 1 / 6'), 'reader page');
 const pyBefore = doc.querySelector('.page-text .py') !== null;
@@ -131,7 +136,27 @@ const ans = String(+m[1] * +m[2]);
 Array.from(doc.querySelectorAll('[data-v]')).find(b => b.dataset.v === ans).click();
 ok(text().includes('Import a book'), 'parents unlocked');
 ok(text().includes('Make Me a Hanzi'), 'credits shown');
+ok(!!doc.querySelector('#dlApkBtn'), 'web APK download button in parents');
 click('#updateBtn');
+
+// v1.1 update banner logic present (native-only, once/day, dismissible)
+const appSrc = fs.readFileSync(path.join(WWW, 'app.js'), 'utf8');
+ok(appSrc.includes('silentUpdateCheck') && appSrc.includes('lastUpdateCheck'), 'silent once/day update check');
+ok(appSrc.includes('bannerUpdateBtn') && appSrc.includes('updateDismissed'), 'dismissible update banner');
+ok(appSrc.includes('APP_VERSION_CODE=3') && appSrc.includes("APP_VERSION='1.1'"), 'version 1.1 code 3');
+ok(appSrc.includes('releases/latest/download/little-panda-chinese.apk'), 'stable APK download link');
+const manifest = fs.readFileSync(path.join(__dirname, '..', 'app/src/main/AndroidManifest.xml'), 'utf8');
+ok(manifest.includes('versionCode="3"') && manifest.includes('versionName="1.1"'), 'manifest v1.1');
+ok(manifest.includes('ApkProvider'), 'apk provider declared');
+
+// online catalog seed files in repo content/
+const cat = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'content/catalog.json'), 'utf8'));
+ok(cat.items.length >= 8, 'online catalog seeded 8+');
+ok(cat.items.every(x => fs.existsSync(path.join(__dirname, '..', x.url))), 'catalog item files exist');
+ok(cat.items.filter(x=>x.type==='story').length>=4 && cat.items.filter(x=>x.type==='rhyme').length>=4, 'online stories+rhymes');
+ok(cat.items.every(x => { const d=JSON.parse(fs.readFileSync(path.join(__dirname,'..',x.url),'utf8'));
+  return d.id===x.id && (d.pages||d.lines||[]).length>=4; }), 'online docs valid');
+ok(appSrc.includes('content/catalog.json') && appSrc.includes('onlineSaved'), 'online fetch+cache logic');
 
 console.log(`\n${pass} passed, ${fail} failed`);
 console.log(fail === 0 ? 'ALL PASS' : 'FAILURES PRESENT');

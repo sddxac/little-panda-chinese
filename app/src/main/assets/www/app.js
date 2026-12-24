@@ -1,5 +1,5 @@
 'use strict';
-/* Little Panda Chinese v1.0.1 — English-guided Chinese for overseas kids.
+/* Little Panda Chinese v1.1 — English-guided Chinese for overseas kids.
    Patterns (D-pad focus, safe margins, stars/plan/break) reused from
    Kids Learning Park; all content original/open-licensed (CREDITS.md). */
 const $=s=>document.querySelector(s);
@@ -125,6 +125,7 @@ const PLAN_STEPS=[
 function renderHome(){
   const done=PLAN_STEPS.filter(s=>planDone.steps[s.id]).length;
   chrome('Little Panda Chinese','小熊猫学中文',
+   '<div id="updateBanner"></div>'+
    '<div class="row" style="margin-bottom:1.8vh;justify-content:center">'+
    '<button class="btn" id="planBtn">📋 Today\'s Plan 今日计划 '+done+'/'+PLAN_STEPS.length+'</button>'+
    '<button class="btn pink" id="listenBtn">🎧 Listening 熏听</button>'+
@@ -146,7 +147,8 @@ function renderHome(){
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
   document.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>{settings.rate=parseFloat(b.dataset.rate);save('settings',settings);renderHome()});
   const ex=$('#exitBtn');if(ex)ex.onclick=()=>AndroidBridge.exitApp();
-  const dl=$('#dlBtn');if(dl)dl.onclick=()=>toast('APK link coming with the GitHub release · 下载链接随 GitHub 发布');
+  const dl=$('#dlBtn');if(dl)dl.onclick=()=>window.open(DOWNLOAD_URL,'_blank');
+  showUpdateBanner();silentUpdateCheck();
 }
 function tile(goName,color,icon,en,zh,desc){
   return '<button class="tile" data-go="'+goName+'" style="background:'+color+'"><div class="icon">'+icon+
@@ -201,8 +203,9 @@ function renderPyLearn(kind){
 /* ---------- characters ---------- */
 function renderCharsMenu(){
   chrome('Characters','汉字','<div class="scroll"><div class="grid menu-grid">'+
-   [1,2,3].map(l=>menuCard('charsLevel',String(l),['🌱','🌿','🌳'][l-1],'Level '+l,'第'+['一','二','三'][l-1]+'级',
-     ['Picture words','Family & numbers','School & nature'][l-1])).join('')+
+   [1,2,3,4,5,6].map(l=>menuCard('charsLevel',String(l),['🌱','🌿','🌳','🏠','🏃','🐼'][l-1],'Level '+l,'第'+['一','二','三','四','五','六'][l-1]+'级',
+     ['Picture words','Family & numbers','School & nature','Body & home','Actions & time','Animals & food'][l-1]+
+     ' · '+DATA.chars.filter(c=>c.level===l).length+' 字')).join('')+
    menuCard('quiz','charListen','👂','Listening Game','听音选字','Hear it, tap it')+
    menuCard('quiz','charPicture','🖼️','Picture Game','看图选字','See it, tap it')+
    '</div></div>');
@@ -371,13 +374,15 @@ function renderBooks(){
    '<div class="grid menu-grid">'+
    DATA.books.map((b,i)=>menuCard('reader',String(i),b.emoji,b.titleEn,b.titleZh,b.pages.length+' pages')).join('')+
    '</div>'+
+   '<h2 style="font-size:3.4vh">🌐 Online Stories 在线绘本 <span class="small-note">new stories without updating · 不用更新就有新故事</span></h2>'+
+   '<div id="onlineStories"><p class="small-note">Loading… 加载中…</p></div>'+
    '<h2 style="font-size:3.4vh">📚 My Books 我的绘本</h2>'+
    (mine.length?'<div class="grid menu-grid">'+mine.map((b,i)=>
      '<button class="card menu-card" data-my="'+i+'"><div class="emoji">📕</div><div class="en">'+esc(b.title)+
      '</div><div class="zh">'+b.pages.length+' pages 页</div></button>').join('')+'</div>'
     :'<p class="small-note">No imported books yet. Parents can import a PDF or photos in the Parents area.<br>还没有导入的书，家长可以在家长区导入 PDF 或照片。</p>')+
    '</div>');
-  bindMenu();
+  bindMenu();fillOnline('story','#onlineStories');
   document.querySelectorAll('[data-my]').forEach(b=>b.onclick=()=>go('myReader',mine[+b.dataset.my]));
 }
 function renderReader(bookIdx){
@@ -435,8 +440,10 @@ function renderMyReader(book){
 function renderSongs(){
   chrome('Songs & Rhymes','儿歌童谣','<div class="scroll"><div class="grid menu-grid">'+
    DATA.songs.map((s,i)=>menuCard('song',String(i),s.emoji,s.titleEn,s.titleZh,s.lines.length+' lines')).join('')+
-   '</div></div>');
-  bindMenu();
+   '</div>'+
+   '<h2 style="font-size:3.4vh">🌐 Online Rhymes 在线童谣</h2>'+
+   '<div id="onlineRhymes"><p class="small-note">Loading… 加载中…</p></div></div>');
+  bindMenu();fillOnline('rhyme','#onlineRhymes');
 }
 function renderSong(idx){
   const s=DATA.songs[idx];
@@ -455,6 +462,8 @@ function listeningPlaylist(){
   DATA.books.forEach((b,bi)=>b.pages.forEach((p,pi)=>list.push({label:b.titleZh+' · '+(pi+1),clip:'book-'+bi+'-'+pi+'.mp3'})));
   DATA.songs.forEach((s,si)=>s.lines.forEach((l,li)=>list.push({label:s.titleZh+' · '+(li+1),clip:'song-'+si+'-'+li+'.mp3'})));
   DATA.scenes.forEach((s,si)=>s.lines.forEach((l,li)=>list.push({label:s.titleZh+' · '+l.zh,clip:'scene-'+si+'-'+li+'.mp3'})));
+  Object.values(load('onlineSaved',{})).forEach(d=>{
+    (d.pages||d.lines||[]).forEach((l,i)=>list.push({label:d.titleZh+' · '+(i+1),text:l.zh}))});
   return list;
 }
 function renderListening(){
@@ -473,7 +482,7 @@ function renderListening(){
     idx=(i+list.length)%list.length;playing=true;
     $('#playBtn').textContent='⏸ Pause 暂停';
     $('#nowLabel').textContent=list[idx].label;
-    speak([clip(list[idx].clip)],()=>{markPlan('listen');
+    speak([list[idx].clip?clip(list[idx].clip):sayZh(list[idx].text)],()=>{markPlan('listen');
       if(playing)playAt(shuffleOn?Math.floor(Math.random()*list.length):idx+1)});
   }
   $('#playBtn').onclick=()=>{if(playing){playing=false;stopAudio();$('#playBtn').textContent='▶️ Play 播放'}
@@ -486,6 +495,99 @@ function renderListening(){
     $('#overlay').innerHTML='<div class="overlay dim"><button class="btn grey" id="wakeBtn">🌙 Tap / OK to wake 点亮屏幕</button></div>';
     $('#wakeBtn').onclick=closeDialog;focusFirst('#wakeBtn');
   };
+}
+
+
+/* ---------- online content catalog (GitHub repo, no APK update) ---------- */
+const ONLINE_BASE='https://raw.githubusercontent.com/sddxac/little-panda-chinese/main/';
+async function fetchJsonTimeout(url,ms){
+  const ctl=(typeof AbortController!=='undefined')?new AbortController():null;
+  const t=ctl?setTimeout(()=>ctl.abort(),ms||8000):null;
+  try{const r=await fetch(url,{cache:'no-store',signal:ctl?ctl.signal:undefined});
+    if(!r.ok)throw new Error(r.status);return await r.json()}
+  finally{if(t)clearTimeout(t)}
+}
+function onlineSaved(){return load('onlineSaved',{})}
+async function fillOnline(type,sel){
+  const box=$(sel);if(!box)return;
+  const saved=onlineSaved();
+  const renderItems=(items,note)=>{
+    if(!$(sel))return;
+    const list=items.filter(x=>x.type===type);
+    $(sel).innerHTML=(list.length?'<div class="grid menu-grid">'+list.map(x=>
+      '<button class="card menu-card" data-online="'+esc(x.id)+'"><div class="emoji">'+esc(x.emoji||'📖')+
+      '</div><div class="en">'+esc(x.titleEn)+'</div><div class="zh">'+esc(x.titleZh)+' · '+
+      (saved[x.id]?'✅ Saved 已保存':'⬇️ Tap to download 点开下载')+'</div></button>').join('')+'</div>'
+      :'<p class="small-note">No online '+(type==='story'?'stories':'rhymes')+' yet · 还没有在线内容</p>')+
+      (note?'<p class="small-note">'+esc(note)+'</p>':'');
+    document.querySelectorAll('[data-online]').forEach(b=>b.onclick=()=>{
+      const item=list.find(x=>x.id===b.dataset.online);openOnlineItem(item)});
+  };
+  const cached=load('onlineCatalog',null);
+  if(cached&&cached.items)renderItems(cached.items,'');
+  try{
+    const cat=await fetchJsonTimeout(ONLINE_BASE+'content/catalog.json',8000);
+    if(cat&&Array.isArray(cat.items)){save('onlineCatalog',cat);renderItems(cat.items,'')}
+  }catch(e){
+    const savedItems=Object.values(saved).filter(d=>d.type===type)
+      .map(d=>({id:d.id,type:d.type,titleEn:d.titleEn,titleZh:d.titleZh,emoji:d.emoji}));
+    if(cached&&cached.items)renderItems(cached.items,'Offline — showing saved list · 没网，显示已保存列表');
+    else if(savedItems.length)renderItems(savedItems,'Offline — saved on this device · 没网，显示本机已保存');
+    else if($(sel))$(sel).innerHTML='<p class="small-note">Could not load online content (offline?). Built-in stories still work!<br>在线内容加载失败（没网？），内置绘本照常看。</p>';
+  }
+}
+async function openOnlineItem(item){
+  if(!item)return;
+  const saved=onlineSaved();
+  if(saved[item.id]){go(item.type==='story'?'onlineReader':'onlineRhyme',saved[item.id]);return}
+  if(!/^content\/(stories|rhymes)\/[a-z0-9-]+\.json$/.test(item.url||'')){
+    toast('Bad content link · 内容链接不对');return}
+  toast('Downloading… 下载中…');
+  try{
+    const doc=await fetchJsonTimeout(ONLINE_BASE+item.url,10000);
+    if(!doc||doc.id!==item.id||!(doc.pages||doc.lines))throw new Error('bad doc');
+    const all=onlineSaved();all[doc.id]=doc;save('onlineSaved',all);
+    toast('Saved on this device ✅ 已保存到本机');
+    go(doc.type==='story'?'onlineReader':'onlineRhyme',doc);
+  }catch(e){toast('Download failed (offline?) 下载失败，可能没网')}
+}
+function renderOnlineReader(b){
+  let page=0,auto=false;
+  function show(){
+    const p=b.pages[page];
+    chrome(b.titleEn,b.titleZh,
+     '<div class="reader"><div class="scene">'+esc(p.emoji||b.emoji||'📖')+'</div>'+
+     '<div class="page-text"><div class="zh">'+esc(p.zh)+'</div>'+
+     (settings.pinyin&&p.py?'<div class="py">'+esc(p.py)+'</div>':'')+
+     '<div class="en">'+esc(p.en||'')+'</div>'+
+     '<div class="small-note">🌐 Online story · saved on this device 已保存在本机 · Page '+(page+1)+' / '+b.pages.length+'</div></div></div>'+
+     '<div class="controls"><button class="btn grey" id="prevBtn">⬅ Prev 上一页</button>'+
+     '<button class="btn" id="readBtn">🔊 Read to me 读给我听</button>'+
+     '<button class="btn alt" id="pyBtn">拼音 Pinyin: '+(settings.pinyin?'On 开':'Off 关')+'</button>'+
+     '<button class="btn pink" id="autoBtn">🔁 Auto-turn 自动翻页: '+(auto?'On 开':'Off 关')+'</button>'+
+     '<button class="btn grey" id="nextBtn">Next 下一页 ➡</button></div>',{focus:'#readBtn'});
+    const read=()=>speak([sayZh(p.zh)],()=>{
+      if(auto&&page<b.pages.length-1)setTimeout(()=>{page++;show()},700);
+      if(page===b.pages.length-1)markPlan('book')});
+    $('#readBtn').onclick=read;
+    $('#prevBtn').onclick=()=>{if(page>0){page--;show()}};
+    $('#nextBtn').onclick=()=>{if(page<b.pages.length-1){page++;show()}else markPlan('book')};
+    $('#pyBtn').onclick=()=>{settings.pinyin=!settings.pinyin;save('settings',settings);show()};
+    $('#autoBtn').onclick=()=>{auto=!auto;show();if(auto)read()};
+    setTimeout(read,300);
+  }
+  show();
+}
+function renderOnlineRhyme(s){
+  chrome(s.titleEn,s.titleZh,'<div class="scroll">'+
+   s.lines.map((l,i)=>'<button class="line-row" data-i="'+i+'"><div class="zh">'+esc(l.zh)+'</div>'+
+     (settings.pinyin&&l.py?'<div class="py">'+esc(l.py)+'</div>':'')+
+     '<div class="en">'+esc(l.en||'')+'</div></button>').join('')+
+   '<div class="controls"><button class="btn" id="playAllBtn">🎵 Sing along 一起唱</button></div>'+
+   '<p class="small-note" style="text-align:center">🌐 Online rhyme · saved on this device 已保存在本机</p></div>');
+  document.querySelectorAll('.line-row').forEach(b=>b.onclick=()=>
+    speak([sayZh(s.lines[+b.dataset.i].zh)]));
+  $('#playAllBtn').onclick=()=>speak(s.lines.map(l=>sayZh(l.zh)),()=>markPlan('listen'));
 }
 
 /* ---------- weak words ---------- */
@@ -532,7 +634,8 @@ function renderParents(){
    '<button class="card menu-card" id="pyBtn"><div class="emoji">拼音</div><div class="en">Pinyin: '+(settings.pinyin?'On':'Off')+'</div><div class="zh">拼音标注开关</div></button>'+
    '<button class="card menu-card" id="soundBtn"><div class="emoji">🔊</div><div class="en">Sound test</div><div class="zh">声音测试</div></button>'+
    '<button class="card menu-card" id="backupBtn"><div class="emoji">💾</div><div class="en">Backup</div><div class="zh">导出/导入备份</div></button>'+
-   '<button class="card menu-card" id="updateBtn"><div class="emoji">🔄</div><div class="en">Check for updates</div><div class="zh">检查更新 v1.0.1</div></button>'+
+   (isNative()?'':'<button class="card menu-card" id="dlApkBtn"><div class="emoji">⬇️</div><div class="en">Download TV APK</div><div class="zh">下载电视版 APK</div></button>')+
+   '<button class="card menu-card" id="updateBtn"><div class="emoji">🔄</div><div class="en">Check for updates</div><div class="zh">检查更新 v1.1</div></button>'+
    '</div>'+
    (mine.length?'<h2 style="font-size:3.2vh">My Books 我的绘本</h2>'+mine.map((b,i)=>
      '<div class="plan-step"><span class="ic">📕</span><span class="tx">'+esc(b.title)+' · '+b.pages.length+' pages</span>'+
@@ -548,6 +651,7 @@ function renderParents(){
   $('#pyBtn').onclick=()=>{settings.pinyin=!settings.pinyin;save('settings',settings);renderParents()};
   $('#soundBtn').onclick=()=>speak([clip('ui-hello-en.mp3'),clip('ui-hello-zh.mp3')]);
   $('#updateBtn').onclick=checkUpdate;
+  const dlApk=$('#dlApkBtn');if(dlApk)dlApk.onclick=()=>window.open(DOWNLOAD_URL,'_blank');
   $('#backupBtn').onclick=backupDialog;
   document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
     const book=mine[+b.dataset.del];
@@ -558,20 +662,63 @@ function renderParents(){
        {label:'Cancel 取消',cls:'grey',fn:closeDialog}]);
   });
 }
-const APP_VERSION_CODE=2, APP_VERSION='1.0.1';
+const APP_VERSION_CODE=3, APP_VERSION='1.1';
 const UPDATE_URL='https://raw.githubusercontent.com/sddxac/little-panda-chinese/main/releases/version.json';
 const DOWNLOAD_URL='https://github.com/sddxac/little-panda-chinese/releases/latest/download/little-panda-chinese.apk';
+let updateInfo=load('updateInfo',null);
+async function fetchUpdateInfo(){
+  const r=await fetch(UPDATE_URL,{cache:'no-store'});
+  if(!r.ok) throw new Error(r.status);
+  return r.json();
+}
+function showUpdateBanner(){
+  const el=$('#updateBanner');if(!el)return;
+  if(!isNative()||!updateInfo||!(updateInfo.versionCode>APP_VERSION_CODE)||
+     load('updateDismissed',0)>=updateInfo.versionCode){el.innerHTML='';return}
+  el.innerHTML='<div class="update-banner"><span>🔄 New version v'+esc(updateInfo.versionName)+
+    ' 有新版本！'+esc(updateInfo.notesZh||'')+'</span>'+
+    '<button class="btn small" id="bannerUpdateBtn">⬇️ Update 更新</button>'+
+    '<button class="btn small grey" id="bannerLaterBtn">Later 稍后</button></div>';
+  $('#bannerUpdateBtn').onclick=()=>startUpdateDownload(updateInfo);
+  $('#bannerLaterBtn').onclick=()=>{save('updateDismissed',updateInfo.versionCode);showUpdateBanner()};
+}
+async function silentUpdateCheck(){
+  if(!isNative())return;
+  if(load('lastUpdateCheck','')===today())return;
+  save('lastUpdateCheck',today());
+  try{const v=await fetchUpdateInfo();
+    if(v.versionCode>APP_VERSION_CODE){updateInfo=v;save('updateInfo',v);showUpdateBanner()}
+  }catch(e){/* silent: offline is fine */}
+}
+function startUpdateDownload(v){
+  if(!isNative()||!AndroidBridge.downloadUpdate){
+    window.open(DOWNLOAD_URL,'_blank');return}
+  dialog('Downloading update 下载更新中',
+   '<p id="updStage">Downloading v'+esc(v.versionName)+'… 正在下载…</p>',
+   [{label:'Cancel 取消',cls:'grey',fn:()=>{AndroidBridge.cancelUpdateDownload()}}]);
+  window.__updateProgress=pct=>{const el=$('#updStage');
+    if(el)el.textContent='Downloading… '+pct+'% · 正在下载 '+pct+'%'};
+  window.__updateDone=(ok,err)=>{closeDialog();
+    if(ok)toast('Downloaded — please confirm install · 下载完成，请确认安装');
+    else if(err==='cancelled')toast('Cancelled 已取消');
+    else if(err==='install-not-allowed'){
+      dialog('Allow installs 允许安装',
+       '<p>Please allow Little Panda Chinese to install apps, then tap Update again.<br>'+
+       '请允许小熊猫学中文安装应用，然后再点更新。</p>',
+       [{label:'Open settings 打开设置',fn:()=>{closeDialog();AndroidBridge.openInstallSettings()}},
+        {label:'Later 稍后',cls:'grey',fn:closeDialog}]);
+    }
+    else toast('Download failed 下载失败: '+err)};
+  AndroidBridge.downloadUpdate(v.apkUrl||DOWNLOAD_URL,v.apkSize||0);
+}
 async function checkUpdate(){
   toast('Checking… 检查中…');
   try{
-    const r=await fetch(UPDATE_URL,{cache:'no-store'});
-    if(!r.ok) throw new Error(r.status);
-    const v=await r.json();
+    const v=await fetchUpdateInfo();
     if(v.versionCode>APP_VERSION_CODE){
+      updateInfo=v;save('updateInfo',v);
       dialog('Update available 有新版本','<p>v'+esc(v.versionName)+' · '+esc(v.notesEn||'')+'<br>'+esc(v.notesZh||'')+'</p>',
-        [{label:'Download 下载',fn:()=>{closeDialog();
-          if(isNative()&&AndroidBridge.openUrl) AndroidBridge.openUrl(DOWNLOAD_URL);
-          else window.open(DOWNLOAD_URL,'_blank')}},
+        [{label:'⬇️ Update now 现在更新',fn:()=>{closeDialog();startUpdateDownload(v)}},
          {label:'Later 稍后',cls:'grey',fn:closeDialog}]);
     } else toast('You are on the latest v'+APP_VERSION+' 已是最新版');
   }catch(e){ toast('Could not check (offline?) 检查失败，可能没网'); }
@@ -630,7 +777,7 @@ function render(name,arg,fromBack){
     charsMenu:renderCharsMenu,charsLevel:()=>renderCharsLevel(arg),charDetail:()=>renderCharDetail(arg),
     quiz:()=>renderQuiz(arg),speaking:renderSpeaking,scene:()=>renderScene(+arg),
     books:renderBooks,reader:()=>renderReader(+arg),myReader:()=>renderMyReader(arg),
-    songs:renderSongs,song:()=>renderSong(+arg),listening:renderListening,
+    songs:renderSongs,song:()=>renderSong(+arg),onlineReader:()=>renderOnlineReader(arg),onlineRhyme:()=>renderOnlineRhyme(arg),listening:renderListening,
     weak:renderWeak,parents:renderParents};
   (R[name]||renderHome)();
 }

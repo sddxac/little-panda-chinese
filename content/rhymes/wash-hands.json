@@ -1,0 +1,29 @@
+{
+ "id": "wash-hands",
+ "type": "rhyme",
+ "titleEn": "Wash Your Hands",
+ "titleZh": "洗手歌",
+ "emoji": "🧼",
+ "lines": [
+  {
+   "zh": "洗洗手，洗洗手。",
+   "py": "Xǐ xǐ shǒu, xǐ xǐ shǒu.",
+   "en": "Wash, wash your hands."
+  },
+  {
+   "zh": "水龙头，哗啦啦。",
+   "py": "Shuǐlóngtóu, huā lā lā.",
+   "en": "The tap goes splash, splash."
+  },
+  {
+   "zh": "擦擦干，香又香。",
+   "py": "Cā cā gān, xiāng yòu xiāng.",
+   "en": "Dry them off, nice and clean."
+  },
+  {
+   "zh": "小手小手，真干净。",
+   "py": "Xiǎoshǒu xiǎoshǒu, zhēn gānjìng.",
+   "en": "Little hands, really clean."
+  }
+ ]
+}

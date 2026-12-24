@@ -310,3 +310,214 @@ const DATA = {
     }
   ]
 };
+
+/* ---- v1.1 resource expansion (original content written for this app) ----
+   Compact tuples expanded below: [char, pinyin, english, emoji,
+   word, wordPinyin, wordEnglish, level] */
+const EXTRA_CHARS = [
+// Level 4 — people, body, home and describing words
+['我','wǒ','I / me','👤','我们','wǒmen','we / us',4],['你','nǐ','you','👉','你好','nǐhǎo','hello',4],
+['他','tā','he / him','👦','他们','tāmen','they (boys/men)',4],['她','tā','she / her','👧','她们','tāmen','they (girls/women)',4],
+['们','men','plural marker','👥','我们','wǒmen','we / us',4],['这','zhè','this','👈','这个','zhège','this one',4],
+['那','nà','that','👉','那个','nàge','that one',4],['哪','nǎ','which','❓','哪里','nǎlǐ','where',4],
+['谁','shéi','who','🕵️','谁的','shéi de','whose',4],['什','shén','what (in 什么)','❔','什么','shénme','what',4],
+['么','me','(in 什么)','💬','什么','shénme','what',4],['怎','zěn','how','❓','怎么','zěnme','how',4],
+['样','yàng','kind / appearance','🌈','一样','yíyàng','the same',4],['好','hǎo','good','👍','你好','nǐhǎo','hello',4],
+['小','xiǎo','small','🐜','小猫','xiǎomāo','little cat',4],['多','duō','many','📚','很多','hěnduō','many / a lot',4],
+['少','shǎo','few','🤏','很少','hěnshǎo','few / very little',4],['高','gāo','tall / high','🏔️','高山','gāoshān','high mountain',4],
+['长','cháng','long','📏','长城','Chángchéng','the Great Wall',4],['短','duǎn','short','✂️','短裤','duǎnkù','shorts',4],
+['快','kuài','fast','🏃','快乐','kuàilè','happy',4],['慢','màn','slow','🐢','慢慢','mànman','slowly',4],
+['新','xīn','new','✨','新年','xīnnián','New Year',4],['旧','jiù','old (things)','📦','旧书','jiùshū','old book',4],
+['冷','lěng','cold','🥶','冷水','lěngshuǐ','cold water',4],['热','rè','hot','🥵','热水','rèshuǐ','hot water',4],
+['头','tóu','head','🗣️','头上','tóushang','on the head',4],['脸','liǎn','face','😀','洗脸','xǐ liǎn','wash your face',4],
+['眼','yǎn','eye','👀','眼睛','yǎnjing','eyes',4],['嘴','zuǐ','mouth','👄','嘴巴','zuǐba','mouth',4],
+['牙','yá','tooth','🦷','刷牙','shuā yá','brush teeth',4],['舌','shé','tongue','👅','舌头','shétou','tongue',4],
+['鼻','bí','nose','👃','鼻子','bízi','nose',4],['肩','jiān','shoulder','💪','肩膀','jiānbǎng','shoulders',4],
+['背','bèi','back','🎒','背后','bèihòu','behind',4],['腿','tuǐ','leg','🦵','大腿','dàtuǐ','thigh',4],
+['脚','jiǎo','foot','🦶','脚上','jiǎoshang','on the foot',4],['衣','yī','clothes','👕','衣服','yīfu','clothes',4],
+['裤','kù','trousers','👖','裤子','kùzi','trousers',4],['鞋','xié','shoe','👟','鞋子','xiézi','shoes',4],
+['帽','mào','hat','🎩','帽子','màozi','hat',4],['床','chuáng','bed','🛏️','起床','qǐchuáng','get up',4],
+['桌','zhuō','table','🍽️','桌子','zhuōzi','table',4],['椅','yǐ','chair','🪑','椅子','yǐzi','chair',4],
+['门','mén','door','🚪','开门','kāi mén','open the door',4],['窗','chuāng','window','🪟','窗户','chuānghu','window',4],
+['房','fáng','house / room','🏠','房间','fángjiān','room',4],['灯','dēng','lamp / light','💡','开灯','kāi dēng','turn on the light',4],
+['杯','bēi','cup','🥤','杯子','bēizi','cup',4],['碗','wǎn','bowl','🍚','饭碗','fànwǎn','rice bowl',4],
+['筷','kuài','chopsticks','🥢','筷子','kuàizi','chopsticks',4],
+// Level 5 — actions, time and places
+['去','qù','go','🚶','去学校','qù xuéxiào','go to school',5],['来','lái','come','👋','来这里','lái zhèlǐ','come here',5],
+['看','kàn','look / see','👀','看书','kàn shū','read a book',5],['听','tīng','listen','👂','听歌','tīng gē','listen to a song',5],
+['说','shuō','speak / say','🗣️','说话','shuōhuà','speak / talk',5],['读','dú','read','📖','读书','dúshū','read / study',5],
+['写','xiě','write','✍️','写字','xiě zì','write characters',5],['画','huà','draw / picture','🎨','画画','huàhuà','draw a picture',5],
+['唱','chàng','sing','🎤','唱歌','chànggē','sing a song',5],['跳','tiào','jump','💃','跳舞','tiàowǔ','dance',5],
+['跑','pǎo','run','🏃','跑步','pǎobù','run / jog',5],['走','zǒu','walk','🚶','走路','zǒulù','walk',5],
+['坐','zuò','sit','🪑','坐下','zuòxià','sit down',5],['站','zhàn','stand','🧍','站起来','zhàn qǐlái','stand up',5],
+['睡','shuì','sleep','😴','睡觉','shuìjiào','sleep',5],['起','qǐ','rise / get up','🌅','起床','qǐchuáng','get up',5],
+['吃','chī','eat','🍽️','吃饭','chī fàn','eat a meal',5],['喝','hē','drink','🥛','喝水','hē shuǐ','drink water',5],
+['买','mǎi','buy','🛒','买东西','mǎi dōngxi','buy things',5],['卖','mài','sell','🏪','卖东西','mài dōngxi','sell things',5],
+['给','gěi','give','🎁','给你','gěi nǐ','for you',5],['找','zhǎo','look for','🔍','找朋友','zhǎo péngyou','find a friend',5],
+['玩','wán','play','🧸','玩具','wánjù','toy',5],['笑','xiào','laugh / smile','😄','笑一笑','xiào yi xiào','give a smile',5],
+['哭','kū','cry','😢','哭了','kū le','cried',5],['爱','ài','love','❤️','爱你','ài nǐ','love you',5],
+['想','xiǎng','think / want / miss','💭','想你','xiǎng nǐ','miss you',5],['知','zhī','know','🧠','知道','zhīdào','know',5],
+['道','dào','way / know','🛤️','知道','zhīdào','know',5],['今','jīn','today / now','📅','今天','jīntiān','today',5],
+['明','míng','bright / tomorrow','🌞','明天','míngtiān','tomorrow',5],['昨','zuó','yesterday','📆','昨天','zuótiān','yesterday',5],
+['早','zǎo','early / morning','🌄','早上','zǎoshang','morning',5],['晚','wǎn','late / evening','🌙','晚上','wǎnshang','evening',5],
+['夜','yè','night','🌌','夜里','yèli','at night',5],['时','shí','time','⏰','时间','shíjiān','time',5],
+['间','jiān','between / room','🚪','房间','fángjiān','room',5],['年','nián','year','🎆','新年','xīnnián','New Year',5],
+['周','zhōu','week','📅','一周','yì zhōu','one week',5],['星','xīng','star','⭐','星星','xīngxing','stars',5],
+['期','qī','period','📆','星期','xīngqī','week',5],['上','shàng','up / on','⬆️','上面','shàngmiàn','above',5],
+['下','xià','down / under','⬇️','下面','xiàmiàn','below',5],['左','zuǒ','left','⬅️','左边','zuǒbian','left side',5],
+['右','yòu','right','➡️','右边','yòubian','right side',5],['前','qián','front','⏩','前面','qiánmiàn','in front',5],
+['后','hòu','back / behind','⏪','后面','hòumiàn','behind',5],['里','lǐ','inside','📦','里面','lǐmiàn','inside',5],
+['外','wài','outside','🌳','外面','wàimiàn','outside',5],['边','biān','side','↔️','旁边','pángbiān','beside',5],
+// Level 6 — animals, food, nature and travel
+['兔','tù','rabbit','🐰','兔子','tùzi','rabbit',6],['猪','zhū','pig','🐷','小猪','xiǎozhū','little pig',6],
+['鸡','jī','chicken','🐔','小鸡','xiǎojī','chick',6],['鸭','yā','duck','🦆','鸭子','yāzi','duck',6],
+['鹅','é','goose','🪿','白鹅','bái é','white goose',6],['虎','hǔ','tiger','🐯','老虎','lǎohǔ','tiger',6],
+['熊','xióng','bear','🐻','熊猫','xióngmāo','panda',6],['象','xiàng','elephant','🐘','大象','dàxiàng','elephant',6],
+['猴','hóu','monkey','🐵','猴子','hóuzi','monkey',6],['蛇','shé','snake','🐍','小蛇','xiǎoshé','little snake',6],
+['龙','lóng','dragon','🐉','中国龙','Zhōngguó lóng','Chinese dragon',6],['虫','chóng','insect','🐛','虫子','chóngzi','bug',6],
+['蜂','fēng','bee','🐝','蜜蜂','mìfēng','bee',6],['蝶','dié','butterfly','🦋','蝴蝶','húdié','butterfly',6],
+['苹','píng','apple','🍎','苹果','píngguǒ','apple',6],['香','xiāng','fragrant','🍌','香蕉','xiāngjiāo','banana',6],
+['蕉','jiāo','banana','🍌','香蕉','xiāngjiāo','banana',6],['橙','chéng','orange','🍊','橙子','chéngzi','orange',6],
+['瓜','guā','melon','🍉','西瓜','xīguā','watermelon',6],['桃','táo','peach','🍑','桃子','táozi','peach',6],
+['梨','lí','pear','🍐','梨子','lízi','pear',6],['葡','pú','grape','🍇','葡萄','pútao','grapes',6],
+['萄','táo','grape','🍇','葡萄','pútao','grapes',6],['米','mǐ','rice (uncooked)','🌾','大米','dàmǐ','rice',6],
+['面','miàn','noodles / face','🍜','面条','miàntiáo','noodles',6],['包','bāo','wrap / bun','🥟','包子','bāozi','steamed bun',6],
+['饺','jiǎo','dumpling','🥟','饺子','jiǎozi','dumplings',6],['蛋','dàn','egg','🥚','鸡蛋','jīdàn','egg',6],
+['奶','nǎi','milk','🥛','牛奶','niúnǎi','milk',6],['糖','táng','sugar / candy','🍬','糖果','tángguǒ','sweets',6],
+['盐','yán','salt','🧂','食盐','shíyán','salt',6],['菜','cài','vegetable / dish','🥬','青菜','qīngcài','green vegetables',6],
+['肉','ròu','meat','🍖','猪肉','zhūròu','pork',6],['汤','tāng','soup','🍲','喝汤','hē tāng','drink soup',6],
+['河','hé','river','🏞️','河水','héshuǐ','river water',6],['海','hǎi','sea','🌊','大海','dàhǎi','sea',6],
+['湖','hú','lake','🏞️','湖水','húshuǐ','lake water',6],['岛','dǎo','island','🏝️','小岛','xiǎodǎo','small island',6],
+['森','sēn','forest','🌲','森林','sēnlín','forest',6],['林','lín','woods','🌳','树林','shùlín','woods',6],
+['草','cǎo','grass','🌿','小草','xiǎocǎo','grass',6],['叶','yè','leaf','🍃','叶子','yèzi','leaf',6],
+['雪','xuě','snow','❄️','下雪','xià xuě','snow',6],['冰','bīng','ice','🧊','冰水','bīngshuǐ','ice water',6],
+['晴','qíng','sunny','☀️','晴天','qíngtiān','sunny day',6],['阴','yīn','cloudy','☁️','阴天','yīntiān','cloudy day',6],
+['车','chē','car / vehicle','🚗','汽车','qìchē','car',6],['船','chuán','boat','⛵','小船','xiǎochuán','small boat',6],
+['飞','fēi','fly','✈️','飞机','fēijī','aeroplane',6],['机','jī','machine','✈️','飞机','fēijī','aeroplane',6],
+['路','lù','road','🛣️','马路','mǎlù','road',6],['桥','qiáo','bridge','🌉','大桥','dàqiáo','big bridge',6]
+];
+EXTRA_CHARS.forEach(a => DATA.chars.push({
+  c: a[0], py: a[1], en: a[2], emoji: a[3], word: a[4], wordPy: a[5],
+  wordEn: a[6], level: a[7],
+  hint: 'Look for it in ' + a[4] + ' (' + a[6] + ').'
+}));
+
+/* More blending practice: [initial, final, tone, pinyin, char, english, emoji] */
+[
+['b','ao',3,'bǎo','宝','treasure','💎'],['p','ao',3,'pǎo','跑','run','🏃'],
+['m','i',3,'mǐ','米','rice','🌾'],['f','an',4,'fàn','饭','rice / meal','🍚'],
+['d','ong',1,'dōng','东','east','🧭'],['t','ian',1,'tiān','天','sky / day','🌤️'],
+['n','an',2,'nán','南','south','🧭'],['b','ei',3,'běi','北','north','🧭'],
+['j','ia',1,'jiā','家','home / family','🏠'],['q','iao',2,'qiáo','桥','bridge','🌉'],
+['x','üe',2,'xué','学','learn','🎒'],['x','iao',4,'xiào','校','school','🏫'],
+['l','ao',3,'lǎo','老','old','👴'],['sh','i',1,'shī','师','teacher','🧑‍🏫'],
+['p','eng',2,'péng','朋','friend','🤝'],['y','ou',3,'yǒu','友','friend','💛'],
+['h','ua',1,'huā','花','flower','🌸'],['sh','u',4,'shù','树','tree','🌲'],
+['ch','i',1,'chī','吃','eat','🍽️'],['h','e',1,'hē','喝','drink','🥛'],
+['k','an',4,'kàn','看','look','👀'],['t','ing',1,'tīng','听','listen','👂'],
+['sh','uo',1,'shuō','说','speak','🗣️'],['x','ie',3,'xiě','写','write','✍️']
+].forEach(a => DATA.pinyin.blends.push({
+  init: a[0], fin: a[1], tone: a[2], py: a[3], say: a[4], en: a[5], emoji: a[6]
+}));
+
+/* More speaking scenes */
+DATA.scenes.push(
+{ id:'weather', titleEn:'Weather', titleZh:'天气', emoji:'🌤️', lines:[
+  {zh:'今天天气怎么样？',py:'Jīntiān tiānqì zěnmeyàng?',en:'How is the weather today?'},
+  {zh:'今天是晴天。',py:'Jīntiān shì qíngtiān.',en:'It is sunny today.'},
+  {zh:'今天下雪了。',py:'Jīntiān xià xuě le.',en:'It snowed today.'},
+  {zh:'外面很冷。',py:'Wàimiàn hěn lěng.',en:'It is cold outside.'},
+  {zh:'外面很热。',py:'Wàimiàn hěn rè.',en:'It is hot outside.'},
+  {zh:'风很大。',py:'Fēng hěn dà.',en:'The wind is strong.'}]},
+{ id:'body-health', titleEn:'My Body', titleZh:'我的身体', emoji:'🧍', lines:[
+  {zh:'这是我的头。',py:'Zhè shì wǒ de tóu.',en:'This is my head.'},
+  {zh:'我洗手。',py:'Wǒ xǐ shǒu.',en:'I wash my hands.'},
+  {zh:'我刷牙。',py:'Wǒ shuā yá.',en:'I brush my teeth.'},
+  {zh:'我的脚疼。',py:'Wǒ de jiǎo téng.',en:'My foot hurts.'},
+  {zh:'我累了。',py:'Wǒ lèi le.',en:'I am tired.'},
+  {zh:'我要睡觉。',py:'Wǒ yào shuìjiào.',en:'I want to sleep.'}]},
+{ id:'home', titleEn:'At Home', titleZh:'在家里', emoji:'🏠', lines:[
+  {zh:'请开门。',py:'Qǐng kāi mén.',en:'Please open the door.'},
+  {zh:'请开灯。',py:'Qǐng kāi dēng.',en:'Please turn on the light.'},
+  {zh:'我的书在桌子上。',py:'Wǒ de shū zài zhuōzi shang.',en:'My book is on the table.'},
+  {zh:'我坐在椅子上。',py:'Wǒ zuò zài yǐzi shang.',en:'I sit on the chair.'},
+  {zh:'这是我的房间。',py:'Zhè shì wǒ de fángjiān.',en:'This is my room.'},
+  {zh:'晚安！',py:'Wǎn’ān!',en:'Good night!'}]},
+{ id:'shopping', titleEn:'Shopping', titleZh:'买东西', emoji:'🛒', lines:[
+  {zh:'我想买苹果。',py:'Wǒ xiǎng mǎi píngguǒ.',en:'I want to buy apples.'},
+  {zh:'这个多少钱？',py:'Zhège duōshao qián?',en:'How much is this?'},
+  {zh:'太贵了。',py:'Tài guì le.',en:'That is too expensive.'},
+  {zh:'我要这个。',py:'Wǒ yào zhège.',en:'I want this one.'},
+  {zh:'请给我一个袋子。',py:'Qǐng gěi wǒ yí gè dàizi.',en:'Please give me a bag.'},
+  {zh:'谢谢，再见！',py:'Xièxie, zàijiàn!',en:'Thank you, goodbye!'}]},
+{ id:'transport', titleEn:'Going Places', titleZh:'去哪里', emoji:'🚗', lines:[
+  {zh:'我们坐汽车去。',py:'Wǒmen zuò qìchē qù.',en:'We go by car.'},
+  {zh:'飞机飞得快。',py:'Fēijī fēi de kuài.',en:'The aeroplane flies fast.'},
+  {zh:'小船在河上。',py:'Xiǎochuán zài hé shang.',en:'The small boat is on the river.'},
+  {zh:'我们过桥。',py:'Wǒmen guò qiáo.',en:'We cross the bridge.'},
+  {zh:'学校在前面。',py:'Xuéxiào zài qiánmiàn.',en:'The school is in front.'},
+  {zh:'家在左边。',py:'Jiā zài zuǒbian.',en:'Home is on the left.'}]},
+{ id:'feelings', titleEn:'Feelings', titleZh:'心情', emoji:'😊', lines:[
+  {zh:'我很开心。',py:'Wǒ hěn kāixīn.',en:'I am happy.'},
+  {zh:'我很难过。',py:'Wǒ hěn nánguò.',en:'I am sad.'},
+  {zh:'我害怕。',py:'Wǒ hàipà.',en:'I am scared.'},
+  {zh:'我生气了。',py:'Wǒ shēngqì le.',en:'I am angry.'},
+  {zh:'别哭，我陪你。',py:'Bié kū, wǒ péi nǐ.',en:'Don’t cry, I am with you.'},
+  {zh:'我爱你！',py:'Wǒ ài nǐ!',en:'I love you!'}]}
+);
+
+/* More original stories */
+DATA.books.push(
+{ id:'panda-market', titleEn:'Little Panda at the Market', titleZh:'小熊猫去买菜', emoji:'🛒', pages:[
+  {zh:'小熊猫和妈妈去买菜。',py:'Xiǎo xióngmāo hé māma qù mǎi cài.',en:'Little Panda goes shopping with Mum.',emoji:'🛒'},
+  {zh:'他看见红苹果。',py:'Tā kànjiàn hóng píngguǒ.',en:'He sees red apples.',emoji:'🍎'},
+  {zh:'他看见绿青菜。',py:'Tā kànjiàn lǜ qīngcài.',en:'He sees green vegetables.',emoji:'🥬'},
+  {zh:'妈妈买了鱼。',py:'Māma mǎi le yú.',en:'Mum buys a fish.',emoji:'🐟'},
+  {zh:'小熊猫拿袋子。',py:'Xiǎo xióngmāo ná dàizi.',en:'Little Panda carries the bag.',emoji:'🛍️'},
+  {zh:'回家吃饭了！',py:'Huí jiā chī fàn le!',en:'Time to go home and eat!',emoji:'🏠'}]},
+{ id:'lost-kite', titleEn:'The Lost Kite', titleZh:'风筝飞了', emoji:'🪁', pages:[
+  {zh:'小熊猫放风筝。',py:'Xiǎo xióngmāo fàng fēngzheng.',en:'Little Panda flies a kite.',emoji:'🪁'},
+  {zh:'风很大，风筝飞高了。',py:'Fēng hěn dà, fēngzheng fēi gāo le.',en:'The wind is strong and the kite flies high.',emoji:'🌬️'},
+  {zh:'风筝飞到树上。',py:'Fēngzheng fēi dào shù shang.',en:'The kite lands in a tree.',emoji:'🌳'},
+  {zh:'小鸟看着风筝。',py:'Xiǎoniǎo kànzhe fēngzheng.',en:'A little bird looks at the kite.',emoji:'🐦'},
+  {zh:'爸爸帮小熊猫。',py:'Bàba bāng xiǎo xióngmāo.',en:'Dad helps Little Panda.',emoji:'👨'},
+  {zh:'风筝回来了！',py:'Fēngzheng huílái le!',en:'The kite is back!',emoji:'🎉'}]},
+{ id:'four-seasons', titleEn:'Four Seasons', titleZh:'四个季节', emoji:'🍂', pages:[
+  {zh:'春天，花开了。',py:'Chūntiān, huā kāi le.',en:'In spring, flowers open.',emoji:'🌸'},
+  {zh:'夏天，太阳很热。',py:'Xiàtiān, tàiyáng hěn rè.',en:'In summer, the sun is hot.',emoji:'☀️'},
+  {zh:'小熊猫吃西瓜。',py:'Xiǎo xióngmāo chī xīguā.',en:'Little Panda eats watermelon.',emoji:'🍉'},
+  {zh:'秋天，叶子黄了。',py:'Qiūtiān, yèzi huáng le.',en:'In autumn, leaves turn yellow.',emoji:'🍂'},
+  {zh:'冬天，下雪了。',py:'Dōngtiān, xià xuě le.',en:'In winter, it snows.',emoji:'❄️'},
+  {zh:'小熊猫堆雪人。',py:'Xiǎo xióngmāo duī xuěrén.',en:'Little Panda builds a snowman.',emoji:'⛄'}]},
+{ id:'panda-birthday', titleEn:'Little Panda’s Birthday', titleZh:'小熊猫的生日', emoji:'🎂', pages:[
+  {zh:'今天是小熊猫的生日。',py:'Jīntiān shì xiǎo xióngmāo de shēngrì.',en:'Today is Little Panda’s birthday.',emoji:'🎂'},
+  {zh:'朋友们来了。',py:'Péngyoumen lái le.',en:'His friends come.',emoji:'🐱'},
+  {zh:'妈妈做了大蛋糕。',py:'Māma zuò le dà dàngāo.',en:'Mum makes a big cake.',emoji:'🍰'},
+  {zh:'大家唱生日歌。',py:'Dàjiā chàng shēngrì gē.',en:'Everyone sings the birthday song.',emoji:'🎵'},
+  {zh:'小熊猫吹蜡烛。',py:'Xiǎo xióngmāo chuī làzhú.',en:'Little Panda blows out the candles.',emoji:'🕯️'},
+  {zh:'谢谢大家！',py:'Xièxie dàjiā!',en:'Thank you, everyone!',emoji:'💛'}]}
+);
+
+/* More original rhymes */
+DATA.songs.push(
+{ id:'weather-song', titleEn:'Weather Song', titleZh:'天气歌', emoji:'🌤️', lines:[
+  {zh:'晴天晴天，太阳笑。',py:'Qíngtiān qíngtiān, tàiyáng xiào.',en:'Sunny day, sunny day, the sun smiles.'},
+  {zh:'阴天阴天，云来到。',py:'Yīntiān yīntiān, yún láidào.',en:'Cloudy day, cloudy day, clouds arrive.'},
+  {zh:'下雨下雨，滴滴答。',py:'Xià yǔ xià yǔ, dī dī dā.',en:'Rain is falling, drip drip drop.'},
+  {zh:'下雪下雪，白又白。',py:'Xià xuě xià xuě, bái yòu bái.',en:'Snow is falling, white, white, white.'}]},
+{ id:'body-song', titleEn:'Body Song', titleZh:'身体歌', emoji:'🧍', lines:[
+  {zh:'摸摸头，拍拍手。',py:'Mō mo tóu, pāi pāi shǒu.',en:'Touch your head, clap your hands.'},
+  {zh:'眨眨眼，点点头。',py:'Zhǎ zha yǎn, diǎn diǎn tóu.',en:'Blink your eyes, nod your head.'},
+  {zh:'扭扭腰，踢踢脚。',py:'Niǔ niu yāo, tī tī jiǎo.',en:'Wiggle your waist, kick your feet.'},
+  {zh:'转个圈，笑一笑。',py:'Zhuàn gè quān, xiào yi xiào.',en:'Turn around, and give a smile.'}]},
+{ id:'family-song', titleEn:'Family Song', titleZh:'我爱我的家', emoji:'🏠', lines:[
+  {zh:'爸爸妈妈，我爱你。',py:'Bàba māma, wǒ ài nǐ.',en:'Dad and Mum, I love you.'},
+  {zh:'哥哥姐姐，一起玩。',py:'Gēge jiějie, yìqǐ wán.',en:'Brother and sister, let’s play together.'},
+  {zh:'弟弟妹妹，笑哈哈。',py:'Dìdi mèimei, xiào hāhā.',en:'Little brother and sister laugh ha ha.'},
+  {zh:'我们一家，真开心。',py:'Wǒmen yì jiā, zhēn kāixīn.',en:'Our family is so happy.'}]},
+{ id:'seasons-song', titleEn:'Seasons Song', titleZh:'四季歌', emoji:'🍂', lines:[
+  {zh:'春天花开，红又红。',py:'Chūntiān huā kāi, hóng yòu hóng.',en:'Spring flowers open, red, red, red.'},
+  {zh:'夏天太阳，热又热。',py:'Xiàtiān tàiyáng, rè yòu rè.',en:'The summer sun is hot, hot, hot.'},
+  {zh:'秋天叶子，黄又黄。',py:'Qiūtiān yèzi, huáng yòu huáng.',en:'Autumn leaves are yellow, yellow, yellow.'},
+  {zh:'冬天雪花，白又白。',py:'Dōngtiān xuěhuā, bái yòu bái.',en:'Winter snowflakes are white, white, white.'}]}
+);

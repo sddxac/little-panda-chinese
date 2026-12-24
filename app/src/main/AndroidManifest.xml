@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.littlepanda.chinese"
-    android:versionCode="2"
-    android:versionName="1.0.1">
+    android:versionCode="3"
+    android:versionName="1.1">
 
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <!-- Reserved for future in-app update install. -->
+    <!-- In-app update download/install (user confirms install). -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Speaking practice: record child voice. Requested
          at runtime only when Record is tapped; recordings stay in
@@ -41,7 +41,13 @@
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
         </activity>
-                <!-- ML Kit bundled OCR (hand-merged from library
+                <!-- Serves downloaded update APK to system installer. -->
+        <provider
+            android:name=".ApkProvider"
+            android:authorities="com.littlepanda.chinese.apkprovider"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+        <!-- ML Kit bundled OCR (hand-merged from library
              manifests; model ships in the APK, runs on-device with
              no Play services and no network). -->
         <provider

@@ -1,0 +1,29 @@
+{
+ "id": "friend-rhyme",
+ "type": "rhyme",
+ "titleEn": "Good Friends",
+ "titleZh": "好朋友",
+ "emoji": "💛",
+ "lines": [
+  {
+   "zh": "你帮我，我帮你。",
+   "py": "Nǐ bāng wǒ, wǒ bāng nǐ.",
+   "en": "You help me, I help you."
+  },
+  {
+   "zh": "手拉手，一起走。",
+   "py": "Shǒu lā shǒu, yìqǐ zǒu.",
+   "en": "Hand in hand, we walk together."
+  },
+  {
+   "zh": "一起玩，一起笑。",
+   "py": "Yìqǐ wán, yìqǐ xiào.",
+   "en": "Play together, laugh together."
+  },
+  {
+   "zh": "我们都是好朋友。",
+   "py": "Wǒmen dōu shì hǎo péngyou.",
+   "en": "We are all good friends."
+  }
+ ]
+}

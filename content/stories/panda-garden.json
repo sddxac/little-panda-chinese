@@ -1,0 +1,45 @@
+{
+ "id": "panda-garden",
+ "type": "story",
+ "titleEn": "Little Panda’s Garden",
+ "titleZh": "小熊猫的花园",
+ "emoji": "🌻",
+ "pages": [
+  {
+   "zh": "小熊猫种了一颗种子。",
+   "py": "Xiǎo xióngmāo zhòng le yì kē zhǒngzi.",
+   "en": "Little Panda plants a seed.",
+   "emoji": "🌱"
+  },
+  {
+   "zh": "他每天浇水。",
+   "py": "Tā měitiān jiāo shuǐ.",
+   "en": "He waters it every day.",
+   "emoji": "💧"
+  },
+  {
+   "zh": "太阳照着小苗。",
+   "py": "Tàiyáng zhàozhe xiǎomiáo.",
+   "en": "The sun shines on the little sprout.",
+   "emoji": "☀️"
+  },
+  {
+   "zh": "小苗长高了。",
+   "py": "Xiǎomiáo zhǎng gāo le.",
+   "en": "The sprout grows tall.",
+   "emoji": "🌿"
+  },
+  {
+   "zh": "开了一朵大花！",
+   "py": "Kāi le yì duǒ dà huā!",
+   "en": "A big flower opens!",
+   "emoji": "🌻"
+  },
+  {
+   "zh": "蜜蜂来了。",
+   "py": "Mìfēng lái le.",
+   "en": "A bee comes.",
+   "emoji": "🐝"
+  }
+ ]
+}

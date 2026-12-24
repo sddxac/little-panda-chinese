@@ -1,0 +1,29 @@
+{
+ "id": "traffic-light",
+ "type": "rhyme",
+ "titleEn": "Traffic Light",
+ "titleZh": "红绿灯",
+ "emoji": "🚦",
+ "lines": [
+  {
+   "zh": "红灯停，停一停。",
+   "py": "Hóngdēng tíng, tíng yi tíng.",
+   "en": "Red light, stop, stop."
+  },
+  {
+   "zh": "绿灯行，走一走。",
+   "py": "Lǜdēng xíng, zǒu yi zǒu.",
+   "en": "Green light, walk, walk."
+  },
+  {
+   "zh": "黄灯亮，等一等。",
+   "py": "Huángdēng liàng, děng yi děng.",
+   "en": "Yellow light, wait, wait."
+  },
+  {
+   "zh": "过马路，看两边。",
+   "py": "Guò mǎlù, kàn liǎng biān.",
+   "en": "Cross the road, look both ways."
+  }
+ ]
+}

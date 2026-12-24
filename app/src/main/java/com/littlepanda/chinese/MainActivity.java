@@ -15,7 +15,9 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.Build;
 import android.os.ParcelFileDescriptor;
+import android.provider.Settings;
 import android.provider.OpenableColumns;
 import android.view.KeyEvent;
 import android.view.WindowManager;
@@ -66,6 +68,9 @@ public class MainActivity extends Activity {
     private static final int REQ_IMPORT = 41;
     private static final int REQ_MIC = 42;
     private volatile boolean importCancelled = false;
+    private volatile boolean updateCancelled = false;
+    private volatile HttpURLConnection updateConn = null;
+    private volatile boolean updateInFlight = false;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -162,7 +167,7 @@ public class MainActivity extends Activity {
 
     public class Bridge {
         @JavascriptInterface public boolean isNative() { return true; }
-        @JavascriptInterface public String version() { return "1.0.1"; }
+        @JavascriptInterface public String version() { return "1.1"; }
 
         @JavascriptInterface public void playClip(String path, float rate) {
             ui.post(() -> {
@@ -277,6 +282,95 @@ public class MainActivity extends Activity {
             });
         }
 
+
+        @JavascriptInterface public void cancelUpdateDownload() {
+            updateCancelled = true;
+            HttpURLConnection c = updateConn;
+            if (c != null) try { c.disconnect(); } catch (Exception ignored) {}
+        }
+
+        @JavascriptInterface public void openInstallSettings() {
+            ui.post(() -> {
+                try {
+                    startActivity(new Intent(
+                            Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                            Uri.parse("package:" + getPackageName())));
+                } catch (Exception ignored) {
+                    try { startActivity(new Intent(Settings.ACTION_SECURITY_SETTINGS)); }
+                    catch (Exception ignored2) {}
+                }
+            });
+        }
+
+        /** Download update APK from own GitHub release (allowlisted
+         *  hosts, redirects re-checked), report progress, verify size,
+         *  then hand to system installer (user confirms install). */
+        @JavascriptInterface
+        public void downloadUpdate(final String url, final long expectedSize) {
+            if (updateInFlight) {
+                js("window.__updateDone && window.__updateDone(false,'already-running')");
+                return;
+            }
+            if (Build.VERSION.SDK_INT >= 26
+                    && !getPackageManager().canRequestPackageInstalls()) {
+                js("window.__updateDone && window.__updateDone(false,'install-not-allowed')");
+                return;
+            }
+            updateInFlight = true;
+            updateCancelled = false;
+            new Thread(() -> {
+                File out = new File(getCacheDir(), ApkProvider.FILE_NAME);
+                try {
+                    if (!updateHostAllowed(url)) throw new Exception("host-not-allowed");
+                    HttpURLConnection c = openUpdate(url);
+                    updateConn = c;
+                    int code = c.getResponseCode();
+                    if (code < 200 || code >= 300) throw new Exception("HTTP " + code);
+                    long total = c.getContentLengthLong();
+                    if (total <= 0) total = expectedSize;
+                    long done = 0; int lastPct = -1;
+                    try (InputStream in = c.getInputStream();
+                         FileOutputStream fos = new FileOutputStream(out)) {
+                        byte[] buf = new byte[65536]; int n;
+                        while ((n = in.read(buf)) > 0) {
+                            if (updateCancelled) throw new InterruptedException();
+                            done += n;
+                            if (done > 200L * 1024 * 1024) throw new Exception("too-large");
+                            fos.write(buf, 0, n);
+                            if (total > 0) {
+                                int pct = (int) Math.min(100, done * 100 / total);
+                                if (pct != lastPct) {
+                                    lastPct = pct;
+                                    js("window.__updateProgress && window.__updateProgress(" + pct + ")");
+                                }
+                            }
+                        }
+                    }
+                    if (updateCancelled) throw new InterruptedException();
+                    if (expectedSize > 0 && out.length() != expectedSize) {
+                        out.delete(); throw new Exception("size-mismatch");
+                    }
+                    js("window.__updateProgress && window.__updateProgress(100)");
+                    launchInstaller(out);
+                    js("window.__updateDone && window.__updateDone(true,null)");
+                } catch (InterruptedException e) {
+                    out.delete();
+                    js("window.__updateDone && window.__updateDone(false,'cancelled')");
+                } catch (Exception e) {
+                    if (updateCancelled) {
+                        out.delete();
+                        js("window.__updateDone && window.__updateDone(false,'cancelled')");
+                    } else {
+                        js("window.__updateDone && window.__updateDone(false,"
+                                + q(String.valueOf(e.getMessage())) + ")");
+                    }
+                } finally {
+                    updateConn = null;
+                    updateInFlight = false;
+                }
+            }).start();
+        }
+
         @JavascriptInterface public void exitApp() { finish(); }
         @JavascriptInterface public void openUrl(String url) {
             if (url == null || !(url.startsWith("https://github.com/sddxac/little-panda-chinese/")
@@ -284,6 +378,56 @@ public class MainActivity extends Activity {
             ui.post(() -> { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
                 catch (Exception ignored) {} });
         }
+    }
+
+
+    private boolean updateHostAllowed(String urlStr) {
+        try {
+            URL u = new URL(urlStr);
+            if (!"https".equals(u.getProtocol())) return false;
+            String h = u.getHost();
+            if ("github.com".equals(h)) {
+                return u.getPath().startsWith("/sddxac/little-panda-chinese/");
+            }
+            return "release-assets.githubusercontent.com".equals(h)
+                    || "objects.githubusercontent.com".equals(h);
+        } catch (Exception e) { return false; }
+    }
+
+    private HttpURLConnection openUpdate(String urlStr) throws Exception {
+        String cur = urlStr;
+        for (int hop = 0; hop < 6; hop++) {
+            if (!updateHostAllowed(cur)) throw new Exception("host-not-allowed");
+            HttpURLConnection c = (HttpURLConnection) new URL(cur).openConnection();
+            c.setInstanceFollowRedirects(false);
+            c.setRequestProperty("User-Agent", "LittlePandaChinese update");
+            c.setConnectTimeout(20000); c.setReadTimeout(120000);
+            int code = c.getResponseCode();
+            if (code >= 300 && code < 400) {
+                String loc = c.getHeaderField("Location");
+                c.disconnect();
+                if (loc == null) throw new Exception("bad-redirect");
+                cur = new URL(new URL(cur), loc).toString();
+                continue;
+            }
+            return c;
+        }
+        throw new Exception("too-many-redirects");
+    }
+
+    private void launchInstaller(File apk) {
+        ui.post(() -> {
+            try {
+                Uri uri = new Uri.Builder().scheme("content")
+                        .authority(ApkProvider.AUTHORITY)
+                        .appendPath(ApkProvider.FILE_NAME).build();
+                Intent i = new Intent(Intent.ACTION_VIEW);
+                i.setDataAndType(uri, "application/vnd.android.package-archive");
+                i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
+                        | Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(i);
+            } catch (Exception ignored) {}
+        });
     }
 
     private String readFile(File f) throws Exception {

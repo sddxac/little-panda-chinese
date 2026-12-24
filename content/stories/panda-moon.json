@@ -1,0 +1,45 @@
+{
+ "id": "panda-moon",
+ "type": "story",
+ "titleEn": "Goodnight, Moon",
+ "titleZh": "晚安，月亮",
+ "emoji": "🌙",
+ "pages": [
+  {
+   "zh": "天黑了。",
+   "py": "Tiān hēi le.",
+   "en": "It is dark now.",
+   "emoji": "🌌"
+  },
+  {
+   "zh": "月亮出来了。",
+   "py": "Yuèliang chūlái le.",
+   "en": "The moon comes out.",
+   "emoji": "🌙"
+  },
+  {
+   "zh": "星星一闪一闪。",
+   "py": "Xīngxing yì shǎn yì shǎn.",
+   "en": "The stars twinkle.",
+   "emoji": "⭐"
+  },
+  {
+   "zh": "小熊猫刷牙。",
+   "py": "Xiǎo xióngmāo shuā yá.",
+   "en": "Little Panda brushes his teeth.",
+   "emoji": "🦷"
+  },
+  {
+   "zh": "妈妈讲故事。",
+   "py": "Māma jiǎng gùshi.",
+   "en": "Mum tells a story.",
+   "emoji": "📖"
+  },
+  {
+   "zh": "晚安，月亮。",
+   "py": "Wǎn’ān, yuèliang.",
+   "en": "Goodnight, moon.",
+   "emoji": "😴"
+  }
+ ]
+}

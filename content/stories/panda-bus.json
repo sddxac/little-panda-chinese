@@ -1,0 +1,45 @@
+{
+ "id": "panda-bus",
+ "type": "story",
+ "titleEn": "Little Panda Rides the Bus",
+ "titleZh": "小熊猫坐公交车",
+ "emoji": "🚌",
+ "pages": [
+  {
+   "zh": "公交车来了。",
+   "py": "Gōngjiāo chē lái le.",
+   "en": "The bus is coming.",
+   "emoji": "🚌"
+  },
+  {
+   "zh": "小熊猫上车。",
+   "py": "Xiǎo xióngmāo shàng chē.",
+   "en": "Little Panda gets on the bus.",
+   "emoji": "🐼"
+  },
+  {
+   "zh": "他坐在窗边。",
+   "py": "Tā zuò zài chuāng biān.",
+   "en": "He sits by the window.",
+   "emoji": "🪟"
+  },
+  {
+   "zh": "他看见大桥。",
+   "py": "Tā kànjiàn dàqiáo.",
+   "en": "He sees a big bridge.",
+   "emoji": "🌉"
+  },
+  {
+   "zh": "他看见小河。",
+   "py": "Tā kànjiàn xiǎohé.",
+   "en": "He sees a small river.",
+   "emoji": "🏞️"
+  },
+  {
+   "zh": "到学校了！",
+   "py": "Dào xuéxiào le!",
+   "en": "We are at school!",
+   "emoji": "🏫"
+  }
+ ]
+}
