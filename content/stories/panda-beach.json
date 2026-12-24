@@ -1,0 +1,46 @@
+{
+ "id": "panda-beach",
+ "type": "story",
+ "titleEn": "A Day at the Beach",
+ "titleZh": "海边的一天",
+ "emoji": "🏖️",
+ "level": 2,
+ "pages": [
+  {
+   "zh": "今天去海边！",
+   "py": "Jīntiān qù hǎibiān!",
+   "en": "Today we go to the beach!",
+   "emoji": "🏖️"
+  },
+  {
+   "zh": "海水蓝蓝的。",
+   "py": "Hǎishuǐ lánlán de.",
+   "en": "The sea is blue.",
+   "emoji": "🌊"
+  },
+  {
+   "zh": "小熊猫堆沙堡。",
+   "py": "Xiǎo xióngmāo duī shābǎo.",
+   "en": "Little Panda builds a sandcastle.",
+   "emoji": "🏰"
+  },
+  {
+   "zh": "他捡到一个贝壳。",
+   "py": "Tā jiǎndào yí gè bèiké.",
+   "en": "He finds a shell.",
+   "emoji": "🐚"
+  },
+  {
+   "zh": "浪花扑过来。",
+   "py": "Lànghuā pū guòlái.",
+   "en": "A wave splashes over.",
+   "emoji": "💦"
+  },
+  {
+   "zh": "他笑着跑开了。",
+   "py": "Tā xiàozhe pǎo kāi le.",
+   "en": "He runs away laughing.",
+   "emoji": "😆"
+  }
+ ]
+}
