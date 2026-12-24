@@ -1,0 +1,30 @@
+{
+ "id": "animal-sounds",
+ "type": "rhyme",
+ "titleEn": "Animal Sounds",
+ "titleZh": "动物叫声",
+ "emoji": "🐾",
+ "level": 1,
+ "lines": [
+  {
+   "zh": "小狗汪汪汪。",
+   "py": "Xiǎogǒu wāngwāngwāng.",
+   "en": "The dog goes woof woof."
+  },
+  {
+   "zh": "小猫喵喵喵。",
+   "py": "Xiǎomāo miāomiāomiāo.",
+   "en": "The cat goes meow meow."
+  },
+  {
+   "zh": "小鸭嘎嘎嘎。",
+   "py": "Xiǎoyā gāgāgā.",
+   "en": "The duck goes quack quack."
+  },
+  {
+   "zh": "小羊咩咩咩。",
+   "py": "Xiǎoyáng miēmiēmiē.",
+   "en": "The sheep goes baa baa."
+  }
+ ]
+}
