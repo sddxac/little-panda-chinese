@@ -16,9 +16,15 @@ phone landscape) plus a web version from the same code.
 - 🎵 Songs 儿歌 — 8 original rhymes with pinyin lyrics
 - 📋 Today's Plan 今日计划 · 🎧 Listening 熏听 · 🎯 Weak Words 错词本
 - Parents area (maths gate): import, eye-rest, backup, sound test, update check
-- 🌐 Online content: new original stories/rhymes in repo `content/`
+- 🌐 Online content: 12 original stories + 8 rhymes (levels 1-3) in repo `content/`
   (catalog.json), downloaded on demand and cached on device; built-in
   content works offline. Add items to catalog without an APK update.
+  Home has a prominent 🌐 Online Stories & Rhymes banner; bookshelf and
+  songs label Built-in (in the app, offline) vs Online (blue dashed
+  cards, tap to download once, then offline) vs My Books (imported).
+- 🎋 v1.2 visual upgrade: bamboo-forest backdrop, animated panda mascot
+  (blink/bob/wave), dimensional gradient tiles, jelly buttons, distinct
+  background theme per section. CSS/SVG only, no logic changes.
 - 🔄 Silent once-a-day update check with home banner + in-app download
   (TV app); web version has a Download TV APK button
 
