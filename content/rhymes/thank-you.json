@@ -1,0 +1,30 @@
+{
+ "id": "thank-you",
+ "type": "rhyme",
+ "titleEn": "Thank You",
+ "titleZh": "谢谢你",
+ "emoji": "🙏",
+ "level": 1,
+ "lines": [
+  {
+   "zh": "你帮我，我说谢谢。",
+   "py": "Nǐ bāng wǒ, wǒ shuō xièxie.",
+   "en": "You help me, I say thank you."
+  },
+  {
+   "zh": "你给我，我说谢谢。",
+   "py": "Nǐ gěi wǒ, wǒ shuō xièxie.",
+   "en": "You give to me, I say thank you."
+  },
+  {
+   "zh": "请和谢谢是好朋友。",
+   "py": "Qǐng hé xièxie shì hǎo péngyou.",
+   "en": "Please and thank you are friends."
+  },
+  {
+   "zh": "有礼貌，真棒！",
+   "py": "Yǒu lǐmào, zhēn bàng!",
+   "en": "Being polite is great!"
+  }
+ ]
+}
