@@ -1,0 +1,45 @@
+{
+ "id": "panda-dad",
+ "type": "story",
+ "titleEn": "Cooking with Dad",
+ "titleZh": "和爸爸做饭",
+ "emoji": "👨‍🍳",
+ "pages": [
+  {
+   "zh": "小熊猫和爸爸做饭。",
+   "py": "Xiǎo xióngmāo hé bàba zuò fàn.",
+   "en": "Little Panda cooks with Dad.",
+   "emoji": "👨‍🍳"
+  },
+  {
+   "zh": "爸爸切西红柿。",
+   "py": "Bàba qiē xīhóngshì.",
+   "en": "Dad cuts tomatoes.",
+   "emoji": "🍅"
+  },
+  {
+   "zh": "小熊猫打鸡蛋。",
+   "py": "Xiǎo xióngmāo dǎ jīdàn.",
+   "en": "Little Panda cracks eggs.",
+   "emoji": "🥚"
+  },
+  {
+   "zh": "锅里滋滋响。",
+   "py": "Guō lǐ zīzī xiǎng.",
+   "en": "The pan sizzles.",
+   "emoji": "🍳"
+  },
+  {
+   "zh": "西红柿炒鸡蛋好了。",
+   "py": "Xīhóngshì chǎo jīdàn hǎo le.",
+   "en": "Tomato and egg is ready.",
+   "emoji": "😋"
+  },
+  {
+   "zh": "自己做的真好吃。",
+   "py": "Zìjǐ zuò de zhēn hǎochī.",
+   "en": "Home-made tastes best.",
+   "emoji": "❤️"
+  }
+ ]
+}
