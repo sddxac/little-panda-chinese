@@ -1,0 +1,30 @@
+{
+ "id": "dumpling-rhyme",
+ "type": "rhyme",
+ "titleEn": "Making Dumplings",
+ "titleZh": "包饺子",
+ "emoji": "🥟",
+ "level": 2,
+ "lines": [
+  {
+   "zh": "擀面皮，圆又圆。",
+   "py": "Gǎn miànpí, yuán yòu yuán.",
+   "en": "Roll the dough, round and round."
+  },
+  {
+   "zh": "放上馅，捏一捏。",
+   "py": "Fàng shàng xiàn, niē yi niē.",
+   "en": "Add the filling, pinch it shut."
+  },
+  {
+   "zh": "饺子像个小月亮。",
+   "py": "Jiǎozi xiàng gè xiǎo yuèliang.",
+   "en": "Dumplings look like little moons."
+  },
+  {
+   "zh": "煮一煮，真好吃。",
+   "py": "Zhǔ yi zhǔ, zhēn hǎochī.",
+   "en": "Boil them up, yummy yummy."
+  }
+ ]
+}
