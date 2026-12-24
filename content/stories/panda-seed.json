@@ -1,0 +1,45 @@
+{
+ "id": "panda-seed",
+ "type": "story",
+ "titleEn": "A Tiny Seed",
+ "titleZh": "一颗小种子",
+ "emoji": "🌱",
+ "pages": [
+  {
+   "zh": "小熊猫有一颗种子。",
+   "py": "Xiǎo xióngmāo yǒu yì kē zhǒngzi.",
+   "en": "Little Panda has a seed.",
+   "emoji": "🌱"
+  },
+  {
+   "zh": "他把种子种在土里。",
+   "py": "Tā bǎ zhǒngzi zhòng zài tǔ lǐ.",
+   "en": "He plants it in the soil.",
+   "emoji": "🪴"
+  },
+  {
+   "zh": "他每天浇水。",
+   "py": "Tā měitiān jiāo shuǐ.",
+   "en": "He waters it every day.",
+   "emoji": "💧"
+  },
+  {
+   "zh": "小芽出来了！",
+   "py": "Xiǎo yá chūlái le!",
+   "en": "A little sprout comes out!",
+   "emoji": "🌿"
+  },
+  {
+   "zh": "它长高了。",
+   "py": "Tā zhǎng gāo le.",
+   "en": "It grows taller.",
+   "emoji": "🌻"
+  },
+  {
+   "zh": "开花了，真漂亮！",
+   "py": "Kāi huā le, zhēn piàoliang!",
+   "en": "It flowers, so pretty!",
+   "emoji": "🌸"
+  }
+ ]
+}
