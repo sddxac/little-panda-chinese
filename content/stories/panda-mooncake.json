@@ -1,0 +1,45 @@
+{
+ "id": "panda-mooncake",
+ "type": "story",
+ "titleEn": "Mooncakes",
+ "titleZh": "月饼",
+ "emoji": "🥮",
+ "pages": [
+  {
+   "zh": "中秋节到了。",
+   "py": "Zhōngqiū jié dào le.",
+   "en": "The Mid-Autumn Festival is here.",
+   "emoji": "🌕"
+  },
+  {
+   "zh": "月亮又大又圆。",
+   "py": "Yuèliang yòu dà yòu yuán.",
+   "en": "The moon is big and round.",
+   "emoji": "🌝"
+  },
+  {
+   "zh": "小熊猫吃月饼。",
+   "py": "Xiǎo xióngmāo chī yuèbǐng.",
+   "en": "Little Panda eats a mooncake.",
+   "emoji": "🥮"
+  },
+  {
+   "zh": "月饼是甜的。",
+   "py": "Yuèbǐng shì tián de.",
+   "en": "The mooncake is sweet.",
+   "emoji": "😋"
+  },
+  {
+   "zh": "一家人看月亮。",
+   "py": "Yì jiā rén kàn yuèliang.",
+   "en": "The family looks at the moon together.",
+   "emoji": "👨‍👩‍👧"
+  },
+  {
+   "zh": "中秋节快乐！",
+   "py": "Zhōngqiū jié kuàilè!",
+   "en": "Happy Mid-Autumn Festival!",
+   "emoji": "🎉"
+  }
+ ]
+}
