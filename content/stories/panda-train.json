@@ -1,0 +1,46 @@
+{
+ "id": "panda-train",
+ "type": "story",
+ "titleEn": "A Train Trip",
+ "titleZh": "火车旅行",
+ "emoji": "🚆",
+ "level": 3,
+ "pages": [
+  {
+   "zh": "小熊猫第一次坐火车。",
+   "py": "Xiǎo xióngmāo dì-yī cì zuò huǒchē.",
+   "en": "Little Panda rides a train for the first time.",
+   "emoji": "🚆"
+  },
+  {
+   "zh": "火车开得很快。",
+   "py": "Huǒchē kāi de hěn kuài.",
+   "en": "The train goes very fast.",
+   "emoji": "💨"
+  },
+  {
+   "zh": "窗外有山，也有河。",
+   "py": "Chuāngwài yǒu shān, yě yǒu hé.",
+   "en": "Outside the window there are mountains and a river.",
+   "emoji": "🏞️"
+  },
+  {
+   "zh": "他数了十只羊。",
+   "py": "Tā shǔ le shí zhī yáng.",
+   "en": "He counts ten sheep.",
+   "emoji": "🐑"
+  },
+  {
+   "zh": "奶奶在车站等他。",
+   "py": "Nǎinai zài chēzhàn děng tā.",
+   "en": "Grandma is waiting for him at the station.",
+   "emoji": "👵"
+  },
+  {
+   "zh": "他跑过去抱住奶奶。",
+   "py": "Tā pǎo guòqù bàozhù nǎinai.",
+   "en": "He runs over and hugs Grandma.",
+   "emoji": "🤗"
+  }
+ ]
+}
