@@ -1,0 +1,30 @@
+{
+ "id": "bus-rhyme",
+ "type": "rhyme",
+ "titleEn": "The Bus Song",
+ "titleZh": "公交车歌",
+ "emoji": "🚌",
+ "level": 1,
+ "lines": [
+  {
+   "zh": "公交车，嘟嘟嘟。",
+   "py": "Gōngjiāochē, dūdūdū.",
+   "en": "The bus goes beep beep beep."
+  },
+  {
+   "zh": "车轮转，转转转。",
+   "py": "Chēlún zhuàn, zhuànzhuànzhuàn.",
+   "en": "The wheels go round and round."
+  },
+  {
+   "zh": "上车了，坐好了。",
+   "py": "Shàng chē le, zuò hǎo le.",
+   "en": "Hop on, sit down."
+  },
+  {
+   "zh": "到站了，下车啦。",
+   "py": "Dào zhàn le, xià chē la.",
+   "en": "We are here, hop off."
+  }
+ ]
+}
