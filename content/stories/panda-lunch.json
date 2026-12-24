@@ -1,0 +1,45 @@
+{
+ "id": "panda-lunch",
+ "type": "story",
+ "titleEn": "School Lunch",
+ "titleZh": "学校午餐",
+ "emoji": "🍱",
+ "pages": [
+  {
+   "zh": "中午了，该吃午饭了。",
+   "py": "Zhōngwǔ le, gāi chī wǔfàn le.",
+   "en": "It is lunchtime.",
+   "emoji": "🕛"
+  },
+  {
+   "zh": "小熊猫打开饭盒。",
+   "py": "Xiǎo xióngmāo dǎkāi fànhé.",
+   "en": "Little Panda opens his lunchbox.",
+   "emoji": "🍱"
+  },
+  {
+   "zh": "有米饭和鸡蛋。",
+   "py": "Yǒu mǐfàn hé jīdàn.",
+   "en": "There is rice and egg.",
+   "emoji": "🍚"
+  },
+  {
+   "zh": "还有一个苹果。",
+   "py": "Hái yǒu yí gè píngguǒ.",
+   "en": "There is also an apple.",
+   "emoji": "🍎"
+  },
+  {
+   "zh": "他和朋友一起吃。",
+   "py": "Tā hé péngyou yìqǐ chī.",
+   "en": "He eats with his friend.",
+   "emoji": "👫"
+  },
+  {
+   "zh": "吃完把盒子收好。",
+   "py": "Chī wán bǎ hézi shōu hǎo.",
+   "en": "He packs the box away.",
+   "emoji": "🎒"
+  }
+ ]
+}
