@@ -1,0 +1,46 @@
+{
+ "id": "panda-doctor",
+ "type": "story",
+ "titleEn": "Little Panda Sees the Doctor",
+ "titleZh": "小熊猫看医生",
+ "emoji": "🩺",
+ "level": 2,
+ "pages": [
+  {
+   "zh": "小熊猫咳嗽了。",
+   "py": "Xiǎo xióngmāo késou le.",
+   "en": "Little Panda has a cough.",
+   "emoji": "🤧"
+  },
+  {
+   "zh": "妈妈带他看医生。",
+   "py": "Māma dài tā kàn yīshēng.",
+   "en": "Mum takes him to see the doctor.",
+   "emoji": "👩"
+  },
+  {
+   "zh": "医生听一听。",
+   "py": "Yīshēng tīng yi tīng.",
+   "en": "The doctor listens.",
+   "emoji": "🩺"
+  },
+  {
+   "zh": "医生说：多喝水。",
+   "py": "Yīshēng shuō: duō hē shuǐ.",
+   "en": "The doctor says: drink lots of water.",
+   "emoji": "💧"
+  },
+  {
+   "zh": "小熊猫回家休息。",
+   "py": "Xiǎo xióngmāo huí jiā xiūxi.",
+   "en": "Little Panda goes home to rest.",
+   "emoji": "🏠"
+  },
+  {
+   "zh": "第二天，他好了！",
+   "py": "Dì-èr tiān, tā hǎo le!",
+   "en": "The next day, he is better!",
+   "emoji": "💪"
+  }
+ ]
+}
