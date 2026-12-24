@@ -1,0 +1,46 @@
+{
+ "id": "panda-helping",
+ "type": "story",
+ "titleEn": "Helping Grandma",
+ "titleZh": "帮助奶奶",
+ "emoji": "🧺",
+ "level": 3,
+ "pages": [
+  {
+   "zh": "奶奶提着很重的篮子。",
+   "py": "Nǎinai tízhe hěn zhòng de lánzi.",
+   "en": "Grandma is carrying a heavy basket.",
+   "emoji": "🧺"
+  },
+  {
+   "zh": "小熊猫说：我来帮您！",
+   "py": "Xiǎo xióngmāo shuō: wǒ lái bāng nín!",
+   "en": "Little Panda says: let me help you!",
+   "emoji": "🐼"
+  },
+  {
+   "zh": "他们一起走回家。",
+   "py": "Tāmen yìqǐ zǒu huí jiā.",
+   "en": "They walk home together.",
+   "emoji": "🚶"
+  },
+  {
+   "zh": "小熊猫帮奶奶洗菜。",
+   "py": "Xiǎo xióngmāo bāng nǎinai xǐ cài.",
+   "en": "Little Panda helps Grandma wash the vegetables.",
+   "emoji": "🥬"
+  },
+  {
+   "zh": "奶奶做了好吃的饺子。",
+   "py": "Nǎinai zuò le hǎochī de jiǎozi.",
+   "en": "Grandma makes delicious dumplings.",
+   "emoji": "🥟"
+  },
+  {
+   "zh": "帮助别人，心里真暖。",
+   "py": "Bāngzhù biérén, xīnli zhēn nuǎn.",
+   "en": "Helping others makes your heart warm.",
+   "emoji": "❤️"
+  }
+ ]
+}
