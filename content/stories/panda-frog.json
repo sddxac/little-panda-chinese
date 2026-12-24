@@ -1,0 +1,45 @@
+{
+ "id": "panda-frog",
+ "type": "story",
+ "titleEn": "The Little Frog",
+ "titleZh": "小青蛙",
+ "emoji": "🐸",
+ "pages": [
+  {
+   "zh": "小青蛙住在池塘边。",
+   "py": "Xiǎo qīngwā zhù zài chítáng biān.",
+   "en": "The little frog lives by the pond.",
+   "emoji": "🐸"
+  },
+  {
+   "zh": "它呱呱叫。",
+   "py": "Tā guāguā jiào.",
+   "en": "It croaks, croak croak.",
+   "emoji": "🎵"
+  },
+  {
+   "zh": "它跳进水里。",
+   "py": "Tā tiào jìn shuǐ lǐ.",
+   "en": "It jumps into the water.",
+   "emoji": "💦"
+  },
+  {
+   "zh": "它游来游去。",
+   "py": "Tā yóu lái yóu qù.",
+   "en": "It swims back and forth.",
+   "emoji": "🌊"
+  },
+  {
+   "zh": "它吃了一只小虫。",
+   "py": "Tā chī le yì zhī xiǎo chóng.",
+   "en": "It eats a little bug.",
+   "emoji": "🪰"
+  },
+  {
+   "zh": "小青蛙真开心。",
+   "py": "Xiǎo qīngwā zhēn kāixīn.",
+   "en": "The little frog is happy.",
+   "emoji": "😊"
+  }
+ ]
+}
