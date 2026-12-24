@@ -167,7 +167,7 @@ public class MainActivity extends Activity {
 
     public class Bridge {
         @JavascriptInterface public boolean isNative() { return true; }
-        @JavascriptInterface public String version() { return "1.1"; }
+        @JavascriptInterface public String version() { return "1.3.1"; }
 
         @JavascriptInterface public void playClip(String path, float rate) {
             ui.post(() -> {
@@ -473,8 +473,11 @@ public class MainActivity extends Activity {
         dir.mkdirs();
         JSONArray pages = new JSONArray();
         String title = displayName(uris.get(0)).replaceAll("\\.[A-Za-z0-9]+$", "")
-                .replaceAll("[_\\-]+", " ").trim();
+                .replaceAll("[_\\-]+", " ").replaceAll("\\s+", " ").trim()
+                .replaceAll("(?i)\\s+[0-9a-f]{8,}(\\s+[0-9a-f]{4,})*$", "")
+                .replaceAll("\\s+\\d{10,}$", "").trim();
         if (title.isEmpty()) title = "My Book";
+        int[] ocrStats = {0, 0}; // attempted, failed
         TextRecognizer recognizer = null;
         try {
             recognizer = TextRecognition.getClient(new ChineseTextRecognizerOptions.Builder().build());
@@ -505,7 +508,7 @@ public class MainActivity extends Activity {
                                 bmp.eraseColor(Color.WHITE);
                                 page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
                                 String text = i < texts.size() ? texts.get(i) : "";
-                                if (text.length() < 2) text = ocr(recognizer, bmp);
+                                if (text.length() < 2) { ocrStats[0]++; text = ocr(recognizer, bmp); if (text == null) { ocrStats[1]++; text = ""; } }
                                 savePage(dir, pages, pageNo++, bmp, text);
                                 bmp.recycle();
                             }
@@ -520,7 +523,7 @@ public class MainActivity extends Activity {
                             int h = bmp.getHeight() * 1400 / bmp.getWidth();
                             bmp = Bitmap.createScaledBitmap(bmp, 1400, h, true);
                         }
-                        String text = ocr(recognizer, bmp);
+                        ocrStats[0]++; String text = ocr(recognizer, bmp); if (text == null) { ocrStats[1]++; text = ""; }
                         savePage(dir, pages, pageNo++, bmp, text);
                         bmp.recycle();
                     }
@@ -528,9 +531,16 @@ public class MainActivity extends Activity {
                 if (pageNo >= 60) break;
             }
             if (pages.length() == 0) throw new Exception("no-pages");
+            if (ocrStats[0] > 0 && ocrStats[1] == ocrStats[0]) {
+                boolean anyText = false;
+                for (int i = 0; i < pages.length(); i++)
+                    if (pages.getJSONObject(i).optString("text").length() >= 2) anyText = true;
+                if (!anyText) throw new Exception("ocr-failed");
+            }
             JSONObject meta = new JSONObject();
             meta.put("id", id); meta.put("title", title); meta.put("pages", pages);
             meta.put("importedAt", System.currentTimeMillis());
+            if (ocrStats[1] > 0) meta.put("ocrFailed", ocrStats[1]);
             try (FileOutputStream out = new FileOutputStream(new File(dir, "meta.json"))) {
                 out.write(meta.toString().getBytes("UTF-8"));
             }
@@ -556,11 +566,14 @@ public class MainActivity extends Activity {
         pages.put(p);
     }
 
+    /** Returns recognised text, or null on engine failure/timeout
+     *  (distinct from a genuinely blank page returning ""). */
     private String ocr(TextRecognizer recognizer, Bitmap bmp) {
         try {
             InputImage img = InputImage.fromBitmap(bmp, 0);
-            return Tasks.await(recognizer.process(img), 60, TimeUnit.SECONDS).getText();
-        } catch (Exception e) { return ""; }
+            String text = Tasks.await(recognizer.process(img), 60, TimeUnit.SECONDS).getText();
+            return text == null ? "" : text;
+        } catch (Exception e) { return null; }
     }
 
     @Override protected void onDestroy() {
