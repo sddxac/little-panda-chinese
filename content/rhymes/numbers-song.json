@@ -1,0 +1,30 @@
+{
+ "id": "numbers-song",
+ "type": "rhyme",
+ "titleEn": "Numbers Song",
+ "titleZh": "数字歌",
+ "emoji": "🔢",
+ "level": 1,
+ "lines": [
+  {
+   "zh": "一二三，爬上山。",
+   "py": "Yī èr sān, pá shàng shān.",
+   "en": "One two three, climb the hill."
+  },
+  {
+   "zh": "四五六，翻跟头。",
+   "py": "Sì wǔ liù, fān gēntou.",
+   "en": "Four five six, do a flip."
+  },
+  {
+   "zh": "七八九，拍拍手。",
+   "py": "Qī bā jiǔ, pāi pai shǒu.",
+   "en": "Seven eight nine, clap your hands."
+  },
+  {
+   "zh": "十个手指头。",
+   "py": "Shí gè shǒuzhǐtou.",
+   "en": "Ten little fingers."
+  }
+ ]
+}
