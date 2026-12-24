@@ -143,10 +143,11 @@ click('#updateBtn');
 const appSrc = fs.readFileSync(path.join(WWW, 'app.js'), 'utf8');
 ok(appSrc.includes('silentUpdateCheck') && appSrc.includes('lastUpdateCheck'), 'silent once/day update check');
 ok(appSrc.includes('bannerUpdateBtn') && appSrc.includes('updateDismissed'), 'dismissible update banner');
-ok(appSrc.includes('APP_VERSION_CODE=3') && appSrc.includes("APP_VERSION='1.1'"), 'version 1.1 code 3');
+ok(appSrc.includes('APP_VERSION_CODE=4') && appSrc.includes("APP_VERSION='1.1.1'"), 'version 1.1.1 code 4');
+ok(appSrc.includes('homeUpdateBtn') && appSrc.includes("hu.onclick=checkUpdate"), 'home check-update button wired');
 ok(appSrc.includes('releases/latest/download/little-panda-chinese.apk'), 'stable APK download link');
 const manifest = fs.readFileSync(path.join(__dirname, '..', 'app/src/main/AndroidManifest.xml'), 'utf8');
-ok(manifest.includes('versionCode="3"') && manifest.includes('versionName="1.1"'), 'manifest v1.1');
+ok(manifest.includes('versionCode="4"') && manifest.includes('versionName="1.1.1"'), 'manifest v1.1.1');
 ok(manifest.includes('ApkProvider'), 'apk provider declared');
 
 // online catalog seed files in repo content/
