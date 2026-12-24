@@ -1,0 +1,45 @@
+{
+ "id": "panda-sister",
+ "type": "story",
+ "titleEn": "My Little Sister",
+ "titleZh": "我的妹妹",
+ "emoji": "👧",
+ "pages": [
+  {
+   "zh": "小熊猫有一个妹妹。",
+   "py": "Xiǎo xióngmāo yǒu yí gè mèimei.",
+   "en": "Little Panda has a little sister.",
+   "emoji": "👧"
+  },
+  {
+   "zh": "妹妹很小。",
+   "py": "Mèimei hěn xiǎo.",
+   "en": "His sister is very little.",
+   "emoji": "🐼"
+  },
+  {
+   "zh": "他给妹妹读故事。",
+   "py": "Tā gěi mèimei dú gùshi.",
+   "en": "He reads a story to his sister.",
+   "emoji": "📖"
+  },
+  {
+   "zh": "妹妹笑了。",
+   "py": "Mèimei xiào le.",
+   "en": "His sister smiles.",
+   "emoji": "😊"
+  },
+  {
+   "zh": "他们一起玩。",
+   "py": "Tāmen yìqǐ wán.",
+   "en": "They play together.",
+   "emoji": "🧸"
+  },
+  {
+   "zh": "我爱我的妹妹。",
+   "py": "Wǒ ài wǒ de mèimei.",
+   "en": "I love my little sister.",
+   "emoji": "❤️"
+  }
+ ]
+}
