@@ -1,0 +1,45 @@
+{
+ "id": "panda-dog",
+ "type": "story",
+ "titleEn": "The Little Dog",
+ "titleZh": "小狗",
+ "emoji": "🐶",
+ "pages": [
+  {
+   "zh": "小狗在门口。",
+   "py": "Xiǎogǒu zài ménkǒu.",
+   "en": "The little dog is at the door.",
+   "emoji": "🐶"
+  },
+  {
+   "zh": "它摇尾巴。",
+   "py": "Tā yáo wěiba.",
+   "en": "It wags its tail.",
+   "emoji": "🐕"
+  },
+  {
+   "zh": "小熊猫给它水。",
+   "py": "Xiǎo xióngmāo gěi tā shuǐ.",
+   "en": "Little Panda gives it water.",
+   "emoji": "💧"
+  },
+  {
+   "zh": "小狗喝水。",
+   "py": "Xiǎogǒu hē shuǐ.",
+   "en": "The dog drinks water.",
+   "emoji": "🥣"
+  },
+  {
+   "zh": "他们去散步。",
+   "py": "Tāmen qù sànbù.",
+   "en": "They go for a walk.",
+   "emoji": "🌳"
+  },
+  {
+   "zh": "小狗很开心。",
+   "py": "Xiǎogǒu hěn kāixīn.",
+   "en": "The dog is happy.",
+   "emoji": "😊"
+  }
+ ]
+}
