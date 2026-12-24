@@ -1,0 +1,45 @@
+{
+ "id": "panda-grandma",
+ "type": "story",
+ "titleEn": "Visiting Grandma",
+ "titleZh": "看奶奶",
+ "emoji": "👵",
+ "pages": [
+  {
+   "zh": "小熊猫去看奶奶。",
+   "py": "Xiǎo xióngmāo qù kàn nǎinai.",
+   "en": "Little Panda visits Grandma.",
+   "emoji": "👵"
+  },
+  {
+   "zh": "奶奶在门口等他。",
+   "py": "Nǎinai zài ménkǒu děng tā.",
+   "en": "Grandma waits for him at the door.",
+   "emoji": "🚪"
+  },
+  {
+   "zh": "奶奶抱抱他。",
+   "py": "Nǎinai bào bào tā.",
+   "en": "Grandma gives him a hug.",
+   "emoji": "🤗"
+  },
+  {
+   "zh": "奶奶做面条。",
+   "py": "Nǎinai zuò miàntiáo.",
+   "en": "Grandma makes noodles.",
+   "emoji": "🍜"
+  },
+  {
+   "zh": "面条真好吃。",
+   "py": "Miàntiáo zhēn hǎochī.",
+   "en": "The noodles are yummy.",
+   "emoji": "😋"
+  },
+  {
+   "zh": "小熊猫说：谢谢奶奶！",
+   "py": "Xiǎo xióngmāo shuō: xièxie nǎinai!",
+   "en": "Little Panda says: Thank you, Grandma!",
+   "emoji": "💛"
+  }
+ ]
+}
