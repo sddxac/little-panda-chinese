@@ -1,0 +1,45 @@
+{
+ "id": "panda-teeth-dentist",
+ "type": "story",
+ "titleEn": "At the Dentist",
+ "titleZh": "去看牙医",
+ "emoji": "🦷",
+ "pages": [
+  {
+   "zh": "小熊猫去看牙医。",
+   "py": "Xiǎo xióngmāo qù kàn yáyī.",
+   "en": "Little Panda goes to the dentist.",
+   "emoji": "🦷"
+  },
+  {
+   "zh": "他有一点害怕。",
+   "py": "Tā yǒu yìdiǎn hàipà.",
+   "en": "He is a little scared.",
+   "emoji": "😟"
+  },
+  {
+   "zh": "牙医说：张开嘴。",
+   "py": "Yáyī shuō: zhāngkāi zuǐ.",
+   "en": "The dentist says: open wide.",
+   "emoji": "👄"
+  },
+  {
+   "zh": "牙医数他的牙齿。",
+   "py": "Yáyī shǔ tā de yáchǐ.",
+   "en": "The dentist counts his teeth.",
+   "emoji": "🔢"
+  },
+  {
+   "zh": "牙齿很健康！",
+   "py": "Yáchǐ hěn jiànkāng!",
+   "en": "Your teeth are healthy!",
+   "emoji": "✨"
+  },
+  {
+   "zh": "小熊猫笑了。",
+   "py": "Xiǎo xióngmāo xiào le.",
+   "en": "Little Panda smiles.",
+   "emoji": "😁"
+  }
+ ]
+}
