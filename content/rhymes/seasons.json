@@ -1,0 +1,30 @@
+{
+ "id": "seasons",
+ "type": "rhyme",
+ "titleEn": "Four Seasons",
+ "titleZh": "四季歌",
+ "emoji": "🍂",
+ "level": 2,
+ "lines": [
+  {
+   "zh": "春天花开，红又红。",
+   "py": "Chūntiān huā kāi, hóng yòu hóng.",
+   "en": "In spring flowers bloom, red and bright."
+  },
+  {
+   "zh": "夏天太阳，热烘烘。",
+   "py": "Xiàtiān tàiyáng, rèhōnghōng.",
+   "en": "In summer the sun is hot."
+  },
+  {
+   "zh": "秋天树叶，飘飘飘。",
+   "py": "Qiūtiān shùyè, piāo piāo piāo.",
+   "en": "In autumn leaves drift down."
+  },
+  {
+   "zh": "冬天雪花，白茫茫。",
+   "py": "Dōngtiān xuěhuā, báimángmáng.",
+   "en": "In winter snow is white all around."
+  }
+ ]
+}
