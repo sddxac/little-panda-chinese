@@ -1,5 +1,5 @@
 'use strict';
-/* Little Panda Chinese v1.1 — English-guided Chinese for overseas kids.
+/* Little Panda Chinese v1.1.1 — English-guided Chinese for overseas kids.
    Patterns (D-pad focus, safe margins, stars/plan/break) reused from
    Kids Learning Park; all content original/open-licensed (CREDITS.md). */
 const $=s=>document.querySelector(s);
@@ -140,13 +140,14 @@ function renderHome(){
    '</div>'+
    '<div class="row" style="justify-content:center;margin-top:1.6vh"><span class="small-note">Speech speed 语速:</span>'+
    [0.75,1,1.25].map(r=>'<button class="btn small '+(settings.rate===r?'':'grey')+'" data-rate="'+r+'">'+(r<1?'🐢 Slow':r>1?'🐇 Fast':'Normal')+'</button>').join('')+
-   (isNative()?'<button class="btn small grey" id="exitBtn">🚪 Exit 退出</button>':'<button class="btn small grey" id="dlBtn">⬇️ Download TV APK 下载电视版</button>')+
+   (isNative()?'<button class="btn small" id="homeUpdateBtn">🔄 Check for updates 检查更新</button><button class="btn small grey" id="exitBtn">🚪 Exit 退出</button>':'<button class="btn small grey" id="dlBtn">⬇️ Download TV APK 下载电视版</button>')+
    '</div>',{noBack:true,focus:'#planBtn'});
   $('#planBtn').onclick=()=>go('plan');$('#listenBtn').onclick=()=>go('listening');
   $('#weakBtn').onclick=()=>go('weak');$('#parentBtn').onclick=()=>go('parents');
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
   document.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>{settings.rate=parseFloat(b.dataset.rate);save('settings',settings);renderHome()});
   const ex=$('#exitBtn');if(ex)ex.onclick=()=>AndroidBridge.exitApp();
+  const hu=$('#homeUpdateBtn');if(hu)hu.onclick=checkUpdate;
   const dl=$('#dlBtn');if(dl)dl.onclick=()=>window.open(DOWNLOAD_URL,'_blank');
   showUpdateBanner();silentUpdateCheck();
 }
@@ -635,7 +636,7 @@ function renderParents(){
    '<button class="card menu-card" id="soundBtn"><div class="emoji">🔊</div><div class="en">Sound test</div><div class="zh">声音测试</div></button>'+
    '<button class="card menu-card" id="backupBtn"><div class="emoji">💾</div><div class="en">Backup</div><div class="zh">导出/导入备份</div></button>'+
    (isNative()?'':'<button class="card menu-card" id="dlApkBtn"><div class="emoji">⬇️</div><div class="en">Download TV APK</div><div class="zh">下载电视版 APK</div></button>')+
-   '<button class="card menu-card" id="updateBtn"><div class="emoji">🔄</div><div class="en">Check for updates</div><div class="zh">检查更新 v1.1</div></button>'+
+   '<button class="card menu-card" id="updateBtn"><div class="emoji">🔄</div><div class="en">Check for updates</div><div class="zh">检查更新 v1.1.1</div></button>'+
    '</div>'+
    (mine.length?'<h2 style="font-size:3.2vh">My Books 我的绘本</h2>'+mine.map((b,i)=>
      '<div class="plan-step"><span class="ic">📕</span><span class="tx">'+esc(b.title)+' · '+b.pages.length+' pages</span>'+
@@ -662,7 +663,7 @@ function renderParents(){
        {label:'Cancel 取消',cls:'grey',fn:closeDialog}]);
   });
 }
-const APP_VERSION_CODE=3, APP_VERSION='1.1';
+const APP_VERSION_CODE=4, APP_VERSION='1.1.1';
 const UPDATE_URL='https://raw.githubusercontent.com/sddxac/little-panda-chinese/main/releases/version.json';
 const DOWNLOAD_URL='https://github.com/sddxac/little-panda-chinese/releases/latest/download/little-panda-chinese.apk';
 let updateInfo=load('updateInfo',null);
