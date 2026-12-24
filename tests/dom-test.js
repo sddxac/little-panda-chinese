@@ -63,7 +63,7 @@ ok(doc.querySelectorAll('.tile').length === 5, '5 home tiles');
 ok(text().includes("Today's Plan"), 'plan entry');
 ok(!!doc.querySelector('#dlBtn'), 'web APK download button on home');
 ok(!doc.querySelector('#bannerUpdateBtn'), 'no update banner on web');
-// v1.2 visual layer on home
+// v1.3 visual layer on home
 ok(!!doc.querySelector('.mascot svg .panda-eyes'), 'panda mascot with blinking eyes on home');
 ok(!!doc.querySelector('.mascot svg .panda-arm'), 'panda mascot waving arm');
 ok(!!doc.querySelector('#bg svg .bamboo'), 'bamboo forest backdrop present');
@@ -75,8 +75,10 @@ ok(text().includes('tap to download, then it works offline') && text().includes(
 
 // online sections: built-in vs online vs imported, seeded catalog pill
 w.localStorage.setItem('lpc-onlineCatalog', JSON.stringify({ items: [
-  { id: 'test-story', type: 'story', titleEn: 'Test Online Story', titleZh: '测试在线绘本', emoji: '🌐', url: 'content/stories/test.json' },
-  { id: 'test-rhyme', type: 'rhyme', titleEn: 'Test Online Rhyme', titleZh: '测试在线童谣', emoji: '🎵', url: 'content/rhymes/test.json' }] }));
+  { id: 'test-story', type: 'story', titleEn: 'Test Cat Story', titleZh: '小猫故事', titlePinyin: 'Xiǎomāo gùshi', emoji: '🐱', category: 'animals', tags: ['cat'], level: 1, added: '2026-12-25', url: 'content/stories/test.json' },
+  { id: 'test-story2', type: 'story', titleEn: 'Test Moon Story', titleZh: '月亮故事', titlePinyin: 'Yuèliang gùshi', emoji: '🌙', category: 'nature', tags: ['moon'], level: 2, added: '2026-12-24', url: 'content/stories/test2.json' },
+  { id: 'test-rhyme', type: 'rhyme', titleEn: 'Test Online Rhyme', titleZh: '测试在线童谣', titlePinyin: 'Cèshì tóngyáo', emoji: '🎵', category: 'daily', tags: [], level: 1, added: '2026-12-25', url: 'content/rhymes/test.json' },
+  { id: 'test-rhyme2', type: 'rhyme', titleEn: 'Family Rhyme', titleZh: '家庭童谣', titlePinyin: 'Jiātíng tóngyáo', emoji: '🏠', category: 'family', tags: ['family'], level: 1, added: '2026-12-24', url: 'content/rhymes/test2.json' }] }));
 click('#onlineStoriesBtn');
 ok(text().includes('Built-in Stories') && text().includes('内置绘本'), 'bookshelf built-in section labelled');
 ok(text().includes('works offline') && text().includes('没网也能看'), 'built-in offline badge explained');
@@ -86,12 +88,42 @@ ok(!!doc.querySelector('#onlineStories .online-pill') &&
    doc.querySelector('#onlineStories .online-pill').textContent.includes('ONLINE') &&
    doc.querySelector('#onlineStories .online-pill').textContent.includes('Tap to download'), 'online story card ONLINE download pill');
 ok(doc.body.dataset.theme === 'stories', 'stories theme applied');
+// v1.3 library browse: search / category / shuffle / sort-new (stories)
+ok(!!doc.querySelector('#onlineStories .lib-search') && !!doc.querySelector('#onlineStories [data-lib-shuffle]') &&
+   !!doc.querySelector('#onlineStories [data-lib-sort]'), 'story library search+shuffle+sort tools');
+ok(doc.querySelectorAll('#onlineStories .chip').length >= 3, 'story category chips');
+click('#onlineStories [data-lib-cat="animals"]');
+ok(doc.querySelectorAll('#onlineStories [data-online]').length === 1 &&
+   text().includes('Test Cat Story'), 'category filter animals');
+click('#onlineStories [data-lib-cat="all"]');
+{ const inp = doc.querySelector('#onlineStories .lib-search');
+  inp.value = 'yueliang'; inp.dispatchEvent(new w.Event('input', { bubbles: true })); }
+ok(doc.querySelectorAll('#onlineStories [data-online]').length === 1 &&
+   text().includes('Test Moon Story'), 'search by pinyin without tones');
+{ const inp = doc.querySelector('#onlineStories .lib-search');
+  inp.value = '小猫'; inp.dispatchEvent(new w.Event('input', { bubbles: true })); }
+ok(doc.querySelectorAll('#onlineStories [data-online]').length === 1, 'search by Chinese title');
+{ const inp = doc.querySelector('#onlineStories .lib-search');
+  inp.value = ''; inp.dispatchEvent(new w.Event('input', { bubbles: true })); }
+click('#onlineStories [data-lib-sort]');
+ok(doc.querySelector('#onlineStories [data-online]').dataset.online === 'test-story', 'sort newest first');
+click('#onlineStories [data-lib-shuffle]');
+ok(doc.querySelectorAll('#onlineStories [data-online]').length === 2, 'shuffle keeps all stories');
 key('Escape');
 ok(doc.querySelectorAll('.tile').length === 5, 'back home from online stories entry');
 click('#onlineRhymesBtn');
 ok(text().includes('Built-in Rhymes') && text().includes('Online Rhymes'), 'songs built-in vs online labelled');
 ok(!!doc.querySelector('#onlineRhymes .online-pill'), 'online rhyme card ONLINE pill');
 ok(doc.body.dataset.theme === 'songs', 'songs theme applied');
+// v1.3 library browse also for rhymes
+ok(!!doc.querySelector('#onlineRhymes .lib-search') && !!doc.querySelector('#onlineRhymes [data-lib-shuffle]'),
+   'rhyme library search+shuffle tools');
+click('#onlineRhymes [data-lib-cat="family"]');
+ok(doc.querySelectorAll('#onlineRhymes [data-online]').length === 1 &&
+   text().includes('Family Rhyme'), 'rhyme category filter family');
+{ const inp = doc.querySelector('#onlineRhymes .lib-search');
+  inp.value = 'jiating'; inp.dispatchEvent(new w.Event('input', { bubbles: true })); }
+ok(doc.querySelectorAll('#onlineRhymes [data-online]').length === 1, 'rhyme search by pinyin');
 key('Escape');
 ok(doc.querySelectorAll('.tile').length === 5, 'back home from online rhymes entry');
 
@@ -205,7 +237,7 @@ const m = text().match(/What is (\d+) × (\d+)/);
 const ans = String(+m[1] * +m[2]);
 Array.from(doc.querySelectorAll('[data-v]')).find(b => b.dataset.v === ans).click();
 ok(text().includes('Import a book'), 'parents unlocked');
-ok(text().includes('检查更新 v1.2'), 'parents update card shows v1.2');
+ok(text().includes('检查更新 v1.3'), 'parents update card shows v1.3');
 ok(text().includes('Make Me a Hanzi'), 'credits shown');
 ok(!!doc.querySelector('#dlApkBtn'), 'web APK download button in parents');
 click('#updateBtn');
@@ -214,7 +246,7 @@ click('#updateBtn');
 const appSrc = fs.readFileSync(path.join(WWW, 'app.js'), 'utf8');
 ok(appSrc.includes('silentUpdateCheck') && appSrc.includes('lastUpdateCheck'), 'silent once/day update check');
 ok(appSrc.includes('bannerUpdateBtn') && appSrc.includes('updateDismissed'), 'dismissible update banner');
-ok(appSrc.includes('APP_VERSION_CODE=5') && appSrc.includes("APP_VERSION='1.2'"), 'version 1.2 code 5');
+ok(appSrc.includes('APP_VERSION_CODE=6') && appSrc.includes("APP_VERSION='1.3'"), 'version 1.3 code 6');
 ok(appSrc.includes("onlineStoriesBtn').onclick=()=>go('books')") &&
    appSrc.includes("onlineRhymesBtn').onclick=()=>go('songs')"), 'online banner wired to existing screens');
 ok(appSrc.includes('online-pill') && appSrc.includes('ONLINE 在线'), 'online pill in card template');
@@ -222,7 +254,7 @@ ok(appSrc.includes('PANDA_SVG') && appSrc.includes('applyTheme'), 'mascot + them
 ok(appSrc.includes('homeUpdateBtn') && appSrc.includes("hu.onclick=checkUpdate"), 'home check-update button wired');
 ok(appSrc.includes('releases/latest/download/little-panda-chinese.apk'), 'stable APK download link');
 const manifest = fs.readFileSync(path.join(__dirname, '..', 'app/src/main/AndroidManifest.xml'), 'utf8');
-ok(manifest.includes('versionCode="5"') && manifest.includes('versionName="1.2"'), 'manifest v1.2');
+ok(manifest.includes('versionCode="6"') && manifest.includes('versionName="1.3"'), 'manifest v1.3');
 // height budgets + safe margins + focus visibility (static CSS contract)
 const css = html;
 ok(css.includes('padding:4.5vh 4vw'), 'safe margins unchanged 4.5vh/4vw');
@@ -243,10 +275,10 @@ ok(manifest.includes('ApkProvider'), 'apk provider declared');
 
 // online catalog seed files in repo content/
 const cat = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'content/catalog.json'), 'utf8'));
-ok(cat.items.length >= 20, 'online catalog expanded 20+');
+ok(cat.items.length >= 42, 'online catalog expanded 42+');
 ok(cat.items.every(x => fs.existsSync(path.join(__dirname, '..', x.url))), 'catalog item files exist');
-ok(cat.items.filter(x=>x.type==='story').length>=12, 'at least 12 online stories');
-ok(cat.items.filter(x=>x.type==='rhyme').length>=8, 'at least 8 online rhymes');
+ok(cat.items.filter(x=>x.type==='story').length>=30, 'at least 30 online stories');
+ok(cat.items.filter(x=>x.type==='rhyme').length>=12, 'at least 12 online rhymes');
 ok(new Set(cat.items.map(x=>x.id)).size===cat.items.length, 'catalog ids unique');
 ok(cat.items.every(x => /^content\/(stories|rhymes)\/[a-z0-9-]+\.json$/.test(x.url) &&
   x.level>=1 && x.level<=3 && x.titleEn && x.titleZh && x.emoji), 'catalog entries well-formed with levels');
@@ -257,6 +289,9 @@ ok(cat.items.every(x => { const d=JSON.parse(fs.readFileSync(path.join(__dirname
     parts.every(pg=>pg.zh && pg.py && pg.en); }), 'online docs valid bilingual with pinyin');
 ok([1,2,3].every(l=>cat.items.some(x=>x.level===l)), 'varied levels 1-3 present');
 ok(appSrc.includes('content/catalog.json') && appSrc.includes('onlineSaved'), 'online fetch+cache logic');
+ok(cat.items.every(x => ['animals','daily','festival','nature','family'].includes(x.category) &&
+  Array.isArray(x.tags) && x.titlePinyin && x.added), 'catalog category/tags/pinyin/added metadata');
+ok(['animals','daily','festival','nature','family'].every(c=>cat.items.some(x=>x.category===c)), 'all five categories present');
 
 console.log(`\n${pass} passed, ${fail} failed`);
 console.log(fail === 0 ? 'ALL PASS' : 'FAILURES PRESENT');
