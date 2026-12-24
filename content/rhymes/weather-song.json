@@ -1,0 +1,30 @@
+{
+ "id": "weather-song",
+ "type": "rhyme",
+ "titleEn": "Weather Song",
+ "titleZh": "天气歌",
+ "emoji": "🌦️",
+ "level": 1,
+ "lines": [
+  {
+   "zh": "太阳出来，暖洋洋。",
+   "py": "Tàiyáng chūlái, nuǎn yángyáng.",
+   "en": "The sun comes out, warm and bright."
+  },
+  {
+   "zh": "下雨了，哗啦啦。",
+   "py": "Xià yǔ le, huālālā.",
+   "en": "Rain falls, splash splash."
+  },
+  {
+   "zh": "刮风了，呼呼呼。",
+   "py": "Guā fēng le, hūhūhū.",
+   "en": "The wind blows, whoosh whoosh."
+  },
+  {
+   "zh": "下雪了，白茫茫。",
+   "py": "Xià xuě le, bái mángmáng.",
+   "en": "Snow falls, white all around."
+  }
+ ]
+}
