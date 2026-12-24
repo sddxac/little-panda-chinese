@@ -1,0 +1,45 @@
+{
+ "id": "panda-dragonboat",
+ "type": "story",
+ "titleEn": "Dragon Boat Festival",
+ "titleZh": "端午节",
+ "emoji": "🐉",
+ "pages": [
+  {
+   "zh": "今天是端午节。",
+   "py": "Jīntiān shì Duānwǔjié.",
+   "en": "Today is Dragon Boat Festival.",
+   "emoji": "🐉"
+  },
+  {
+   "zh": "我们吃粽子。",
+   "py": "Wǒmen chī zòngzi.",
+   "en": "We eat zongzi.",
+   "emoji": "🍙"
+  },
+  {
+   "zh": "粽子是三角形的。",
+   "py": "Zòngzi shì sānjiǎoxíng de.",
+   "en": "Zongzi are triangle-shaped.",
+   "emoji": "🔺"
+  },
+  {
+   "zh": "河上有龙舟。",
+   "py": "Hé shang yǒu lóngzhōu.",
+   "en": "There are dragon boats on the river.",
+   "emoji": "🚣"
+  },
+  {
+   "zh": "咚咚咚，鼓响了。",
+   "py": "Dōngdōngdōng, gǔ xiǎng le.",
+   "en": "Dong dong dong, the drum beats.",
+   "emoji": "🥁"
+  },
+  {
+   "zh": "龙舟跑得真快！",
+   "py": "Lóngzhōu pǎo de zhēn kuài!",
+   "en": "The boats are so fast!",
+   "emoji": "🎉"
+  }
+ ]
+}
