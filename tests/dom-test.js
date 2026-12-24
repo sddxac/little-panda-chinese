@@ -237,7 +237,7 @@ const m = text().match(/What is (\d+) × (\d+)/);
 const ans = String(+m[1] * +m[2]);
 Array.from(doc.querySelectorAll('[data-v]')).find(b => b.dataset.v === ans).click();
 ok(text().includes('Import a book'), 'parents unlocked');
-ok(text().includes('检查更新 v1.3'), 'parents update card shows v1.3');
+ok(text().includes('检查更新 v1.3.1'), 'parents update card shows v1.3');
 ok(text().includes('Make Me a Hanzi'), 'credits shown');
 ok(!!doc.querySelector('#dlApkBtn'), 'web APK download button in parents');
 click('#updateBtn');
@@ -246,7 +246,7 @@ click('#updateBtn');
 const appSrc = fs.readFileSync(path.join(WWW, 'app.js'), 'utf8');
 ok(appSrc.includes('silentUpdateCheck') && appSrc.includes('lastUpdateCheck'), 'silent once/day update check');
 ok(appSrc.includes('bannerUpdateBtn') && appSrc.includes('updateDismissed'), 'dismissible update banner');
-ok(appSrc.includes('APP_VERSION_CODE=6') && appSrc.includes("APP_VERSION='1.3'"), 'version 1.3 code 6');
+ok(appSrc.includes('APP_VERSION_CODE=7') && appSrc.includes("APP_VERSION='1.3.1'"), 'version 1.3.1 code 7');
 ok(appSrc.includes("onlineStoriesBtn').onclick=()=>go('books')") &&
    appSrc.includes("onlineRhymesBtn').onclick=()=>go('songs')"), 'online banner wired to existing screens');
 ok(appSrc.includes('online-pill') && appSrc.includes('ONLINE 在线'), 'online pill in card template');
@@ -254,7 +254,7 @@ ok(appSrc.includes('PANDA_SVG') && appSrc.includes('applyTheme'), 'mascot + them
 ok(appSrc.includes('homeUpdateBtn') && appSrc.includes("hu.onclick=checkUpdate"), 'home check-update button wired');
 ok(appSrc.includes('releases/latest/download/little-panda-chinese.apk'), 'stable APK download link');
 const manifest = fs.readFileSync(path.join(__dirname, '..', 'app/src/main/AndroidManifest.xml'), 'utf8');
-ok(manifest.includes('versionCode="6"') && manifest.includes('versionName="1.3"'), 'manifest v1.3');
+ok(manifest.includes('versionCode="7"') && manifest.includes('versionName="1.3.1"'), 'manifest v1.3.1');
 // height budgets + safe margins + focus visibility (static CSS contract)
 const css = html;
 ok(css.includes('padding:4.5vh 4vw'), 'safe margins unchanged 4.5vh/4vw');
@@ -292,6 +292,21 @@ ok(appSrc.includes('content/catalog.json') && appSrc.includes('onlineSaved'), 'o
 ok(cat.items.every(x => ['animals','daily','festival','nature','family'].includes(x.category) &&
   Array.isArray(x.tags) && x.titlePinyin && x.added), 'catalog category/tags/pinyin/added metadata');
 ok(['animals','daily','festival','nature','family'].every(c=>cat.items.some(x=>x.category===c)), 'all five categories present');
+
+
+// v1.3.1 audit fixes (Kids Learning Park bug classes)
+ok(css.includes('.dialog .btn.grey{background:linear-gradient(180deg,#68796e,#46584e'), 'dialog Cancel solid dark, not white-on-white');
+ok(!css.includes('.btn.grey{background:linear-gradient(180deg,rgba(255,255,255'), 'no translucent ghost grey buttons');
+ok(appSrc.includes('cleanTitle') && eval(appSrc.split('\n').find(l=>l.startsWith('const cleanTitle=')).slice(17,-1))('Can I Play Too 58fee3946a6a.pdf') === 'Can I Play Too', 'title hash cleaned');
+ok(appSrc.includes('page-text scrollable') && appSrc.includes('tabindex="0"'), 'long text panel focusable');
+ok(appSrc.includes("classList.contains('scrollable')"), 'D-pad scrolls focused text panel');
+ok(appSrc.includes('dialogLock') && appSrc.includes('onCancel:cancelUpd') && appSrc.includes('onCancel:cancelImp'), 'progress dialogs locked, Back cancels');
+ok(appSrc.includes('gen===screenGen'), 'auto-turn cannot resurrect left reader');
+ok(appSrc.includes('delBookBtn') && appSrc.includes('confirmDeleteBook'), 'delete visible in reader with parent gate');
+ok(appSrc.includes('ocr-failed'), 'OCR failure reported, not success');
+const javaSrc = fs.readFileSync(path.join(__dirname, '..', 'app/src/main/java/com/littlepanda/chinese/MainActivity.java'), 'utf8');
+ok(javaSrc.includes('ocrStats') && javaSrc.includes('return null'), 'native OCR failure distinct from blank');
+ok(!appSrc.includes('planLock') && !appSrc.includes('lockPlan'), 'no empty-plan lock feature to break');
 
 console.log(`\n${pass} passed, ${fail} failed`);
 console.log(fail === 0 ? 'ALL PASS' : 'FAILURES PRESENT');
