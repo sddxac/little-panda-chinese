@@ -1,0 +1,30 @@
+{
+ "id": "love-family",
+ "type": "rhyme",
+ "titleEn": "I Love My Family",
+ "titleZh": "我爱我家",
+ "emoji": "🏠",
+ "level": 1,
+ "lines": [
+  {
+   "zh": "爸爸妈妈爱我。",
+   "py": "Bàba māma ài wǒ.",
+   "en": "Dad and Mum love me."
+  },
+  {
+   "zh": "我也爱爸爸妈妈。",
+   "py": "Wǒ yě ài bàba māma.",
+   "en": "I love Dad and Mum too."
+  },
+  {
+   "zh": "爷爷奶奶笑呵呵。",
+   "py": "Yéye nǎinai xiào hēhē.",
+   "en": "Grandpa and Grandma smile."
+  },
+  {
+   "zh": "我爱我的家。",
+   "py": "Wǒ ài wǒ de jiā.",
+   "en": "I love my family."
+  }
+ ]
+}
