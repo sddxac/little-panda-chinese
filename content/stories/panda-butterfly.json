@@ -1,0 +1,45 @@
+{
+ "id": "panda-butterfly",
+ "type": "story",
+ "titleEn": "The Butterfly",
+ "titleZh": "美丽的蝴蝶",
+ "emoji": "🦋",
+ "pages": [
+  {
+   "zh": "一只蝴蝶飞来了。",
+   "py": "Yì zhī húdié fēi lái le.",
+   "en": "A butterfly flies here.",
+   "emoji": "🦋"
+  },
+  {
+   "zh": "它的翅膀是蓝色的。",
+   "py": "Tā de chìbǎng shì lánsè de.",
+   "en": "Its wings are blue.",
+   "emoji": "💙"
+  },
+  {
+   "zh": "它停在花上。",
+   "py": "Tā tíng zài huā shang.",
+   "en": "It lands on a flower.",
+   "emoji": "🌸"
+  },
+  {
+   "zh": "小熊猫轻轻地看。",
+   "py": "Xiǎo xióngmāo qīngqīng de kàn.",
+   "en": "Little Panda watches quietly.",
+   "emoji": "👀"
+  },
+  {
+   "zh": "蝴蝶飞走了。",
+   "py": "Húdié fēi zǒu le.",
+   "en": "The butterfly flies away.",
+   "emoji": "🌈"
+  },
+  {
+   "zh": "再见，蝴蝶！",
+   "py": "Zàijiàn, húdié!",
+   "en": "Goodbye, butterfly!",
+   "emoji": "👋"
+  }
+ ]
+}
