@@ -1,0 +1,45 @@
+{
+ "id": "panda-spring",
+ "type": "story",
+ "titleEn": "Spring Is Here",
+ "titleZh": "春天来了",
+ "emoji": "🌸",
+ "pages": [
+  {
+   "zh": "春天来了。",
+   "py": "Chūntiān lái le.",
+   "en": "Spring is here.",
+   "emoji": "🌸"
+  },
+  {
+   "zh": "花开了。",
+   "py": "Huā kāi le.",
+   "en": "The flowers open.",
+   "emoji": "🌷"
+  },
+  {
+   "zh": "小鸟唱歌。",
+   "py": "Xiǎoniǎo chàng gē.",
+   "en": "The birds sing.",
+   "emoji": "🐦"
+  },
+  {
+   "zh": "小熊猫去放风筝。",
+   "py": "Xiǎo xióngmāo qù fàng fēngzheng.",
+   "en": "Little Panda flies a kite.",
+   "emoji": "🪁"
+  },
+  {
+   "zh": "天气暖暖的。",
+   "py": "Tiānqì nuǎnnuǎn de.",
+   "en": "The weather is warm.",
+   "emoji": "☀️"
+  },
+  {
+   "zh": "春天真好。",
+   "py": "Chūntiān zhēn hǎo.",
+   "en": "Spring is lovely.",
+   "emoji": "😊"
+  }
+ ]
+}
