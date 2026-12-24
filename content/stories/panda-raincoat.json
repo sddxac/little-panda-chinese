@@ -1,0 +1,45 @@
+{
+ "id": "panda-raincoat",
+ "type": "story",
+ "titleEn": "Rainy Day",
+ "titleZh": "下雨天",
+ "emoji": "☔",
+ "pages": [
+  {
+   "zh": "下雨了。",
+   "py": "Xià yǔ le.",
+   "en": "It is raining.",
+   "emoji": "🌧️"
+  },
+  {
+   "zh": "小熊猫穿雨衣。",
+   "py": "Xiǎo xióngmāo chuān yǔyī.",
+   "en": "Little Panda wears a raincoat.",
+   "emoji": "🧥"
+  },
+  {
+   "zh": "他打着伞。",
+   "py": "Tā dǎ zhe sǎn.",
+   "en": "He holds an umbrella.",
+   "emoji": "☂️"
+  },
+  {
+   "zh": "水坑里有水。",
+   "py": "Shuǐkēng lǐ yǒu shuǐ.",
+   "en": "There is water in the puddle.",
+   "emoji": "💧"
+  },
+  {
+   "zh": "他跳过水坑。",
+   "py": "Tā tiào guò shuǐkēng.",
+   "en": "He jumps over the puddle.",
+   "emoji": "🐸"
+  },
+  {
+   "zh": "雨停了，太阳出来了。",
+   "py": "Yǔ tíng le, tàiyáng chūlái le.",
+   "en": "The rain stops and the sun comes out.",
+   "emoji": "🌞"
+  }
+ ]
+}
