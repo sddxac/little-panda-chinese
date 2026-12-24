@@ -1,0 +1,45 @@
+{
+ "id": "panda-rabbit",
+ "type": "story",
+ "titleEn": "Little Panda and the Rabbit",
+ "titleZh": "小熊猫和兔子",
+ "emoji": "🐰",
+ "pages": [
+  {
+   "zh": "小熊猫看见一只兔子。",
+   "py": "Xiǎo xióngmāo kànjiàn yì zhī tùzi.",
+   "en": "Little Panda sees a rabbit.",
+   "emoji": "🐰"
+  },
+  {
+   "zh": "兔子耳朵长长的。",
+   "py": "Tùzi ěrduo chángcháng de.",
+   "en": "The rabbit has long ears.",
+   "emoji": "👂"
+  },
+  {
+   "zh": "兔子爱吃胡萝卜。",
+   "py": "Tùzi ài chī húluóbo.",
+   "en": "The rabbit loves carrots.",
+   "emoji": "🥕"
+  },
+  {
+   "zh": "小熊猫给它一根。",
+   "py": "Xiǎo xióngmāo gěi tā yì gēn.",
+   "en": "Little Panda gives it one.",
+   "emoji": "🎁"
+  },
+  {
+   "zh": "兔子跳呀跳。",
+   "py": "Tùzi tiào ya tiào.",
+   "en": "The rabbit hops and hops.",
+   "emoji": "🌿"
+  },
+  {
+   "zh": "他们是好朋友。",
+   "py": "Tāmen shì hǎo péngyou.",
+   "en": "They are good friends.",
+   "emoji": "❤️"
+  }
+ ]
+}
