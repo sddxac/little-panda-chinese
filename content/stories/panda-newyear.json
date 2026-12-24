@@ -1,0 +1,45 @@
+{
+ "id": "panda-newyear",
+ "type": "story",
+ "titleEn": "Happy New Year",
+ "titleZh": "新年快乐",
+ "emoji": "🧧",
+ "pages": [
+  {
+   "zh": "新年到了！",
+   "py": "Xīnnián dào le!",
+   "en": "The New Year is here!",
+   "emoji": "🎉"
+  },
+  {
+   "zh": "小熊猫穿新衣服。",
+   "py": "Xiǎo xióngmāo chuān xīn yīfu.",
+   "en": "Little Panda wears new clothes.",
+   "emoji": "👕"
+  },
+  {
+   "zh": "他给爷爷奶奶拜年。",
+   "py": "Tā gěi yéye nǎinai bàinián.",
+   "en": "He wishes Grandpa and Grandma a happy New Year.",
+   "emoji": "🧓"
+  },
+  {
+   "zh": "爷爷给他红包。",
+   "py": "Yéye gěi tā hóngbāo.",
+   "en": "Grandpa gives him a red envelope.",
+   "emoji": "🧧"
+  },
+  {
+   "zh": "一家人吃饺子。",
+   "py": "Yì jiā rén chī jiǎozi.",
+   "en": "The family eats dumplings together.",
+   "emoji": "🥟"
+  },
+  {
+   "zh": "新年快乐！",
+   "py": "Xīnnián kuàilè!",
+   "en": "Happy New Year!",
+   "emoji": "🎆"
+  }
+ ]
+}
