@@ -1,0 +1,45 @@
+{
+ "id": "panda-fish",
+ "type": "story",
+ "titleEn": "Fish in the Pond",
+ "titleZh": "池塘里的鱼",
+ "emoji": "🐟",
+ "pages": [
+  {
+   "zh": "池塘里有鱼。",
+   "py": "Chítáng lǐ yǒu yú.",
+   "en": "There are fish in the pond.",
+   "emoji": "🐟"
+  },
+  {
+   "zh": "一条鱼是金色的。",
+   "py": "Yì tiáo yú shì jīnsè de.",
+   "en": "One fish is gold.",
+   "emoji": "✨"
+  },
+  {
+   "zh": "鱼游来游去。",
+   "py": "Yú yóu lái yóu qù.",
+   "en": "The fish swim back and forth.",
+   "emoji": "🌊"
+  },
+  {
+   "zh": "小熊猫数一数。",
+   "py": "Xiǎo xióngmāo shǔ yi shǔ.",
+   "en": "Little Panda counts them.",
+   "emoji": "🔢"
+  },
+  {
+   "zh": "一、二、三、四、五。",
+   "py": "Yī, èr, sān, sì, wǔ.",
+   "en": "One, two, three, four, five.",
+   "emoji": "🖐️"
+  },
+  {
+   "zh": "五条小鱼！",
+   "py": "Wǔ tiáo xiǎoyú!",
+   "en": "Five little fish!",
+   "emoji": "🐠"
+  }
+ ]
+}
