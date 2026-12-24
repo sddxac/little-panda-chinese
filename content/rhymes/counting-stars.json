@@ -1,0 +1,30 @@
+{
+ "id": "counting-stars",
+ "type": "rhyme",
+ "titleEn": "Counting Stars",
+ "titleZh": "数星星",
+ "emoji": "⭐",
+ "level": 1,
+ "lines": [
+  {
+   "zh": "一颗星，两颗星。",
+   "py": "Yì kē xīng, liǎng kē xīng.",
+   "en": "One star, two stars."
+  },
+  {
+   "zh": "三颗星，四颗星。",
+   "py": "Sān kē xīng, sì kē xīng.",
+   "en": "Three stars, four stars."
+  },
+  {
+   "zh": "五颗星，六颗星。",
+   "py": "Wǔ kē xīng, liù kē xīng.",
+   "en": "Five stars, six stars."
+  },
+  {
+   "zh": "满天星星亮晶晶。",
+   "py": "Mǎn tiān xīngxing liàngjīngjīng.",
+   "en": "The sky is full of twinkling stars."
+  }
+ ]
+}
