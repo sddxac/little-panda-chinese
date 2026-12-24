@@ -1,0 +1,30 @@
+{
+ "id": "brush-teeth",
+ "type": "rhyme",
+ "titleEn": "Brush Your Teeth",
+ "titleZh": "刷牙歌",
+ "emoji": "🪥",
+ "level": 1,
+ "lines": [
+  {
+   "zh": "刷刷牙，刷刷牙。",
+   "py": "Shuā shuā yá, shuā shuā yá.",
+   "en": "Brush, brush your teeth."
+  },
+  {
+   "zh": "上面刷，下面刷。",
+   "py": "Shàngmiàn shuā, xiàmiàn shuā.",
+   "en": "Brush the top, brush the bottom."
+  },
+  {
+   "zh": "左边刷，右边刷。",
+   "py": "Zuǒbiān shuā, yòubiān shuā.",
+   "en": "Brush the left, brush the right."
+  },
+  {
+   "zh": "牙齿白白，笑哈哈。",
+   "py": "Yáchǐ báibái, xiào hāhā.",
+   "en": "Teeth are white, smile ha ha."
+  }
+ ]
+}
