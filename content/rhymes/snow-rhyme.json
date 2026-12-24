@@ -1,0 +1,30 @@
+{
+ "id": "snow-rhyme",
+ "type": "rhyme",
+ "titleEn": "Snow Rhyme",
+ "titleZh": "雪花谣",
+ "emoji": "❄️",
+ "level": 1,
+ "lines": [
+  {
+   "zh": "雪花飘，雪花飘。",
+   "py": "Xuěhuā piāo, xuěhuā piāo.",
+   "en": "Snowflakes drift, snowflakes drift."
+  },
+  {
+   "zh": "落在帽子上。",
+   "py": "Luò zài màozi shang.",
+   "en": "They land on my hat."
+  },
+  {
+   "zh": "堆个雪人笑哈哈。",
+   "py": "Duī gè xuěrén xiào hāhā.",
+   "en": "Build a snowman, ha ha ha."
+  },
+  {
+   "zh": "鼻子是根胡萝卜。",
+   "py": "Bízi shì gēn húluóbo.",
+   "en": "His nose is a carrot."
+  }
+ ]
+}
