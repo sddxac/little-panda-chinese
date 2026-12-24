@@ -1,0 +1,45 @@
+{
+ "id": "panda-toilet",
+ "type": "story",
+ "titleEn": "I Need the Toilet",
+ "titleZh": "我要上厕所",
+ "emoji": "🚽",
+ "pages": [
+  {
+   "zh": "小熊猫想上厕所。",
+   "py": "Xiǎo xióngmāo xiǎng shàng cèsuǒ.",
+   "en": "Little Panda needs the toilet.",
+   "emoji": "🚽"
+  },
+  {
+   "zh": "他跑去厕所。",
+   "py": "Tā pǎo qù cèsuǒ.",
+   "en": "He runs to the toilet.",
+   "emoji": "🏃"
+  },
+  {
+   "zh": "他关上门。",
+   "py": "Tā guān shàng mén.",
+   "en": "He closes the door.",
+   "emoji": "🚪"
+  },
+  {
+   "zh": "他冲水。",
+   "py": "Tā chōng shuǐ.",
+   "en": "He flushes.",
+   "emoji": "💧"
+  },
+  {
+   "zh": "他洗手。",
+   "py": "Tā xǐ shǒu.",
+   "en": "He washes his hands.",
+   "emoji": "🧼"
+  },
+  {
+   "zh": "真干净！",
+   "py": "Zhēn gānjìng!",
+   "en": "All clean!",
+   "emoji": "✨"
+  }
+ ]
+}
