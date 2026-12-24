@@ -1,0 +1,45 @@
+{
+ "id": "panda-market",
+ "type": "story",
+ "titleEn": "At the Market",
+ "titleZh": "去市场",
+ "emoji": "🧺",
+ "pages": [
+  {
+   "zh": "小熊猫和妈妈去市场。",
+   "py": "Xiǎo xióngmāo hé māma qù shìchǎng.",
+   "en": "Little Panda goes to the market with Mum.",
+   "emoji": "🧺"
+  },
+  {
+   "zh": "他们买苹果。",
+   "py": "Tāmen mǎi píngguǒ.",
+   "en": "They buy apples.",
+   "emoji": "🍎"
+  },
+  {
+   "zh": "他们买香蕉。",
+   "py": "Tāmen mǎi xiāngjiāo.",
+   "en": "They buy bananas.",
+   "emoji": "🍌"
+  },
+  {
+   "zh": "小熊猫帮妈妈拿袋子。",
+   "py": "Xiǎo xióngmāo bāng māma ná dàizi.",
+   "en": "Little Panda helps Mum carry the bag.",
+   "emoji": "🛍️"
+  },
+  {
+   "zh": "谢谢你！",
+   "py": "Xièxie nǐ!",
+   "en": "Thank you!",
+   "emoji": "💛"
+  },
+  {
+   "zh": "回家吃水果。",
+   "py": "Huí jiā chī shuǐguǒ.",
+   "en": "They go home and eat fruit.",
+   "emoji": "🏠"
+  }
+ ]
+}
