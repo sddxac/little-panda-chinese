@@ -1,0 +1,45 @@
+{
+ "id": "panda-turtle",
+ "type": "story",
+ "titleEn": "Slow and Steady",
+ "titleZh": "乌龟慢慢爬",
+ "emoji": "🐢",
+ "pages": [
+  {
+   "zh": "乌龟爬得很慢。",
+   "py": "Wūguī pá de hěn màn.",
+   "en": "The turtle crawls very slowly.",
+   "emoji": "🐢"
+  },
+  {
+   "zh": "兔子跑得很快。",
+   "py": "Tùzi pǎo de hěn kuài.",
+   "en": "The rabbit runs very fast.",
+   "emoji": "🐰"
+  },
+  {
+   "zh": "兔子在树下睡觉。",
+   "py": "Tùzi zài shù xià shuìjiào.",
+   "en": "The rabbit sleeps under a tree.",
+   "emoji": "😴"
+  },
+  {
+   "zh": "乌龟一直爬。",
+   "py": "Wūguī yìzhí pá.",
+   "en": "The turtle keeps crawling.",
+   "emoji": "🌿"
+  },
+  {
+   "zh": "乌龟先到大树。",
+   "py": "Wūguī xiān dào dà shù.",
+   "en": "The turtle reaches the tree first.",
+   "emoji": "🏆"
+  },
+  {
+   "zh": "慢慢来，也能赢。",
+   "py": "Mànman lái, yě néng yíng.",
+   "en": "Slow and steady can win.",
+   "emoji": "⭐"
+  }
+ ]
+}
