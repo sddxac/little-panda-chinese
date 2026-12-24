@@ -1,0 +1,45 @@
+{
+ "id": "panda-kite",
+ "type": "story",
+ "titleEn": "Flying a Kite",
+ "titleZh": "放风筝",
+ "emoji": "🪁",
+ "pages": [
+  {
+   "zh": "今天有风。",
+   "py": "Jīntiān yǒu fēng.",
+   "en": "It is windy today.",
+   "emoji": "💨"
+  },
+  {
+   "zh": "小熊猫放风筝。",
+   "py": "Xiǎo xióngmāo fàng fēngzheng.",
+   "en": "Little Panda flies a kite.",
+   "emoji": "🪁"
+  },
+  {
+   "zh": "风筝飞得很高。",
+   "py": "Fēngzheng fēi de hěn gāo.",
+   "en": "The kite flies very high.",
+   "emoji": "☁️"
+  },
+  {
+   "zh": "风筝像一只鸟。",
+   "py": "Fēngzheng xiàng yì zhī niǎo.",
+   "en": "The kite looks like a bird.",
+   "emoji": "🐦"
+  },
+  {
+   "zh": "小熊猫跑啊跑。",
+   "py": "Xiǎo xióngmāo pǎo a pǎo.",
+   "en": "Little Panda runs and runs.",
+   "emoji": "🏃"
+  },
+  {
+   "zh": "风筝在天上跳舞。",
+   "py": "Fēngzheng zài tiānshàng tiàowǔ.",
+   "en": "The kite dances in the sky.",
+   "emoji": "💃"
+  }
+ ]
+}
