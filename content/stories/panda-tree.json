@@ -1,0 +1,45 @@
+{
+ "id": "panda-tree",
+ "type": "story",
+ "titleEn": "Plant a Tree",
+ "titleZh": "种一棵树",
+ "emoji": "🌱",
+ "pages": [
+  {
+   "zh": "小熊猫有一颗种子。",
+   "py": "Xiǎo xióngmāo yǒu yì kē zhǒngzi.",
+   "en": "Little Panda has a seed.",
+   "emoji": "🌰"
+  },
+  {
+   "zh": "他把种子种在土里。",
+   "py": "Tā bǎ zhǒngzi zhòng zài tǔ lǐ.",
+   "en": "He plants the seed in the soil.",
+   "emoji": "🪴"
+  },
+  {
+   "zh": "他每天浇水。",
+   "py": "Tā měitiān jiāo shuǐ.",
+   "en": "He waters it every day.",
+   "emoji": "💧"
+  },
+  {
+   "zh": "小苗长出来了。",
+   "py": "Xiǎomiáo zhǎng chūlái le.",
+   "en": "A little sprout grows.",
+   "emoji": "🌱"
+  },
+  {
+   "zh": "小苗越来越高。",
+   "py": "Xiǎomiáo yuè lái yuè gāo.",
+   "en": "The sprout grows taller and taller.",
+   "emoji": "🌿"
+  },
+  {
+   "zh": "它变成一棵小树。",
+   "py": "Tā biànchéng yì kē xiǎoshù.",
+   "en": "It becomes a little tree.",
+   "emoji": "🌳"
+  }
+ ]
+}
