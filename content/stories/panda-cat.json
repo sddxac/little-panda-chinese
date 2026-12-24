@@ -1,0 +1,45 @@
+{
+ "id": "panda-cat",
+ "type": "story",
+ "titleEn": "A Cat Friend",
+ "titleZh": "小猫朋友",
+ "emoji": "🐱",
+ "pages": [
+  {
+   "zh": "小熊猫看见一只小猫。",
+   "py": "Xiǎo xióngmāo kànjiàn yì zhī xiǎomāo.",
+   "en": "Little Panda sees a little cat.",
+   "emoji": "🐱"
+  },
+  {
+   "zh": "小猫说：你好！",
+   "py": "Xiǎomāo shuō: nǐ hǎo!",
+   "en": "The cat says: Hello!",
+   "emoji": "👋"
+  },
+  {
+   "zh": "他们一起玩球。",
+   "py": "Tāmen yìqǐ wán qiú.",
+   "en": "They play with a ball together.",
+   "emoji": "⚽"
+  },
+  {
+   "zh": "小猫跑得很快。",
+   "py": "Xiǎomāo pǎo de hěn kuài.",
+   "en": "The cat runs very fast.",
+   "emoji": "💨"
+  },
+  {
+   "zh": "小熊猫笑了。",
+   "py": "Xiǎo xióngmāo xiào le.",
+   "en": "Little Panda laughs.",
+   "emoji": "😊"
+  },
+  {
+   "zh": "他们是好朋友。",
+   "py": "Tāmen shì hǎo péngyou.",
+   "en": "They are good friends.",
+   "emoji": "💛"
+  }
+ ]
+}
