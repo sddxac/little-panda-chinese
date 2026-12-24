@@ -1,5 +1,5 @@
 'use strict';
-/* Little Panda Chinese v1.2 — English-guided Chinese for overseas kids.
+/* Little Panda Chinese v1.3 — English-guided Chinese for overseas kids.
    Patterns (D-pad focus, safe margins, stars/plan/break) reused from
    Kids Learning Park; all content original/open-licensed (CREDITS.md). */
 const $=s=>document.querySelector(s);
@@ -49,13 +49,14 @@ const sayZh=t=>({text:t,lang:'zh'}), sayEn=t=>({text:t,lang:'en'});
 
 /* ---------- focus / D-pad ---------- */
 function focusables(){const root=overlayOpen?$('#overlay'):$('#app');
-  return Array.from(root.querySelectorAll('button:not([disabled])')).filter(el=>el.offsetParent!==null||el===document.activeElement)}
+  return Array.from(root.querySelectorAll('button:not([disabled]),input:not([disabled])')).filter(el=>el.offsetParent!==null||el===document.activeElement)}
 function setFocus(el){document.querySelectorAll('.focused').forEach(e=>e.classList.remove('focused'));
   if(el){el.classList.add('focused');el.focus({preventScroll:true});
     el.scrollIntoView({block:'nearest',inline:'nearest'})}}
 function focusFirst(sel){const els=focusables();const t=(sel&&$(sel))||els[0];setFocus(t)}
 document.addEventListener('keydown',e=>{
   const k=e.key;
+  if(e.target&&e.target.tagName==='INPUT'&&k!=='Escape'&&k!=='ArrowDown'&&k!=='ArrowUp')return;
   if(k==='Escape'||k==='Backspace'){e.preventDefault();window.__back();return}
   if(k==='Enter'||k===' '){const f=document.querySelector('.focused');if(f){e.preventDefault();f.click()}return}
   const dirs={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};
@@ -103,7 +104,7 @@ setInterval(()=>{const now=Date.now();const dt=Math.min(35,(now-lastTick)/1000);
 },5000);
 
 
-/* ---------- visual theme (v1.2, CSS/SVG only) ---------- */
+/* ---------- visual theme (v1.3, CSS/SVG only) ---------- */
 const PANDA_SVG='<svg viewBox="0 0 200 190" aria-hidden="true">'+
  '<ellipse cx="100" cy="152" rx="56" ry="40" fill="#fff" stroke="#2b2b2b" stroke-width="4"/>'+
  '<ellipse cx="100" cy="160" rx="34" ry="26" fill="#f3f6f0"/>'+
@@ -558,21 +559,45 @@ async function fetchJsonTimeout(url,ms){
   finally{if(t)clearTimeout(t)}
 }
 function onlineSaved(){return load('onlineSaved',{})}
+const ONLINE_CATS=[['all','🌈 All 全部'],['animals','🐼 Animals 动物'],['daily','🏠 Daily 日常'],['festival','🧧 Festival 节日'],['nature','🌿 Nature 自然'],['family','👨‍👩‍👧 Family 家庭']];
+const onlineState={story:{cat:'all',q:'',sortNew:false,seed:0},rhyme:{cat:'all',q:'',sortNew:false,seed:0}};
+function normSearch(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\u4e00-\u9fff]+/g,'')}
 async function fillOnline(type,sel){
   const box=$(sel);if(!box)return;
-  const saved=onlineSaved();
+  const st=onlineState[type];
   const renderItems=(items,note)=>{
     if(!$(sel))return;
-    const list=items.filter(x=>x.type===type);
-    $(sel).innerHTML=(list.length?'<div class="grid menu-grid">'+list.map(x=>
-      '<button class="card menu-card" data-online="'+esc(x.id)+'"><div class="emoji">'+esc(x.emoji||'📖')+
-      '</div><div class="en">'+esc(x.titleEn)+'</div><div class="zh">'+esc(x.titleZh)+
-      (x.level?' · Level '+esc(x.level)+' 第'+esc(x.level)+'级':'')+'</div>'+
-      '<div class="online-pill">🌐 ONLINE 在线 · '+
-      (saved[x.id]?'✅ Saved · works offline 已保存 · 没网也能看':'⬇️ Tap to download 点开下载')+'</div></button>').join('')+'</div>'
-      :'<p class="small-note">No online '+(type==='story'?'stories':'rhymes')+' yet · 还没有在线内容</p>')+
+    const saved=onlineSaved();
+    let list=items.filter(x=>x.type===type);
+    const total=list.length;
+    if(st.cat!=='all')list=list.filter(x=>(x.category||'daily')===st.cat);
+    if(st.q){const q=normSearch(st.q);list=list.filter(x=>normSearch([x.titleEn,x.titleZh,x.titlePinyin,(x.tags||[]).join(' ')].join(' ')).includes(q))}
+    if(st.sortNew)list=list.slice().sort((a,b)=>String(b.added||'').localeCompare(String(a.added||'')));
+    if(st.seed){list=list.slice();let seed=st.seed;
+      for(let i=list.length-1;i>0;i--){seed=(seed*9301+49297)%233280;const j=Math.floor(seed/233280*(i+1));[list[i],list[j]]=[list[j],list[i]]}}
+    const cats=ONLINE_CATS.filter(([c])=>c==='all'||items.some(x=>x.type===type&&(x.category||'daily')===c));
+    $(sel).innerHTML=
+      '<div class="lib-tools"><input class="lib-search" data-lib-search="'+type+'" type="search" placeholder="🔍 Search title / 拼音 / 中文…" value="'+esc(st.q)+'" aria-label="Search online library 搜索在线书库">'+
+      '<button class="btn small alt" data-lib-shuffle="'+type+'">🔀 换一批 Shuffle</button>'+
+      '<button class="btn small '+(st.sortNew?'':'grey')+'" data-lib-sort="'+type+'">🆕 Newest 最新'+(st.sortNew?' ✓':'')+'</button></div>'+
+      '<div class="lib-chips">'+cats.map(([c,label])=>'<button class="chip'+(st.cat===c?' on':'')+'" data-lib-cat="'+c+'">'+label+'</button>').join('')+'</div>'+
+      '<p class="small-note">'+list.length+' / '+total+' '+(type==='story'?'stories 本绘本':'rhymes 首童谣')+' · Pick any you like — only the one you tap downloads. 想下哪本点哪本，只下载选中的。</p>'+
+      (list.length?'<div class="grid menu-grid">'+list.map(x=>
+        '<button class="card menu-card" data-online="'+esc(x.id)+'"><div class="emoji">'+esc(x.emoji||'📖')+
+        '</div><div class="en">'+esc(x.titleEn)+'</div><div class="zh">'+esc(x.titleZh)+
+        (x.level?' · Level '+esc(x.level)+' 第'+esc(x.level)+'级':'')+'</div>'+
+        '<div class="online-pill">🌐 ONLINE 在线 · '+
+        (saved[x.id]?'✅ Saved 已保存':'⬇️ Tap to download 点开下载')+'</div></button>').join('')+'</div>'
+        :'<p class="small-note">Nothing matches — try another search or category. 没有找到，换个词或分类试试。</p>')+
       (note?'<p class="small-note">'+esc(note)+'</p>':'');
-    document.querySelectorAll('[data-online]').forEach(b=>b.onclick=()=>{
+    const rerender=()=>renderItems(items,note);
+    document.querySelectorAll(sel+' [data-lib-cat]').forEach(b=>b.onclick=()=>{st.cat=b.dataset.libCat;rerender()});
+    const sh=$(sel+' [data-lib-shuffle]');if(sh)sh.onclick=()=>{st.seed=(st.seed||1)+7;rerender()};
+    const so=$(sel+' [data-lib-sort]');if(so)so.onclick=()=>{st.sortNew=!st.sortNew;rerender()};
+    const inp=$(sel+' [data-lib-search]');
+    if(inp)inp.oninput=()=>{st.q=inp.value;const pos=inp.selectionStart;rerender();
+      const n=$(sel+' [data-lib-search]');if(n){setFocus(n);try{n.setSelectionRange(pos,pos)}catch(e){}}};
+    document.querySelectorAll(sel+' [data-online]').forEach(b=>b.onclick=()=>{
       const item=list.find(x=>x.id===b.dataset.online);openOnlineItem(item)});
   };
   const cached=load('onlineCatalog',null);
@@ -581,6 +606,7 @@ async function fillOnline(type,sel){
     const cat=await fetchJsonTimeout(ONLINE_BASE+'content/catalog.json',8000);
     if(cat&&Array.isArray(cat.items)){save('onlineCatalog',cat);renderItems(cat.items,'')}
   }catch(e){
+    const saved=onlineSaved();
     const savedItems=Object.values(saved).filter(d=>d.type===type)
       .map(d=>({id:d.id,type:d.type,titleEn:d.titleEn,titleZh:d.titleZh,emoji:d.emoji}));
     if(cached&&cached.items)renderItems(cached.items,'Offline — showing saved list · 没网，显示已保存列表');
@@ -687,7 +713,7 @@ function renderParents(){
    '<button class="card menu-card" id="soundBtn"><div class="emoji">🔊</div><div class="en">Sound test</div><div class="zh">声音测试</div></button>'+
    '<button class="card menu-card" id="backupBtn"><div class="emoji">💾</div><div class="en">Backup</div><div class="zh">导出/导入备份</div></button>'+
    (isNative()?'':'<button class="card menu-card" id="dlApkBtn"><div class="emoji">⬇️</div><div class="en">Download TV APK</div><div class="zh">下载电视版 APK</div></button>')+
-   '<button class="card menu-card" id="updateBtn"><div class="emoji">🔄</div><div class="en">Check for updates</div><div class="zh">检查更新 v1.2</div></button>'+
+   '<button class="card menu-card" id="updateBtn"><div class="emoji">🔄</div><div class="en">Check for updates</div><div class="zh">检查更新 v1.3</div></button>'+
    '</div>'+
    (mine.length?'<h2 style="font-size:3.2vh">My Books 我的绘本</h2>'+mine.map((b,i)=>
      '<div class="plan-step"><span class="ic">📕</span><span class="tx">'+esc(b.title)+' · '+b.pages.length+' pages</span>'+
@@ -714,7 +740,7 @@ function renderParents(){
        {label:'Cancel 取消',cls:'grey',fn:closeDialog}]);
   });
 }
-const APP_VERSION_CODE=5, APP_VERSION='1.2';
+const APP_VERSION_CODE=6, APP_VERSION='1.3';
 const UPDATE_URL='https://raw.githubusercontent.com/sddxac/little-panda-chinese/main/releases/version.json';
 const DOWNLOAD_URL='https://github.com/sddxac/little-panda-chinese/releases/latest/download/little-panda-chinese.apk';
 let updateInfo=load('updateInfo',null);
