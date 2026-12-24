@@ -1,0 +1,45 @@
+{
+ "id": "panda-dress",
+ "type": "story",
+ "titleEn": "Getting Dressed",
+ "titleZh": "我自己穿衣服",
+ "emoji": "👕",
+ "pages": [
+  {
+   "zh": "早上好！",
+   "py": "Zǎoshang hǎo!",
+   "en": "Good morning!",
+   "emoji": "☀️"
+  },
+  {
+   "zh": "小熊猫穿上衣服。",
+   "py": "Xiǎo xióngmāo chuān shàng yīfu.",
+   "en": "Little Panda puts on clothes.",
+   "emoji": "👕"
+  },
+  {
+   "zh": "他穿上裤子。",
+   "py": "Tā chuān shàng kùzi.",
+   "en": "He puts on trousers.",
+   "emoji": "👖"
+  },
+  {
+   "zh": "他穿上袜子。",
+   "py": "Tā chuān shàng wàzi.",
+   "en": "He puts on socks.",
+   "emoji": "🧦"
+  },
+  {
+   "zh": "他穿上鞋子。",
+   "py": "Tā chuān shàng xiézi.",
+   "en": "He puts on shoes.",
+   "emoji": "👟"
+  },
+  {
+   "zh": "我自己会穿衣服！",
+   "py": "Wǒ zìjǐ huì chuān yīfu!",
+   "en": "I can dress myself!",
+   "emoji": "⭐"
+  }
+ ]
+}
