@@ -1,0 +1,46 @@
+{
+ "id": "panda-breakfast",
+ "type": "story",
+ "titleEn": "Breakfast Time",
+ "titleZh": "早餐时间",
+ "emoji": "🥣",
+ "level": 1,
+ "pages": [
+  {
+   "zh": "早上好！",
+   "py": "Zǎoshang hǎo!",
+   "en": "Good morning!",
+   "emoji": "🌅"
+  },
+  {
+   "zh": "小熊猫起床了。",
+   "py": "Xiǎo xióngmāo qǐchuáng le.",
+   "en": "Little Panda gets up.",
+   "emoji": "🐼"
+  },
+  {
+   "zh": "他喝一杯牛奶。",
+   "py": "Tā hē yì bēi niúnǎi.",
+   "en": "He drinks a cup of milk.",
+   "emoji": "🥛"
+  },
+  {
+   "zh": "他吃一个鸡蛋。",
+   "py": "Tā chī yí gè jīdàn.",
+   "en": "He eats an egg.",
+   "emoji": "🥚"
+  },
+  {
+   "zh": "他吃一片面包。",
+   "py": "Tā chī yí piàn miànbāo.",
+   "en": "He eats a slice of bread.",
+   "emoji": "🍞"
+  },
+  {
+   "zh": "吃饱了，去上学！",
+   "py": "Chī bǎo le, qù shàngxué!",
+   "en": "Full now — off to school!",
+   "emoji": "🎒"
+  }
+ ]
+}
