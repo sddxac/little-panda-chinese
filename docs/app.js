@@ -1,5 +1,5 @@
 'use strict';
-/* Little Panda Chinese v1.5 — English-guided Chinese for overseas kids.
+/* Little Panda Chinese v1.6 — English-guided Chinese for overseas kids.
    Patterns (D-pad focus, safe margins, stars/plan/break) reused from
    Kids Learning Park; all content original/open-licensed (CREDITS.md). */
 const $=s=>document.querySelector(s);
@@ -61,37 +61,91 @@ function speak(items,done){ // items: [{clip}|{text,lang}]
 const clip=n=>({clip:n});
 const sayZh=t=>({text:t,lang:'zh'}), sayEn=t=>({text:t,lang:'en'});
 
-/* ---------- focus / D-pad ---------- */
+/* ---------- focus / D-pad ----------
+   Deterministic logical row/column navigation (v1.6). The old geometric
+   scorer (2*|dx|+|dy| over every focusable) let a button below-right win
+   over the true same-row neighbour: on home, Stories -> Right jumped to
+   an online-banner / bottom-row button whose centre was nearer in x than
+   Songs, instead of moving Stories -> Songs. Same bug class threatened
+   every grid with a nearer-centred row below/above (menu/learn/quiz
+   grids, chips, controls, dialog buttons).
+   Rules now, for every screen (home rows, grids, stacked line/plan rows,
+   reader page-text + controls, library search/chips/cards, parents,
+   overlay dialogs — overlay root only while open):
+   - Focusables (visible, non-disabled) are clustered into rows by
+     centre-y; within a row they are ordered by centre-x.
+   - Left/Right move only to the adjacent item in the same row; at a row
+     edge focus stays (no wrap, no diagonal jump to another row).
+   - Up/Down move only to the nearest row above/below, landing on the
+     item whose centre-x is closest (same column in a grid; nearest
+     column for an incomplete last row or a differently-sized row).
+   - setFocus scrolls the target into view, so below-fold grid rows in
+     .scroll containers are reached and revealed. */
 function focusables(){const root=overlayOpen?$('#overlay'):$('#app');
   return Array.from(root.querySelectorAll('button:not([disabled]),input:not([disabled]),[tabindex="0"]')).filter(el=>el.offsetParent!==null||el===document.activeElement)}
 function setFocus(el){document.querySelectorAll('.focused').forEach(e=>e.classList.remove('focused'));
   if(el){el.classList.add('focused');el.focus({preventScroll:true});
     el.scrollIntoView({block:'nearest',inline:'nearest'})}}
 function focusFirst(sel){const els=focusables();const t=(sel&&$(sel))||els[0];setFocus(t)}
+function navRows(els){
+  const items=els.map((el,i)=>{const r=el.getBoundingClientRect();
+    return{el:el,i:i,left:r.left,right:r.right,top:r.top,bottom:r.bottom,
+      w:r.width,h:r.height,cx:r.left+r.width/2,cy:r.top+r.height/2}})
+    .filter(it=>it.w>0&&it.h>0);
+  items.sort((a,b)=>(a.cy-b.cy)||(a.cx-b.cx)||(a.i-b.i));
+  const rows=[];
+  for(const it of items){
+    const row=rows[rows.length-1];
+    // Same row: centres nearly level. Tolerance scales with the smaller
+    // height so a tall tile row never merges with the short button row
+    // below it, while pop/rise animation offsets stay in-row.
+    if(row&&Math.abs(it.cy-row.cy)<=Math.max(14,.35*Math.min(it.h,row.h))){
+      row.items.push(it);row.h=Math.max(row.h,it.h);
+    }else rows.push({cy:it.cy,h:it.h,items:[it]});
+  }
+  rows.forEach(row=>row.items.sort((a,b)=>(a.cx-b.cx)||(a.i-b.i)));
+  return rows;
+}
+function navMove(key){
+  const els=focusables();if(!els.length)return;
+  const rows=navRows(els);if(!rows.length)return;
+  let r=-1,c=-1;
+  rows.forEach((row,ri)=>row.items.forEach((it,ci)=>{
+    if(it.el.classList.contains('focused')){r=ri;c=ci}}));
+  if(r<0){setFocus(rows[0].items[0].el);return}
+  const cur=rows[r].items[c];let target=null;
+  if(key==='ArrowLeft'||key==='ArrowRight'){
+    target=rows[r].items[c+(key==='ArrowRight'?1:-1)]||null;
+  }else{
+    const row=rows[r+(key==='ArrowDown'?1:-1)];
+    if(row){
+      // Closest centre-x in the adjacent row; an item whose span
+      // contains the current centre wins ties, then DOM order.
+      target=row.items.slice().sort((a,b)=>{
+        const da=Math.abs(a.cx-cur.cx),db=Math.abs(b.cx-cur.cx);
+        if(Math.abs(da-db)>1)return da-db;
+        const ca=(cur.cx>=a.left&&cur.cx<=a.right)?0:1;
+        const cb=(cur.cx>=b.left&&cur.cx<=b.right)?0:1;
+        return(ca-cb)||(a.i-b.i)})[0];
+    }
+  }
+  if(target)setFocus(target.el);
+}
 document.addEventListener('keydown',e=>{
   if(nextCountdown)cancelNextCountdown();
   const k=e.key;
   if(e.target&&e.target.tagName==='INPUT'&&k!=='Escape'&&k!=='ArrowDown'&&k!=='ArrowUp')return;
   if(k==='Escape'||k==='Backspace'){e.preventDefault();window.__back();return}
   if(k==='Enter'||k===' '){const f=document.querySelector('.focused');if(f){e.preventDefault();f.click()}return}
-  const dirs={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};
-  if(!dirs[k])return;e.preventDefault();
+  if(k!=='ArrowUp'&&k!=='ArrowDown'&&k!=='ArrowLeft'&&k!=='ArrowRight')return;
+  e.preventDefault();
   const foc=document.querySelector('.focused');
   if(foc&&foc.classList.contains('scrollable')&&(k==='ArrowDown'||k==='ArrowUp')){
     const max=foc.scrollHeight-foc.clientHeight;
     if(max>4){const before=foc.scrollTop;
       foc.scrollTop=Math.max(0,Math.min(max,before+(k==='ArrowDown'?1:-1)*foc.clientHeight*.55));
       if(foc.scrollTop!==before)return}}
-  const els=focusables();if(!els.length)return;
-  const cur=document.querySelector('.focused')||els[0];const r=cur.getBoundingClientRect();
-  const cx=r.left+r.width/2,cy=r.top+r.height/2;let best=null,bestScore=1e18;
-  for(const el of els){if(el===cur)continue;const b=el.getBoundingClientRect();
-    const dx=(b.left+b.width/2)-cx,dy=(b.top+b.height/2)-cy;
-    if(dirs[k][0]&&Math.sign(dx)!==dirs[k][0])continue;
-    if(dirs[k][1]&&Math.sign(dy)!==dirs[k][1])continue;
-    const score=Math.abs(dirs[k][0]?dx:dy)*2+Math.abs(dirs[k][0]?dy:dx);
-    if(score<bestScore){bestScore=score;best=el}}
-  if(best)setFocus(best);
+  navMove(k);
 });
 document.addEventListener('pointerdown',()=>{if(nextCountdown)cancelNextCountdown()},true);
 document.addEventListener('touchstart',()=>{if(nextCountdown)cancelNextCountdown()},{capture:true,passive:true});
@@ -986,7 +1040,7 @@ function renderParents(){
    '<button class="card menu-card" id="soundBtn"><div class="emoji">🔊</div><div class="en">Sound test</div><div class="zh">声音测试</div></button>'+
    '<button class="card menu-card" id="backupBtn"><div class="emoji">💾</div><div class="en">Backup</div><div class="zh">导出/导入备份</div></button>'+
    (isNative()?'':'<button class="card menu-card" id="dlApkBtn"><div class="emoji">⬇️</div><div class="en">Download TV APK</div><div class="zh">下载电视版 APK</div></button>')+
-   '<button class="card menu-card" id="updateBtn"><div class="emoji">🔄</div><div class="en">Check for updates</div><div class="zh">检查更新 v1.5</div></button>'+
+   '<button class="card menu-card" id="updateBtn"><div class="emoji">🔄</div><div class="en">Check for updates</div><div class="zh">检查更新 v1.6</div></button>'+
    '</div>'+
    (mine.length?'<h2 style="font-size:3.2vh">My Books 我的绘本</h2>'+mine.map((b,i)=>
      '<div class="plan-step"><span class="ic">📕</span><span class="tx">'+esc(cleanTitle(b.title))+' · '+b.pages.length+' pages</span>'+
@@ -1015,7 +1069,7 @@ function renderParents(){
        {label:'Cancel 取消',cls:'grey',fn:closeDialog}]);
   });
 }
-const APP_VERSION_CODE=9, APP_VERSION='1.5';
+const APP_VERSION_CODE=10, APP_VERSION='1.6';
 const UPDATE_URL='https://raw.githubusercontent.com/sddxac/little-panda-chinese/main/releases/version.json';
 const DOWNLOAD_URL='https://github.com/sddxac/little-panda-chinese/releases/latest/download/little-panda-chinese.apk';
 let updateInfo=load('updateInfo',null);
