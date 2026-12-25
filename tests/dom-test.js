@@ -10,19 +10,84 @@ const html = fs.readFileSync(path.join(WWW, 'index.html'), 'utf8')
 const dom = new JSDOM(html, { url: 'https://littlepanda.local/', runScripts: 'dangerously', pretendToBeVisual: true });
 const w = dom.window;
 w.Audio = class { constructor(src) { this.src = src; } play() { if (w.__audioEnds !== false) setTimeout(() => this.onended && this.onended(), 1); return Promise.resolve(); } pause() {} };
-w.HTMLElement.prototype.scrollIntoView = function () {};
-// jsdom has no layout: give buttons a deterministic grid geometry so the
-// app's real arrow-key focus handler can be exercised end to end.
-let mockCols = 5;
+w.HTMLElement.prototype.scrollIntoView = function () { w.__scrolledTo = this; };
+// jsdom has no layout: give focusables a deterministic layout that
+// mirrors the real screens so the app's arrow-key handler is exercised
+// end to end. Home uses explicit TV-like coordinates (online-banner and
+// bottom-row centres sit nearer in x to Stories than Songs does — the
+// geometry that broke the old scorer). Other screens are laid out by
+// block (grid/tools/chips/controls/rows) in DOM order.
 Object.defineProperty(w.HTMLElement.prototype, 'offsetParent',
   { get() { return w.document.body; }, configurable: true });
-w.HTMLElement.prototype.getBoundingClientRect = function () {
-  const btns = Array.from(w.document.querySelectorAll('#app button, #overlay button'));
-  const i = btns.indexOf(this);
-  if (i < 0) return { left: 0, top: 0, width: 0, height: 0, right: 0, bottom: 0 };
-  const x = (i % mockCols) * 100, y = Math.floor(i / mockCols) * 100;
-  return { left: x, top: y, width: 90, height: 90, right: x + 90, bottom: y + 90 };
-};
+const HOME_RECTS = { // id -> [cx, cy, w, h]
+  planBtn:[300,100,260,60], listenBtn:[650,100,260,60],
+  weakBtn:[1000,100,260,60], parentBtn:[1350,100,260,60],
+  onlineStoriesBtn:[950,590,260,60], onlineRhymesBtn:[1250,590,260,60],
+  onlinePoemsBtn:[1550,590,260,60],
+  dlBtn:[1280,690,240,60], homeUpdateBtn:[1280,690,240,60],
+  exitBtn:[1580,690,200,60],
+  bannerUpdateBtn:[700,30,240,50], bannerLaterBtn:[1050,30,240,50] };
+function layoutRect(el) {
+  const doc = w.document;
+  const mk = (cx, cy, wd, ht) => ({ left: cx - wd / 2, top: cy - ht / 2,
+    width: wd, height: ht, right: cx + wd / 2, bottom: cy + ht / 2 });
+  if (doc.querySelector('#overlay') && doc.querySelector('#overlay').contains(el)) {
+    const els = Array.from(doc.querySelectorAll('#overlay button, #overlay input'));
+    const i = els.indexOf(el);
+    if (el.tagName === 'INPUT') return mk(900, 320, 1200, 60);
+    const btns = els.filter(e => e.tagName !== 'INPUT');
+    return mk(900 - (btns.length - 1) * 220 + btns.indexOf(el) * 440, 520, 380, 70);
+  }
+  if (el.classList && el.classList.contains('tile')) {
+    const tiles = Array.from(doc.querySelectorAll('.tile'));
+    return mk(180 + tiles.indexOf(el) * 300, 360, 280, 320);
+  }
+  if (el.dataset && el.dataset.rate) {
+    return mk({ '0.75': 600, '1': 820, '1.25': 1040 }[el.dataset.rate], 690, 180, 60);
+  }
+  if (HOME_RECTS[el.id]) { const r = HOME_RECTS[el.id]; return mk(r[0], r[1], r[2], r[3]); }
+  if (el.id === 'backBtn') return mk(100, 40, 180, 50);
+  if (el.id === 'replayBtn') return mk(800, 170, 300, 60);
+  if (el.classList && el.classList.contains('scrollable')) return mk(1400, 300, 700, 360);
+  const all = Array.from(doc.querySelectorAll('#app button, #app input, #app [tabindex="0"]'));
+  const blockOf = e => e.closest('.grid,.options,.lib-tools,.lib-chips,.controls,.row,.plan-step,.line-row,.topbar') || e.parentElement;
+  const blocks = [];
+  for (const e of all) { const b = blockOf(e); if (!blocks.includes(b)) blocks.push(b); }
+  const block = blockOf(el);
+  const items = all.filter(e => blockOf(e) === block);
+  const i = items.indexOf(el);
+  const colsOf = b => !b.classList ? items.length
+    : b.classList.contains('learn-grid') ? 6
+    : b.classList.contains('menu-grid') ? 3
+    : b.classList.contains('options') ? 4
+    : b.classList.contains('lib-chips') ? 3
+    : (b.classList.contains('plan-step') || b.classList.contains('line-row')) ? 1
+    : items.length;
+  const pitchOf = b => !b.classList ? 110
+    : b.classList.contains('learn-grid') ? 230
+    : (b.classList.contains('menu-grid') || b.classList.contains('options')) ? 310
+    : (b.classList.contains('plan-step') || b.classList.contains('line-row')) ? 150
+    : 110;
+  let y = 120;
+  for (const b of blocks) {
+    if (b === block) break;
+    const n = all.filter(e => blockOf(e) === b).length;
+    y += Math.ceil(n / colsOf(b)) * pitchOf(b) + 30;
+  }
+  const cols = colsOf(block), col = i % cols, row = Math.floor(i / cols);
+  const cy = y + row * pitchOf(block);
+  if (block.classList && block.classList.contains('lib-tools')) {
+    return el.tagName === 'INPUT' ? mk(600, cy, 900, 60)
+      : mk(i === 1 ? 1250 : 1550, cy, 260, 60);
+  }
+  if (block.classList && block.classList.contains('learn-grid')) return mk(150 + col * 300, cy, 260, 190);
+  if (block.classList && block.classList.contains('options')) return mk(225 + col * 450, cy, 400, 260);
+  if (block.classList && block.classList.contains('menu-grid')) return mk(300 + col * 600, cy, 560, 260);
+  if (block.classList && block.classList.contains('lib-chips')) return mk(250 + col * 350, cy, 300, 60);
+  if (cols === 1) return mk(900, cy, 1600, 110);
+  return mk(900 - (items.length - 1) * 150 + i * 300, cy, 260, 60);
+}
+w.HTMLElement.prototype.getBoundingClientRect = function () { return layoutRect(this); };
 w.eval(['data.js', 'strokes.js', 'app.js']
   .map(f => fs.readFileSync(path.join(WWW, f), 'utf8')).join('\n') +
   '\n;window.DATA=DATA;window.STROKES=STROKES;');
@@ -133,33 +198,139 @@ ok(doc.querySelectorAll('#onlineRhymes [data-online]').length === 1, 'rhyme sear
 key('Escape');
 ok(doc.querySelectorAll('.tile').length === 6, 'back home from online rhymes entry');
 
-// D-pad: real arrow/Enter/Backspace/Escape navigation through the handler
+// D-pad: real arrow/Enter/Backspace/Escape navigation through the handler.
+// v1.6 logical row/column navigation: Left/Right stay in-row (edge = stay),
+// Up/Down go to the nearest row, nearest column. Every home focusable is
+// traversed in all four directions explicitly, incl. the reported bug
+// Stories (绘本) -> Right must land on Songs (儿歌), not the online banner.
 const focusedId = () => (doc.querySelector('.focused') || {}).id;
 const focusedGo = () => (doc.querySelector('.focused') || {}).dataset?.go;
 const focusedArg = () => (doc.querySelector('.focused') || {}).dataset?.arg;
+const focusEl = el => { doc.querySelectorAll('.focused').forEach(e => e.classList.remove('focused'));
+  el.classList.add('focused'); el.focus(); };
+const focusSel = sel => focusEl(doc.querySelector(sel));
+const homeKey = el => el.id || (el.dataset.rate ? 'rate:' + el.dataset.rate
+  : 'tile:' + el.dataset.go);
+const homeEl = k => k.startsWith('tile:') ? doc.querySelector('[data-go="' + k.slice(5) + '"]')
+  : k.startsWith('rate:') ? doc.querySelector('[data-rate="' + k.slice(5) + '"]')
+  : doc.querySelector('#' + k);
 ok(focusedId() === 'planBtn', 'home initial focus on plan');
+// [from, Left, Right, Up, Down] for every home focusable (web bottom row
+// has dlBtn where native has check/exit in the same row slots).
+const HOME_NAV = [
+  ['planBtn',        'planBtn',        'listenBtn',      'planBtn',        'tile:pinyinMenu'],
+  ['listenBtn',      'planBtn',        'weakBtn',        'listenBtn',      'tile:speaking'],
+  ['weakBtn',        'listenBtn',      'parentBtn',      'weakBtn',        'tile:books'],
+  ['parentBtn',      'weakBtn',        'parentBtn',      'parentBtn',      'tile:songs'],
+  ['tile:pinyinMenu','tile:pinyinMenu','tile:charsMenu', 'planBtn',        'onlineStoriesBtn'],
+  ['tile:charsMenu', 'tile:pinyinMenu','tile:speaking',  'listenBtn',      'onlineStoriesBtn'],
+  ['tile:speaking',  'tile:charsMenu', 'tile:books',     'listenBtn',      'onlineStoriesBtn'],
+  ['tile:books',     'tile:speaking',  'tile:songs',     'weakBtn',        'onlineStoriesBtn'],
+  ['tile:songs',     'tile:books',     'tile:poems',     'parentBtn',      'onlineRhymesBtn'],
+  ['tile:poems',     'tile:songs',     'tile:poems',     'parentBtn',      'onlinePoemsBtn'],
+  ['onlineStoriesBtn','onlineStoriesBtn','onlineRhymesBtn','tile:books', 'rate:1.25'],
+  ['onlineRhymesBtn','onlineStoriesBtn','onlinePoemsBtn','tile:songs',  'dlBtn'],
+  ['onlinePoemsBtn', 'onlineRhymesBtn','onlinePoemsBtn', 'tile:poems',     'dlBtn'],
+  ['rate:0.75',      'rate:0.75',      'rate:1',         'onlineStoriesBtn','rate:0.75'],
+  ['rate:1',         'rate:0.75',      'rate:1.25',      'onlineStoriesBtn','rate:1'],
+  ['rate:1.25',      'rate:1',         'dlBtn',          'onlineStoriesBtn','rate:1.25'],
+  ['dlBtn',          'rate:1.25',      'dlBtn',          'onlineRhymesBtn','dlBtn']];
+for (const [from, L, R, U, D] of HOME_NAV) {
+  for (const [dir, want] of [['ArrowLeft', L], ['ArrowRight', R], ['ArrowUp', U], ['ArrowDown', D]]) {
+    focusEl(homeEl(from)); key(dir);
+    ok(homeKey(doc.querySelector('.focused')) === want,
+      'home ' + from + ' ' + dir.replace('Arrow', '') + ' -> ' + want);
+  }
+}
+// The exact reported sequence, as a key sequence (not just table cells):
+focusSel('[data-go="books"]');
+key('ArrowRight'); ok(focusedGo() === 'songs', 'BUG FIX Stories Right -> Songs 儿歌');
+key('ArrowRight'); ok(focusedGo() === 'poems', 'Songs Right -> Tang Poems');
+key('ArrowRight'); ok(focusedGo() === 'poems', 'Tang Poems Right stays (row edge, no wrap)');
+key('ArrowLeft'); key('ArrowLeft'); key('ArrowLeft');
+ok(focusedGo() === 'speaking', 'Left x3 poems->songs->books->speaking');
+key('ArrowDown'); ok(focusedId() === 'onlineStoriesBtn', 'speaking Down -> online stories');
+key('ArrowRight'); ok(focusedId() === 'onlineRhymesBtn', 'online Right stays in banner row');
+key('ArrowUp'); ok(focusedGo() === 'songs', 'online rhymes Up -> Songs tile');
+key('ArrowUp'); ok(focusedId() === 'parentBtn', 'Songs Up -> Parents');
+// Native update banner row (injected; same geometry as showUpdateBanner):
+doc.querySelector('#updateBanner').innerHTML =
+  '<div class="update-banner"><span>New version</span>' +
+  '<button class="btn small" id="bannerUpdateBtn">Update</button>' +
+  '<button class="btn small grey" id="bannerLaterBtn">Later</button></div>';
+focusSel('#bannerUpdateBtn');
+key('ArrowRight'); ok(focusedId() === 'bannerLaterBtn', 'update banner Right in-row');
+key('ArrowRight'); ok(focusedId() === 'bannerLaterBtn', 'update banner Right edge stays');
+key('ArrowUp'); ok(focusedId() === 'bannerLaterBtn', 'update banner Up stays (top row)');
+key('ArrowDown'); ok(focusedId() === 'weakBtn', 'update Later Down -> Weak Words');
+key('ArrowUp'); ok(focusedId() === 'bannerLaterBtn', 'Weak Up -> update Later');
+focusSel('#planBtn'); key('ArrowUp');
+ok(focusedId() === 'bannerUpdateBtn', 'Plan Up -> update banner (nearest column)');
+w.eval("navStack=[];render('home')");
+ok(focusedId() === 'planBtn' && !doc.querySelector('#bannerUpdateBtn'), 'home re-rendered clean');
+// Overlay dialog: focus trapped in overlay row, edges stay, Escape closes.
+w.eval("dialog('Test 测', '<p>x</p>', [{label:'One',fn:closeDialog},{label:'Two',fn:closeDialog},{label:'Three',fn:closeDialog}])");
+ok(doc.querySelector('.focused').dataset.dlg === '0', 'dialog initial focus first button');
+key('ArrowRight'); ok(doc.querySelector('.focused').dataset.dlg === '1', 'dialog Right in-row');
+key('ArrowRight'); ok(doc.querySelector('.focused').dataset.dlg === '2', 'dialog Right to last');
+key('ArrowRight'); ok(doc.querySelector('.focused').dataset.dlg === '2', 'dialog Right edge stays');
+key('ArrowDown'); ok(doc.querySelector('.focused').dataset.dlg === '2', 'dialog Down stays (single row)');
+key('ArrowUp'); ok(doc.querySelector('.focused').dataset.dlg === '2', 'dialog Up stays (no leak to home)');
+key('ArrowLeft'); ok(doc.querySelector('.focused').dataset.dlg === '1', 'dialog Left in-row');
+key('Escape');
+ok(!doc.querySelector('[data-dlg]') && focusedId() === 'planBtn', 'dialog Escape closes, focus back home');
+// Plain sequence into pinyin menu:
 key('ArrowRight'); ok(focusedId() === 'listenBtn', 'ArrowRight plan->listening');
 key('ArrowRight'); ok(focusedId() === 'weakBtn', 'ArrowRight listening->weak');
 key('ArrowLeft'); ok(focusedId() === 'listenBtn', 'ArrowLeft weak->listening');
 key('ArrowUp'); ok(focusedId() === 'listenBtn', 'ArrowUp at top row stays');
 key('ArrowDown'); ok(focusedGo() === 'speaking', 'ArrowDown listening->speaking tile');
 key('ArrowUp'); ok(focusedId() === 'listenBtn', 'ArrowUp speaking tile->listening');
-key('ArrowRight'); key('ArrowRight'); key('ArrowRight');
-ok(focusedGo() === 'pinyinMenu', 'ArrowRight x3 reaches pinyin tile');
+key('ArrowDown'); key('ArrowLeft'); key('ArrowLeft');
+ok(focusedGo() === 'pinyinMenu', 'Down+Left+Left reaches pinyin tile');
 key('Enter');
 ok(text().includes('Initials') && doc.body.dataset.theme === 'pinyin', 'Enter opens pinyin menu + theme');
-mockCols = 3;
-key('ArrowRight'); ok(focusedArg() === 'initials', 'menu ArrowRight back->initials');
-key('ArrowRight'); ok(focusedArg() === 'finals', 'menu ArrowRight initials->finals');
-key('ArrowDown'); ok(focusedArg() === 'pinyin', 'menu ArrowDown finals->listening game');
-key('ArrowUp'); ok(focusedArg() === 'finals', 'menu ArrowUp back to finals');
-key('ArrowLeft'); ok(focusedArg() === 'initials', 'menu ArrowLeft finals->initials');
-key('Enter');
+// Menu grid 3 cols: [initials finals tones / blends quiz-pinyin quiz-blend]
+const menuNav = (from, dir, want) => {
+  if (from === 'back') focusSel('#backBtn'); else focusSel('[data-arg="' + from + '"]');
+  key(dir);
+  const got = focusedId() === 'backBtn' ? 'back' : focusedArg();
+  ok(got === want, 'menu ' + from + ' ' + dir.replace('Arrow', '') + ' -> ' + want + ' (got ' + got + ')');
+};
+menuNav('back', 'ArrowDown', 'initials'); menuNav('back', 'ArrowRight', 'back');
+menuNav('initials', 'ArrowRight', 'finals'); menuNav('finals', 'ArrowRight', 'tones');
+menuNav('tones', 'ArrowRight', 'tones'); menuNav('tones', 'ArrowDown', 'blend');
+menuNav('blend', 'ArrowUp', 'tones'); menuNav('blend', 'ArrowLeft', 'pinyin');
+menuNav('pinyin', 'ArrowUp', 'finals'); menuNav('pinyin', 'ArrowDown', 'pinyin');
+menuNav('blends', 'ArrowLeft', 'blends'); menuNav('blends', 'ArrowUp', 'initials');
+menuNav('initials', 'ArrowUp', 'back'); menuNav('finals', 'ArrowLeft', 'initials');
+focusSel('[data-arg="initials"]'); key('Enter');
 ok(doc.querySelectorAll('.card').length === 23, 'Enter opens initials learn');
+// Learn grid 6 cols, 23 cards (rows 6/6/6/5): column-faithful, no wrap.
+const cards = () => Array.from(doc.querySelectorAll('.card'));
+const cardNav = (from, dir, want) => { focusEl(cards()[from]); key(dir);
+  const got = cards().indexOf(doc.querySelector('.focused'));
+  ok(got === want, 'learn card' + from + ' ' + dir.replace('Arrow', '') + ' -> card' + want + ' (got ' + got + ')'); };
+cardNav(0, 'ArrowRight', 1); cardNav(5, 'ArrowRight', 5); cardNav(6, 'ArrowLeft', 6);
+cardNav(0, 'ArrowDown', 6); cardNav(5, 'ArrowDown', 11); cardNav(11, 'ArrowUp', 5);
+cardNav(17, 'ArrowDown', 22); cardNav(22, 'ArrowUp', 16); cardNav(18, 'ArrowLeft', 18);
+cardNav(22, 'ArrowRight', 22); cardNav(12, 'ArrowDown', 18);
+focusEl(cards()[3]); key('ArrowUp');
+ok(focusedId() === 'backBtn', 'learn top-row card Up -> Back');
+focusSel('#backBtn'); key('ArrowDown');
+ok(cards().indexOf(doc.querySelector('.focused')) === 0, 'learn Back Down -> first card');
+focusEl(cards()[18]); key('ArrowDown');
+ok(cards().indexOf(doc.querySelector('.focused')) === 18, 'learn last row Down stays');
+focusEl(cards()[12]); key('ArrowDown');
+ok(w.__scrolledTo === cards()[18] && doc.querySelector('.focused') === cards()[18],
+  'focus scrolls below-fold target into view');
+// Disabled items are skipped, never landed on:
+cards()[1].disabled = true;
+cardNav(0, 'ArrowRight', 2); cardNav(2, 'ArrowLeft', 0);
+cards()[1].disabled = false;
 key('Backspace');
 ok(text().includes('Initials') && !!doc.querySelector('[data-arg="tones"]'), 'Backspace goes back to pinyin menu');
 key('Escape');
-mockCols = 5;
 ok(doc.querySelectorAll('.tile').length === 6 && doc.body.dataset.theme === 'home', 'Escape back home + home theme');
 
 // pinyin learn
@@ -243,7 +414,7 @@ const m = text().match(/What is (\d+) × (\d+)/);
 const ans = String(+m[1] * +m[2]);
 Array.from(doc.querySelectorAll('[data-v]')).find(b => b.dataset.v === ans).click();
 ok(text().includes('Import a book'), 'parents unlocked');
-ok(text().includes('检查更新 v1.5'), 'parents update card shows v1.5');
+ok(text().includes('检查更新 v1.6'), 'parents update card shows v1.6');
 ok(text().includes('Auto next book: On') && text().includes('读完自动下一本：开'), 'parent auto-next toggle default ON');
 ok(text().includes('Make Me a Hanzi'), 'credits shown');
 ok(!!doc.querySelector('#dlApkBtn'), 'web APK download button in parents');
@@ -253,15 +424,17 @@ click('#updateBtn');
 const appSrc = fs.readFileSync(path.join(WWW, 'app.js'), 'utf8');
 ok(appSrc.includes('silentUpdateCheck') && appSrc.includes('lastUpdateCheck'), 'silent once/day update check');
 ok(appSrc.includes('bannerUpdateBtn') && appSrc.includes('updateDismissed'), 'dismissible update banner');
-ok(appSrc.includes('APP_VERSION_CODE=9') && appSrc.includes("APP_VERSION='1.5'"), 'version 1.5 code 9');
+ok(appSrc.includes('APP_VERSION_CODE=10') && appSrc.includes("APP_VERSION='1.6'"), 'version 1.6 code 10');
 ok(appSrc.includes("onlineStoriesBtn').onclick=()=>go('books')") &&
    appSrc.includes("onlineRhymesBtn').onclick=()=>go('songs')"), 'online banner wired to existing screens');
 ok(appSrc.includes('online-pill') && appSrc.includes('ONLINE 在线'), 'online pill in card template');
 ok(appSrc.includes('PANDA_SVG') && appSrc.includes('applyTheme'), 'mascot + theme hook present');
+ok(appSrc.includes('function navRows') && appSrc.includes('function navMove'), 'logical row/column D-pad nav present');
+ok(!appSrc.includes('bestScore'), 'old geometric focus scorer removed');
 ok(appSrc.includes('homeUpdateBtn') && appSrc.includes("hu.onclick=checkUpdate"), 'home check-update button wired');
 ok(appSrc.includes('releases/latest/download/little-panda-chinese.apk'), 'stable APK download link');
 const manifest = fs.readFileSync(path.join(__dirname, '..', 'app/src/main/AndroidManifest.xml'), 'utf8');
-ok(manifest.includes('versionCode="9"') && manifest.includes('versionName="1.5"'), 'manifest v1.5');
+ok(manifest.includes('versionCode="10"') && manifest.includes('versionName="1.6"'), 'manifest v1.6');
 // height budgets + safe margins + focus visibility (static CSS contract)
 const css = html;
 ok(css.includes('padding:4.5vh 4vw'), 'safe margins unchanged 4.5vh/4vw');
@@ -589,7 +762,144 @@ async function v15Tests() {
      'listening playlist has 160 poem line clips');
 }
 
-v14Tests().then(v15Tests).then(() => {
+
+// ---------- v1.6 D-pad: representative grids/screens ----------
+async function v16Tests() {
+  const keyOn = (el, k) => el.dispatchEvent(new w.KeyboardEvent('keydown', { key: k, bubbles: true }));
+  const foc = () => doc.querySelector('.focused');
+  w.eval("navStack=[];render('home')");
+  // plan: stacked full-width rows
+  click('#planBtn');
+  const steps = () => Array.from(doc.querySelectorAll('.plan-step'));
+  focusSel('#backBtn'); key('ArrowDown');
+  ok(foc() === steps()[0], 'plan Back Down -> step 1');
+  key('ArrowDown'); ok(foc() === steps()[1], 'plan Down -> step 2');
+  key('ArrowRight'); ok(foc() === steps()[1], 'plan Right stays (full-width row)');
+  key('ArrowLeft'); ok(foc() === steps()[1], 'plan Left stays');
+  key('ArrowUp'); key('ArrowUp');
+  ok(focusedId() === 'backBtn', 'plan Up x2 -> Back');
+  key('Escape');
+  // quiz options 4-in-row + replay row above + disabled skip
+  click('[data-go="pinyinMenu"]'); click('[data-arg="pinyin"]');
+  const opts = () => Array.from(doc.querySelectorAll('.opt'));
+  focusEl(opts()[0]); key('ArrowRight');
+  ok(foc() === opts()[1], 'quiz Right opt0->opt1');
+  key('ArrowRight'); ok(foc() === opts()[2], 'quiz Right opt1->opt2');
+  key('ArrowLeft'); ok(foc() === opts()[1], 'quiz Left opt2->opt1');
+  key('ArrowDown'); ok(foc() === opts()[1], 'quiz Down stays (options last row)');
+  key('ArrowUp'); ok(focusedId() === 'replayBtn', 'quiz Up -> Hear again');
+  key('ArrowDown'); ok(foc() === opts()[1], 'quiz replay Down -> nearest option');
+  focusEl(opts()[3]); key('ArrowRight');
+  ok(foc() === opts()[3], 'quiz Right edge stays (no wrap to replay)');
+  opts()[2].disabled = true;
+  focusEl(opts()[1]); key('ArrowRight');
+  ok(foc() === opts()[3], 'quiz Right skips disabled wrong option');
+  key('ArrowLeft'); ok(foc() === opts()[1], 'quiz Left skips disabled wrong option');
+  opts()[2].disabled = false;
+  key('Escape'); key('Escape');
+  // bookshelf: builtin grid -> library search/chips -> online grid -> my grid
+  click('[data-go="books"]');
+  const shelf = () => Array.from(doc.querySelectorAll('.section-builtin .menu-card'));
+  focusSel('#backBtn'); key('ArrowDown');
+  ok(foc() === shelf()[0], 'books Back Down -> first book');
+  focusEl(shelf()[2]); key('ArrowRight');
+  ok(foc() === shelf()[2], 'books Right edge of grid row stays');
+  key('ArrowDown'); ok(foc() === shelf()[5], 'books Down same column');
+  key('ArrowDown'); ok(foc() === shelf()[7], 'books Down to incomplete last row nearest column');
+  key('ArrowDown');
+  ok(foc().classList.contains('lib-search'), 'books Down -> online library search');
+  const search = foc();
+  keyOn(search, 'ArrowRight');
+  ok(foc() === search, 'search input Right is text cursor, focus stays');
+  keyOn(search, 'ArrowDown');
+  ok(foc().classList.contains('chip'), 'search Down -> category chips');
+  const chips = Array.from(doc.querySelectorAll('#onlineStories .chip'));
+  focusEl(chips[chips.length - 1]); key('ArrowRight');
+  ok(foc() === chips[chips.length - 1], 'chips Right edge stays');
+  key('ArrowDown');
+  ok(!!foc().dataset.online, 'chips Down -> online story card');
+  const onlineCards = Array.from(doc.querySelectorAll('#onlineStories [data-online]'));
+  focusEl(onlineCards[1]); key('ArrowLeft');
+  ok(foc() === onlineCards[0], 'online grid Left in-row');
+  key('ArrowLeft'); ok(foc() === onlineCards[0], 'online grid Left edge stays');
+  focusEl(onlineCards[1]); key('ArrowDown');
+  ok(foc().dataset.my === '1', 'online grid Down -> my-books grid nearest column');
+  key('ArrowUp'); ok(foc() === onlineCards[1], 'my-books Up -> online grid');
+  key('Escape');
+  // reader: page-text row above controls row
+  click('[data-go="books"]'); doc.querySelector('[data-arg="0"]').click();
+  focusSel('#readBtn'); key('ArrowLeft');
+  ok(focusedId() === 'prevBtn', 'reader Left read->prev');
+  key('ArrowLeft'); ok(focusedId() === 'prevBtn', 'reader Left edge stays');
+  key('ArrowRight'); key('ArrowUp');
+  ok(foc().classList.contains('scrollable'), 'reader controls Up -> page text');
+  key('ArrowRight'); ok(foc().classList.contains('scrollable'), 'page text Right stays (own row)');
+  key('ArrowLeft'); ok(foc().classList.contains('scrollable'), 'page text Left stays');
+  key('ArrowDown'); ok(focusedId() === 'nextBtn', 'page text Down -> nearest control (Next)');
+  key('ArrowLeft'); ok(focusedId() === 'autoBtn', 'reader Left next->auto');
+  key('Escape'); key('Escape');
+  // scene: stacked line rows -> controls row
+  click('[data-go="speaking"]'); doc.querySelector('[data-arg="0"]').click();
+  const lines = () => Array.from(doc.querySelectorAll('.line-row'));
+  focusSel('#backBtn'); key('ArrowDown');
+  ok(foc() === lines()[0], 'scene Back Down -> line 1');
+  key('ArrowDown'); ok(foc() === lines()[1], 'scene Down -> line 2');
+  key('ArrowRight'); ok(foc() === lines()[1], 'scene line Right stays');
+  focusEl(lines()[lines().length - 1]); key('ArrowDown');
+  ok(focusedId() === 'playRecBtn', 'scene last line Down -> nearest control');
+  key('ArrowRight'); ok(focusedId() === 'playAllBtn', 'scene controls Right in-row');
+  key('ArrowRight'); ok(focusedId() === 'playAllBtn', 'scene controls Right edge stays');
+  key('ArrowUp'); ok(foc() === lines()[lines().length - 1], 'scene controls Up -> last line');
+  key('Escape'); key('Escape');
+  // listening: single controls row
+  click('#listenBtn');
+  focusSel('#playBtn'); key('ArrowLeft');
+  ok(focusedId() === 'prevBtn', 'listening Left play->prev');
+  key('ArrowRight'); key('ArrowRight'); key('ArrowRight'); key('ArrowRight');
+  ok(focusedId() === 'dimBtn', 'listening Right x4 -> dim');
+  key('ArrowRight'); ok(focusedId() === 'dimBtn', 'listening Right edge stays');
+  key('ArrowDown'); ok(focusedId() === 'dimBtn', 'listening Down stays');
+  key('ArrowUp'); ok(focusedId() === 'backBtn', 'listening Up -> Back');
+  key('ArrowDown'); ok(focusedId() === 'prevBtn', 'listening Back Down -> nearest control');
+  key('Escape');
+  // poems: search -> 3-col grid
+  click('[data-go="poems"]');
+  const ps = doc.querySelector('#poemSearch');
+  focusEl(ps); keyOn(ps, 'ArrowDown');
+  ok(foc().dataset.go === 'poem' && foc().dataset.arg === '0', 'poem search Down -> first poem');
+  key('ArrowRight'); ok(foc().dataset.arg === '1', 'poem grid Right in-row');
+  key('ArrowDown'); ok(foc().dataset.arg === '4', 'poem grid Down same column');
+  key('ArrowUp'); ok(foc().dataset.arg === '1', 'poem grid Up same column');
+  key('ArrowLeft'); key('ArrowLeft');
+  ok(foc().dataset.arg === '0', 'poem grid Left edge stays');
+  key('Escape');
+  // parents: 3-col menu grid, incomplete last row
+  click('#parentBtn');
+  focusSel('#importBtn'); key('ArrowRight');
+  ok(focusedId() === 'breakBtn', 'parents Right in-row');
+  key('ArrowDown'); ok(focusedId() === 'soundBtn', 'parents Down same column');
+  key('ArrowDown'); ok(focusedId() === 'updateBtn', 'parents Down to last row same column');
+  key('ArrowRight'); ok(focusedId() === 'updateBtn', 'parents Right edge stays');
+  key('ArrowUp'); key('ArrowLeft');
+  ok(focusedId() === 'autoNextBtn', 'parents Up+Left');
+  key('ArrowLeft'); ok(focusedId() === 'autoNextBtn', 'parents Left edge stays');
+  key('Escape');
+  // char detail: hear/stroke row
+  click('[data-go="charsMenu"]'); click('[data-arg="1"]');
+  doc.querySelector('.card').click();
+  focusSel('#hearBtn'); key('ArrowRight');
+  ok(focusedId() === 'strokeBtn', 'char detail Right hear->stroke');
+  key('ArrowRight'); ok(focusedId() === 'strokeBtn', 'char detail Right edge stays');
+  key('ArrowUp'); ok(focusedId() === 'backBtn', 'char detail Up -> Back');
+  key('ArrowDown'); ok(focusedId() === 'hearBtn', 'char detail Back Down -> Hear');
+  key('Escape'); key('Escape'); key('Escape');
+  ok(doc.querySelectorAll('.tile').length === 6, 'v1.6 back home');
+  focusSel('[data-go="books"]'); key('ArrowRight');
+  ok(focusedGo() === 'songs', 'v1.6 final check Stories Right -> Songs');
+}
+
+
+v14Tests().then(v15Tests).then(v16Tests).then(() => {
   console.log(`\n${pass} passed, ${fail} failed`);
   console.log(fail === 0 ? 'ALL PASS' : 'FAILURES PRESENT');
   process.exit(fail ? 1 : 0);
