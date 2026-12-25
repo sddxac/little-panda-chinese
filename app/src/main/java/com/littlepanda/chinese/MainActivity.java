@@ -167,7 +167,7 @@ public class MainActivity extends Activity {
 
     public class Bridge {
         @JavascriptInterface public boolean isNative() { return true; }
-        @JavascriptInterface public String version() { return "1.5"; }
+        @JavascriptInterface public String version() { return "1.6"; }
 
         @JavascriptInterface public void playClip(String path, float rate) {
             ui.post(() -> {
