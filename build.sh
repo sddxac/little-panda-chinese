@@ -1,8 +1,8 @@
 #!/bin/bash
 # Hand-rolled APK build: aapt2 + javac + d8 + zipalign + apksigner (no Gradle)
 set -e
-: "${KEYSTORE_PASS:?set KEYSTORE_PASS}"
 cd "$(dirname "$0")"
+: "${KEYSTORE_PASS:?set KEYSTORE_PASS}"
 if [ -d "$PWD/toolchain/jdk" ]; then TC="$PWD/toolchain"; else TC="$PWD/../kids-tv-learning/toolchain"; fi
 export JAVA_HOME="$TC/jdk"
 export PATH="$JAVA_HOME/bin:$PATH"
@@ -82,10 +82,10 @@ fi
 echo "== apksigner sign =="
 "$BT/apksigner" sign --ks "$PWD/little-panda.keystore" --ks-pass "pass:$KEYSTORE_PASS" \
   --key-pass "pass:$KEYSTORE_PASS" --ks-key-alias littlepanda \
-  --out "$OUT/little-panda-chinese-v1.3.1.apk" "$OUT/app-aligned.apk"
+  --out "$OUT/little-panda-chinese-v1.4.apk" "$OUT/app-aligned.apk"
 
 echo "== verify =="
-"$BT/apksigner" verify --verbose "$OUT/little-panda-chinese-v1.3.1.apk"
-"$BT/aapt2" dump badging "$OUT/little-panda-chinese-v1.3.1.apk" | head -30
-ls -lh "$OUT/little-panda-chinese-v1.3.1.apk"
+"$BT/apksigner" verify --verbose "$OUT/little-panda-chinese-v1.4.apk"
+"$BT/aapt2" dump badging "$OUT/little-panda-chinese-v1.4.apk" | head -30
+ls -lh "$OUT/little-panda-chinese-v1.4.apk"
 echo "BUILD_OK"
