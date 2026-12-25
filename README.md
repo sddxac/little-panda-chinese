@@ -25,6 +25,10 @@ phone landscape) plus a web version from the same code.
 - 🎋 v1.2 visual upgrade: bamboo-forest backdrop, animated panda mascot
   (blink/bob/wave), dimensional gradient tiles, jelly buttons, distinct
   background theme per section. CSS/SVG only, no logic changes.
+- ⏭️ v1.4: finishing a picture book (built-in / online / imported) shows
+  Read again / Choose another plus a ~5s countdown to auto-read the next
+  book on the same shelf (stops at the end; any key/tap cancels;
+  Parents-area toggle, default on)
 - 🔄 Silent once-a-day update check with home banner + in-app download
   (TV app); web version has a Download TV APK button
 
