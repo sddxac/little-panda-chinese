@@ -1,5 +1,5 @@
 'use strict';
-/* Little Panda Chinese v1.3.1 — English-guided Chinese for overseas kids.
+/* Little Panda Chinese v1.4 — English-guided Chinese for overseas kids.
    Patterns (D-pad focus, safe margins, stars/plan/break) reused from
    Kids Learning Park; all content original/open-licensed (CREDITS.md). */
 const $=s=>document.querySelector(s);
@@ -9,11 +9,24 @@ const isNative=()=>!!(window.AndroidBridge&&window.AndroidBridge.isNative&&windo
 const today=()=>new Date().toISOString().slice(0,10);
 function load(k,d){try{const v=localStorage.getItem('lpc-'+k);return v?JSON.parse(v):d}catch(e){return d}}
 function save(k,v){try{localStorage.setItem('lpc-'+k,JSON.stringify(v))}catch(e){}}
-let stars=load('stars',0), progress=load('progress',{}), settings=Object.assign({pinyin:true,breakMin:15,rate:1},load('settings',{}));
+let stars=load('stars',0), progress=load('progress',{}), settings=Object.assign({pinyin:true,breakMin:15,rate:1,autoNext:true},load('settings',{}));
 let planDone=load('planDone',{}); if(planDone.date!==today())planDone={date:today(),steps:{}};
 let myBooksWeb=load('myBooksWeb',[]);
 let screen='home', navStack=[], overlayOpen=false, screenGen=0, dialogLock=null, breakTimer=null, activeSec=0, lastTick=Date.now();
 let audioQueue=[], audioCb=null, audioGen=0;
+let nextCountdown=null, suppressCancelOnce=false;
+function cancelNextCountdown(){
+  if(!nextCountdown)return false;
+  const c=nextCountdown;nextCountdown=null;c.cancelled=true;
+  if(c.timer)clearInterval(c.timer);
+  const el=$('#nextCountdown');
+  if(el)el.innerHTML='⏸ Auto-next cancelled — you choose! 已取消自动下一本，你来选吧！';
+  return true;
+}
+function clearNextCountdown(){
+  if(nextCountdown){nextCountdown.cancelled=true;
+    if(nextCountdown.timer)clearInterval(nextCountdown.timer);nextCountdown=null}
+}
 
 function toast(msg,ms){const t=$('#toast');t.innerHTML='<div class="toast">'+esc(msg)+'</div>';clearTimeout(t._h);t._h=setTimeout(()=>t.innerHTML='',ms||2600)}
 function addStars(n){stars+=n;save('stars',stars);const el=$('#stars');if(el)el.textContent='⭐ '+stars}
@@ -56,6 +69,7 @@ function setFocus(el){document.querySelectorAll('.focused').forEach(e=>e.classLi
     el.scrollIntoView({block:'nearest',inline:'nearest'})}}
 function focusFirst(sel){const els=focusables();const t=(sel&&$(sel))||els[0];setFocus(t)}
 document.addEventListener('keydown',e=>{
+  if(nextCountdown)cancelNextCountdown();
   const k=e.key;
   if(e.target&&e.target.tagName==='INPUT'&&k!=='Escape'&&k!=='ArrowDown'&&k!=='ArrowUp')return;
   if(k==='Escape'||k==='Backspace'){e.preventDefault();window.__back();return}
@@ -79,7 +93,12 @@ document.addEventListener('keydown',e=>{
     if(score<bestScore){bestScore=score;best=el}}
   if(best)setFocus(best);
 });
-document.addEventListener('click',e=>{const b=e.target.closest('button');
+document.addEventListener('pointerdown',()=>{if(nextCountdown)cancelNextCountdown()},true);
+document.addEventListener('touchstart',()=>{if(nextCountdown)cancelNextCountdown()},{capture:true,passive:true});
+document.addEventListener('click',e=>{
+  if(suppressCancelOnce)suppressCancelOnce=false;
+  else if(nextCountdown)cancelNextCountdown();
+  const b=e.target.closest('button');
   // Don't steal focus back to a button an overlay now covers.
   if(b&&document.contains(b)&&(!overlayOpen||$('#overlay').contains(b)))setFocus(b)});
 window.__back=function(){
@@ -93,6 +112,7 @@ let curArg=null;
 
 /* ---------- dialog ---------- */
 function dialog(title,html,buttons,opts){
+  cancelNextCountdown();
   overlayOpen=true;dialogLock=(opts&&opts.onCancel)||null;
   $('#overlay').innerHTML='<div class="overlay"><div class="dialog"><h2>'+esc(title)+'</h2>'+html+
     '<div>'+buttons.map((b,i)=>'<button class="btn '+(b.cls||'')+'" data-dlg="'+i+'">'+esc(b.label)+'</button>').join('')+'</div></div></div>';
@@ -413,6 +433,64 @@ function playRecording(){
   else toast('Record yourself first · 先录音哦');
 }
 
+/* ---------- book finished: countdown to next book (v1.4) ---------- */
+function openNextBook(next,gen){
+  const token={gen:gen,cancelled:false,timer:null};
+  nextCountdown=token;
+  const el=$('#nextCountdown');
+  if(el)el.innerHTML='⏭ Opening “'+esc(next.titleEn)+'”… 正在打开《'+esc(next.titleZh)+'》…';
+  const fail=()=>{if(nextCountdown===token)nextCountdown=null;
+    const e=$('#nextCountdown');
+    if(e&&gen===screenGen)e.innerHTML='⚠️ Could not open the next book (offline?) — please choose. 下一本打开失败（可能没网），请你来选。'};
+  try{
+    const r=next.open(()=>token.cancelled||gen!==screenGen);
+    if(r&&r.catch)r.catch(fail);
+  }catch(e){fail()}
+}
+function startNextCountdown(next,gen){
+  let remainMs=5000;
+  const token={gen:gen,cancelled:false,timer:null};
+  nextCountdown=token;
+  const paint=()=>{const el=$('#nextCountdown');if(!el)return;
+    const sec=Math.max(1,Math.ceil(remainMs/1000));
+    el.innerHTML='⏭ Next book in <b>'+sec+'</b>… '+sec+' 秒后自动读下一本<br>“'+
+      esc(next.titleEn)+'”《'+esc(next.titleZh)+'》'};
+  paint();
+  token.timer=setInterval(()=>{
+    if(token.cancelled||gen!==screenGen||nextCountdown!==token){
+      clearInterval(token.timer);return}
+    remainMs-=250;
+    if(remainMs<=0){clearInterval(token.timer);token.timer=null;
+      openNextBook(next,gen);return}
+    paint();
+  },250);
+}
+function showBookFinished(opts){
+  const gen=screenGen;stopAudio();
+  const next=opts.next||null, autoOn=settings.autoNext!==false;
+  chrome('The End','读完啦',
+   '<div class="panel" style="margin:auto;width:78%">'+
+   '<div class="big-panda">'+PANDA_SVG+'</div>'+
+   '<div class="en" style="font-size:4vh;font-weight:800">🎉 You finished “'+
+     esc(opts.titleEn)+'”<br>读完啦：《'+esc(opts.titleZh)+'》</div>'+
+   '<div class="next-countdown" id="nextCountdown" aria-live="polite">'+
+   (next?(autoOn?'':'⏭ Next book 下一本：“'+esc(next.titleEn)+'”《'+esc(next.titleZh)+'》'+
+      '<br><span class="small-note">Auto-next is off (Parents area) 自动下一本已关闭（家长区可打开）</span>')
+     :'🌈 That was the last book on this shelf! 这是这一排的最后一本啦！')+'</div>'+
+   '<div class="row" style="justify-content:center">'+
+   '<button class="btn" id="readAgainBtn">🔁 Read again 再读一遍</button>'+
+   (next?'<button class="btn pink" id="nextNowBtn">⏭ Read next now 现在读下一本</button>':'')+
+   '<button class="btn grey" id="chooseAnotherBtn">📚 Choose another 换一本</button></div>'+
+   '<p class="small-note">Press any key or tap anywhere to stop the countdown. 按任意键或点任意处可取消倒计时。</p></div>',
+   {focus:'#readAgainBtn'});
+  const choose=fn=>()=>{clearNextCountdown();fn()};
+  $('#readAgainBtn').onclick=choose(opts.readAgain);
+  $('#chooseAnotherBtn').onclick=choose(()=>{navStack=[];render('books')});
+  const nn=$('#nextNowBtn');
+  if(nn)nn.onclick=choose(()=>openNextBook(next,gen));
+  if(next&&autoOn)startNextCountdown(next,gen);
+}
+
 /* ---------- books ---------- */
 function allMyBooks(){
   let native=[];
@@ -439,9 +517,19 @@ function renderBooks(){
   bindMenu();fillOnline('story','#onlineStories');
   document.querySelectorAll('[data-my]').forEach(b=>b.onclick=()=>go('myReader',mine[+b.dataset.my]));
 }
-function renderReader(bookIdx){
-  const gen=screenGen;const b=DATA.books[bookIdx];let page=0,auto=false;
+function renderReader(bookIdx,opts){
+  opts=opts||{};
+  const gen=screenGen;const b=DATA.books[bookIdx];let page=0,auto=!!opts.auto,finished=false;
+  function finish(){
+    if(finished||gen!==screenGen)return;finished=true;markPlan('book');
+    const nb=DATA.books[bookIdx+1];
+    showBookFinished({titleEn:b.titleEn,titleZh:b.titleZh,
+      next:nb?{titleEn:nb.titleEn,titleZh:nb.titleZh,
+        open:()=>render('reader',{idx:bookIdx+1,auto:true})}:null,
+      readAgain:()=>render('reader',{idx:bookIdx,auto:auto})});
+  }
   function show(){
+    finished=false;
     const p=b.pages[page];
     chrome(b.titleEn,b.titleZh,
      '<div class="reader"><div class="scene">'+p.emoji+'</div>'+
@@ -455,22 +543,37 @@ function renderReader(bookIdx){
      '<button class="btn pink" id="autoBtn">🔁 Auto-turn 自动翻页: '+(auto?'On 开':'Off 关')+'</button>'+
      '<button class="btn grey" id="nextBtn">Next 下一页 ➡</button></div>',{focus:'#readBtn'});
     const read=()=>speak([clip('book-'+bookIdx+'-'+page+'.mp3')],()=>{
-      if(auto&&page<b.pages.length-1)setTimeout(()=>{if(gen===screenGen){page++;show()}},700);
-      if(page===b.pages.length-1)markPlan('book')});
+      if(gen!==screenGen)return;
+      if(page<b.pages.length-1){
+        if(auto)setTimeout(()=>{if(gen===screenGen){page++;show()}},700);
+      }else finish()});
     $('#readBtn').onclick=read;
     $('#prevBtn').onclick=()=>{if(page>0){page--;show()}};
-    $('#nextBtn').onclick=()=>{if(page<b.pages.length-1){page++;show()}else markPlan('book')};
+    $('#nextBtn').onclick=()=>{if(page<b.pages.length-1){page++;show()}
+      else{suppressCancelOnce=true;finish()}};
     $('#pyBtn').onclick=()=>{settings.pinyin=!settings.pinyin;save('settings',settings);show()};
-    $('#autoBtn').onclick=()=>{auto=!auto;show();if(auto)read()};
+    $('#autoBtn').onclick=()=>{auto=!auto;show()};
     setTimeout(()=>{if(gen===screenGen)read()},300);
   }
   show();
 }
-function renderMyReader(book){
-  const gen=screenGen;let page=0,auto=false;
+function renderMyReader(arg){
+  const book=(arg&&arg.book)?arg.book:arg;
+  const gen=screenGen;let page=0,auto=!!(arg&&arg.auto),finished=false;
+  function finish(){
+    if(finished||gen!==screenGen)return;finished=true;markPlan('book');
+    const mine=allMyBooks();
+    const i=mine.findIndex(x=>x.id===book.id&&x.source===book.source);
+    const nb=i>=0?mine[i+1]:null;
+    showBookFinished({titleEn:cleanTitle(book.title),titleZh:cleanTitle(book.title),
+      next:nb?{titleEn:cleanTitle(nb.title),titleZh:cleanTitle(nb.title),
+        open:()=>render('myReader',{book:nb,auto:true})}:null,
+      readAgain:()=>render('myReader',{book:book,auto:auto})});
+  }
   function imgSrc(p){return book.source==='native'
     ?'https://littlepanda.local/mybooks/'+book.id+'/'+p.img:p.img}
   function show(){
+    finished=false;
     const p=book.pages[page];
     chrome(cleanTitle(book.title),'我的绘本',
      '<div class="reader"><div class="scene"><img src="'+esc(imgSrc(p))+'" alt=""></div>'+
@@ -482,12 +585,18 @@ function renderMyReader(book){
      '<button class="btn grey" id="nextBtn">Next 下一页 ➡</button>'+
      '<button class="btn pink" id="delBookBtn">🗑 Delete 删除这本书</button></div>',{focus:'#readBtn'});
     $('#delBookBtn').onclick=()=>confirmDeleteBook(book,()=>{navStack=[];render('books')});
-    const read=()=>{if(p.text)speak([sayZh(p.text)],()=>{
-      if(auto&&page<book.pages.length-1)setTimeout(()=>{if(gen===screenGen){page++;show()}},700)})};
+    const afterRead=()=>{if(gen!==screenGen)return;
+      if(page<book.pages.length-1){
+        if(auto)setTimeout(()=>{if(gen===screenGen){page++;show()}},700);
+      }else finish()};
+    const read=()=>{if(p.text)speak([sayZh(p.text)],afterRead);
+      else if(auto)setTimeout(afterRead,600)};
     $('#readBtn').onclick=read;
     $('#prevBtn').onclick=()=>{if(page>0){page--;show()}};
-    $('#nextBtn').onclick=()=>{if(page<book.pages.length-1){page++;show()}};
-    $('#autoBtn').onclick=()=>{auto=!auto;show();if(auto)read()};
+    $('#nextBtn').onclick=()=>{if(page<book.pages.length-1){page++;show()}
+      else{suppressCancelOnce=true;finish()}};
+    $('#autoBtn').onclick=()=>{auto=!auto;show()};
+    if(auto)setTimeout(()=>{if(gen===screenGen&&!finished)read()},300);
   }
   show();
 }
@@ -607,7 +716,9 @@ async function fillOnline(type,sel){
     if(inp)inp.oninput=()=>{st.q=inp.value;const pos=inp.selectionStart;rerender();
       const n=$(sel+' [data-lib-search]');if(n){setFocus(n);try{n.setSelectionRange(pos,pos)}catch(e){}}};
     document.querySelectorAll(sel+' [data-online]').forEach(b=>b.onclick=()=>{
-      const item=list.find(x=>x.id===b.dataset.online);openOnlineItem(item)});
+      const item=list.find(x=>x.id===b.dataset.online);
+      openOnlineItem(item,list.map(x=>({id:x.id,type:x.type,titleEn:x.titleEn,
+        titleZh:x.titleZh,emoji:x.emoji,url:x.url})))});
   };
   const cached=load('onlineCatalog',null);
   if(cached&&cached.items)renderItems(cached.items,'');
@@ -623,10 +734,13 @@ async function fillOnline(type,sel){
     else if($(sel))$(sel).innerHTML='<p class="small-note">Could not load online content (offline?). Built-in stories still work!<br>在线内容加载失败（没网？），内置绘本照常看。</p>';
   }
 }
-async function openOnlineItem(item){
+async function openOnlineItem(item,listMeta){
   if(!item)return;
   const saved=onlineSaved();
-  if(saved[item.id]){go(item.type==='story'?'onlineReader':'onlineRhyme',saved[item.id]);return}
+  if(saved[item.id]){
+    if(item.type==='story')go('onlineReader',{doc:saved[item.id],list:listMeta});
+    else go('onlineRhyme',saved[item.id]);
+    return}
   if(!/^content\/(stories|rhymes)\/[a-z0-9-]+\.json$/.test(item.url||'')){
     toast('Bad content link · 内容链接不对');return}
   toast('Downloading… 下载中…');
@@ -635,12 +749,45 @@ async function openOnlineItem(item){
     if(!doc||doc.id!==item.id||!(doc.pages||doc.lines))throw new Error('bad doc');
     const all=onlineSaved();all[doc.id]=doc;save('onlineSaved',all);
     toast('Saved on this device ✅ 已保存到本机');
-    go(doc.type==='story'?'onlineReader':'onlineRhyme',doc);
+    if(doc.type==='story')go('onlineReader',{doc:doc,list:listMeta});
+    else go('onlineRhyme',doc);
   }catch(e){toast('Download failed (offline?) 下载失败，可能没网')}
 }
-function renderOnlineReader(b){
-  const gen=screenGen;let page=0,auto=false;
+async function openOnlineDoc(meta,list,isCancelled){
+  const saved=onlineSaved();
+  if(saved[meta.id]){
+    if(!isCancelled())render('onlineReader',{doc:saved[meta.id],list:list,auto:true});
+    return}
+  if(!/^content\/(stories|rhymes)\/[a-z0-9-]+\.json$/.test(meta.url||''))
+    throw new Error('bad url');
+  const doc=await fetchJsonTimeout(ONLINE_BASE+meta.url,10000);
+  if(!doc||doc.id!==meta.id||!doc.pages)throw new Error('bad doc');
+  const all=onlineSaved();all[doc.id]=doc;save('onlineSaved',all);
+  if(!isCancelled())render('onlineReader',{doc:doc,list:list,auto:true});
+}
+function renderOnlineReader(arg){
+  const b=(arg&&arg.doc)?arg.doc:arg;
+  const listMeta=(arg&&arg.list)||null;
+  const gen=screenGen;let page=0,auto=!!(arg&&arg.auto),finished=false;
+  function finish(){
+    if(finished||gen!==screenGen)return;finished=true;markPlan('book');
+    let list=listMeta;
+    if(!list||!list.length){
+      const cat=load('onlineCatalog',null);
+      list=(cat&&cat.items?cat.items.filter(x=>x.type==='story')
+        :Object.values(onlineSaved()).filter(d=>d.type==='story'))
+        .map(x=>({id:x.id,type:'story',titleEn:x.titleEn,titleZh:x.titleZh,
+          emoji:x.emoji,url:x.url}));
+    }
+    const i=list.findIndex(x=>x.id===b.id);
+    const meta=i>=0?list[i+1]||null:null;
+    showBookFinished({titleEn:b.titleEn,titleZh:b.titleZh,
+      next:meta?{titleEn:meta.titleEn,titleZh:meta.titleZh,
+        open:isCancelled=>openOnlineDoc(meta,list,isCancelled)}:null,
+      readAgain:()=>render('onlineReader',{doc:b,list:listMeta,auto:auto})});
+  }
   function show(){
+    finished=false;
     const p=b.pages[page];
     chrome(b.titleEn,b.titleZh,
      '<div class="reader"><div class="scene">'+esc(p.emoji||b.emoji||'📖')+'</div>'+
@@ -654,13 +801,16 @@ function renderOnlineReader(b){
      '<button class="btn pink" id="autoBtn">🔁 Auto-turn 自动翻页: '+(auto?'On 开':'Off 关')+'</button>'+
      '<button class="btn grey" id="nextBtn">Next 下一页 ➡</button></div>',{focus:'#readBtn'});
     const read=()=>speak([sayZh(p.zh)],()=>{
-      if(auto&&page<b.pages.length-1)setTimeout(()=>{if(gen===screenGen){page++;show()}},700);
-      if(page===b.pages.length-1)markPlan('book')});
+      if(gen!==screenGen)return;
+      if(page<b.pages.length-1){
+        if(auto)setTimeout(()=>{if(gen===screenGen){page++;show()}},700);
+      }else finish()});
     $('#readBtn').onclick=read;
     $('#prevBtn').onclick=()=>{if(page>0){page--;show()}};
-    $('#nextBtn').onclick=()=>{if(page<b.pages.length-1){page++;show()}else markPlan('book')};
+    $('#nextBtn').onclick=()=>{if(page<b.pages.length-1){page++;show()}
+      else{suppressCancelOnce=true;finish()}};
     $('#pyBtn').onclick=()=>{settings.pinyin=!settings.pinyin;save('settings',settings);show()};
-    $('#autoBtn').onclick=()=>{auto=!auto;show();if(auto)read()};
+    $('#autoBtn').onclick=()=>{auto=!auto;show()};
     setTimeout(()=>{if(gen===screenGen)read()},300);
   }
   show();
@@ -729,10 +879,11 @@ function renderParents(){
    '<button class="card menu-card" id="importBtn"><div class="emoji">📥</div><div class="en">Import a book</div><div class="zh">导入绘本 PDF/照片'+(isNative()?' + OCR 识字':'（网页版仅照片）')+'</div></button>'+
    '<button class="card menu-card" id="breakBtn"><div class="emoji">👀</div><div class="en">Eye rest: '+(settings.breakMin?settings.breakMin+' min':'Off')+'</div><div class="zh">护眼休息提醒</div></button>'+
    '<button class="card menu-card" id="pyBtn"><div class="emoji">拼音</div><div class="en">Pinyin: '+(settings.pinyin?'On':'Off')+'</div><div class="zh">拼音标注开关</div></button>'+
+   '<button class="card menu-card" id="autoNextBtn"><div class="emoji">⏭️</div><div class="en">Auto next book: '+(settings.autoNext!==false?'On':'Off')+'</div><div class="zh">读完自动下一本：'+(settings.autoNext!==false?'开':'关')+'</div></button>'+
    '<button class="card menu-card" id="soundBtn"><div class="emoji">🔊</div><div class="en">Sound test</div><div class="zh">声音测试</div></button>'+
    '<button class="card menu-card" id="backupBtn"><div class="emoji">💾</div><div class="en">Backup</div><div class="zh">导出/导入备份</div></button>'+
    (isNative()?'':'<button class="card menu-card" id="dlApkBtn"><div class="emoji">⬇️</div><div class="en">Download TV APK</div><div class="zh">下载电视版 APK</div></button>')+
-   '<button class="card menu-card" id="updateBtn"><div class="emoji">🔄</div><div class="en">Check for updates</div><div class="zh">检查更新 v1.3.1</div></button>'+
+   '<button class="card menu-card" id="updateBtn"><div class="emoji">🔄</div><div class="en">Check for updates</div><div class="zh">检查更新 v1.4</div></button>'+
    '</div>'+
    (mine.length?'<h2 style="font-size:3.2vh">My Books 我的绘本</h2>'+mine.map((b,i)=>
      '<div class="plan-step"><span class="ic">📕</span><span class="tx">'+esc(cleanTitle(b.title))+' · '+b.pages.length+' pages</span>'+
@@ -746,6 +897,8 @@ function renderParents(){
     settings.breakMin=opts[(opts.indexOf(settings.breakMin)+1)%opts.length];
     save('settings',settings);activeSec=0;renderParents()};
   $('#pyBtn').onclick=()=>{settings.pinyin=!settings.pinyin;save('settings',settings);renderParents()};
+  $('#autoNextBtn').onclick=()=>{settings.autoNext=settings.autoNext===false;
+    save('settings',settings);renderParents()};
   $('#soundBtn').onclick=()=>speak([clip('ui-hello-en.mp3'),clip('ui-hello-zh.mp3')]);
   $('#updateBtn').onclick=checkUpdate;
   const dlApk=$('#dlApkBtn');if(dlApk)dlApk.onclick=()=>window.open(DOWNLOAD_URL,'_blank');
@@ -759,7 +912,7 @@ function renderParents(){
        {label:'Cancel 取消',cls:'grey',fn:closeDialog}]);
   });
 }
-const APP_VERSION_CODE=7, APP_VERSION='1.3.1';
+const APP_VERSION_CODE=8, APP_VERSION='1.4';
 const UPDATE_URL='https://raw.githubusercontent.com/sddxac/little-panda-chinese/main/releases/version.json';
 const DOWNLOAD_URL='https://github.com/sddxac/little-panda-chinese/releases/latest/download/little-panda-chinese.apk';
 let updateInfo=load('updateInfo',null);
@@ -873,11 +1026,12 @@ function doImport(){
 
 /* ---------- router ---------- */
 function render(name,arg,fromBack){
+  clearNextCountdown();
   screenGen++;screen=name;curArg=arg;stopAudio();clearInterval(strokeTimer);
   const R={home:renderHome,plan:renderPlan,pinyinMenu:renderPinyinMenu,pyLearn:()=>renderPyLearn(arg),
     charsMenu:renderCharsMenu,charsLevel:()=>renderCharsLevel(arg),charDetail:()=>renderCharDetail(arg),
     quiz:()=>renderQuiz(arg),speaking:renderSpeaking,scene:()=>renderScene(+arg),
-    books:renderBooks,reader:()=>renderReader(+arg),myReader:()=>renderMyReader(arg),
+    books:renderBooks,reader:()=>{const a=(arg&&typeof arg==='object')?arg:{idx:+arg};renderReader(+a.idx,a)},myReader:()=>renderMyReader(arg),
     songs:renderSongs,song:()=>renderSong(+arg),onlineReader:()=>renderOnlineReader(arg),onlineRhyme:()=>renderOnlineRhyme(arg),listening:renderListening,
     weak:renderWeak,parents:renderParents};
   (R[name]||renderHome)();
