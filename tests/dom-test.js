@@ -9,7 +9,7 @@ const html = fs.readFileSync(path.join(WWW, 'index.html'), 'utf8')
   .replace(/<script src="[^"]+"><\/script>/g, '');
 const dom = new JSDOM(html, { url: 'https://littlepanda.local/', runScripts: 'dangerously', pretendToBeVisual: true });
 const w = dom.window;
-w.Audio = class { constructor(src) { this.src = src; } play() { setTimeout(() => this.onended && this.onended(), 1); return Promise.resolve(); } pause() {} };
+w.Audio = class { constructor(src) { this.src = src; } play() { if (w.__audioEnds !== false) setTimeout(() => this.onended && this.onended(), 1); return Promise.resolve(); } pause() {} };
 w.HTMLElement.prototype.scrollIntoView = function () {};
 // jsdom has no layout: give buttons a deterministic grid geometry so the
 // app's real arrow-key focus handler can be exercised end to end.
@@ -237,7 +237,8 @@ const m = text().match(/What is (\d+) × (\d+)/);
 const ans = String(+m[1] * +m[2]);
 Array.from(doc.querySelectorAll('[data-v]')).find(b => b.dataset.v === ans).click();
 ok(text().includes('Import a book'), 'parents unlocked');
-ok(text().includes('检查更新 v1.3.1'), 'parents update card shows v1.3');
+ok(text().includes('检查更新 v1.4'), 'parents update card shows v1.4');
+ok(text().includes('Auto next book: On') && text().includes('读完自动下一本：开'), 'parent auto-next toggle default ON');
 ok(text().includes('Make Me a Hanzi'), 'credits shown');
 ok(!!doc.querySelector('#dlApkBtn'), 'web APK download button in parents');
 click('#updateBtn');
@@ -246,7 +247,7 @@ click('#updateBtn');
 const appSrc = fs.readFileSync(path.join(WWW, 'app.js'), 'utf8');
 ok(appSrc.includes('silentUpdateCheck') && appSrc.includes('lastUpdateCheck'), 'silent once/day update check');
 ok(appSrc.includes('bannerUpdateBtn') && appSrc.includes('updateDismissed'), 'dismissible update banner');
-ok(appSrc.includes('APP_VERSION_CODE=7') && appSrc.includes("APP_VERSION='1.3.1'"), 'version 1.3.1 code 7');
+ok(appSrc.includes('APP_VERSION_CODE=8') && appSrc.includes("APP_VERSION='1.4'"), 'version 1.4 code 8');
 ok(appSrc.includes("onlineStoriesBtn').onclick=()=>go('books')") &&
    appSrc.includes("onlineRhymesBtn').onclick=()=>go('songs')"), 'online banner wired to existing screens');
 ok(appSrc.includes('online-pill') && appSrc.includes('ONLINE 在线'), 'online pill in card template');
@@ -254,7 +255,7 @@ ok(appSrc.includes('PANDA_SVG') && appSrc.includes('applyTheme'), 'mascot + them
 ok(appSrc.includes('homeUpdateBtn') && appSrc.includes("hu.onclick=checkUpdate"), 'home check-update button wired');
 ok(appSrc.includes('releases/latest/download/little-panda-chinese.apk'), 'stable APK download link');
 const manifest = fs.readFileSync(path.join(__dirname, '..', 'app/src/main/AndroidManifest.xml'), 'utf8');
-ok(manifest.includes('versionCode="7"') && manifest.includes('versionName="1.3.1"'), 'manifest v1.3.1');
+ok(manifest.includes('versionCode="8"') && manifest.includes('versionName="1.4"'), 'manifest v1.4');
 // height budgets + safe margins + focus visibility (static CSS contract)
 const css = html;
 ok(css.includes('padding:4.5vh 4vw'), 'safe margins unchanged 4.5vh/4vw');
@@ -308,6 +309,186 @@ const javaSrc = fs.readFileSync(path.join(__dirname, '..', 'app/src/main/java/co
 ok(javaSrc.includes('ocrStats') && javaSrc.includes('return null'), 'native OCR failure distinct from blank');
 ok(!appSrc.includes('planLock') && !appSrc.includes('lockPlan'), 'no empty-plan lock feature to break');
 
-console.log(`\n${pass} passed, ${fail} failed`);
-console.log(fail === 0 ? 'ALL PASS' : 'FAILURES PRESENT');
-process.exit(fail ? 1 : 0);
+
+// ---------- v1.4 auto-read next book ----------
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const realSetInterval = w.setInterval.bind(w), realClearInterval = w.clearInterval.bind(w);
+let fakeTimers = [];
+function installFakeTimers() { fakeTimers = [];
+  w.setInterval = (fn, ms) => { const t = { fn, ms, cleared: false }; fakeTimers.push(t); return t; };
+  w.clearInterval = t => { if (t && typeof t === 'object') t.cleared = true; }; }
+function restoreTimers() { w.setInterval = realSetInterval; w.clearInterval = realClearInterval; }
+function tickCountdown(n) { const t = fakeTimers[fakeTimers.length - 1];
+  for (let i = 0; i < n; i++) { if (!t || t.cleared) break; t.fn(); } }
+const countdownText = () => (doc.querySelector('#nextCountdown') || {}).textContent || '';
+function finishCurrentBook() { // Next through to last page, then Next = finish
+  for (let i = 0; i < 12 && doc.querySelector('#nextBtn'); i++) {
+    const m = text().match(/Page (\d+) \/ (\d+)/);
+    click('#nextBtn');
+    if (m && +m[1] === +m[2]) break;
+  }
+}
+async function v14Tests() {
+  w.__audioEnds = false; // scheduled page reads never end: finish via Next only
+  // parents screen is current (unlocked above); go home -> books -> book 0
+  key('Escape');
+  ok(doc.querySelectorAll('.tile').length === 5, 'v1.4 back home');
+  click('[data-go="books"]');
+  doc.querySelector('[data-arg="0"]').click();
+  ok(text().includes('Page 1 / 6'), 'v1.4 book0 page1');
+  installFakeTimers();
+  finishCurrentBook();
+  ok(text().includes('The End') && text().includes('读完啦'), 'finish screen bilingual');
+  ok(!!doc.querySelector('#readAgainBtn') && !!doc.querySelector('#chooseAnotherBtn'),
+     'Read again + Choose another buttons kept');
+  const nb1 = w.eval('window.DATA.books[1]');
+  ok(countdownText().includes('Next book in 5') && countdownText().includes('5 秒后自动读下一本'),
+     'countdown shows 5s bilingual: ' + countdownText());
+  ok(countdownText().includes(nb1.titleEn) && countdownText().includes(nb1.titleZh),
+     'countdown shows next title bilingual');
+  ok(fakeTimers.length === 1 && fakeTimers[0].ms === 250, 'countdown ticks 250ms x20 = ~5s');
+  tickCountdown(4);
+  ok(countdownText().includes('Next book in 4'), 'countdown decrements');
+  // cancel on key
+  key('ArrowRight');
+  ok(countdownText().includes('Auto-next cancelled') && countdownText().includes('已取消自动下一本'),
+     'any key cancels countdown');
+  tickCountdown(30);
+  ok(!!doc.querySelector('#readAgainBtn') && !text().includes('Page 1'), 'cancelled countdown never advances');
+  restoreTimers();
+  // Read again, finish again, cancel on tap (pointerdown)
+  click('#readAgainBtn');
+  ok(text().includes('Page 1 / 6'), 'Read again restarts same book');
+  installFakeTimers(); finishCurrentBook();
+  ok(countdownText().includes('Next book in 5'), 'countdown restarts after Read again');
+  doc.body.dispatchEvent(new w.Event('pointerdown', { bubbles: true }));
+  ok(countdownText().includes('Auto-next cancelled'), 'tap (pointerdown) cancels countdown');
+  tickCountdown(30);
+  ok(!!doc.querySelector('#chooseAnotherBtn'), 'tap-cancelled countdown never advances');
+  restoreTimers();
+  // finish again, cancel on plain click (non-button)
+  click('#readAgainBtn');
+  installFakeTimers(); finishCurrentBook();
+  doc.querySelector('#nextCountdown').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  ok(countdownText().includes('Auto-next cancelled'), 'click anywhere cancels countdown');
+  restoreTimers();
+  // expiry auto-reads next book with auto-turn on
+  click('#readAgainBtn');
+  installFakeTimers(); finishCurrentBook();
+  tickCountdown(19);
+  ok(!!doc.querySelector('#readAgainBtn'), 'still counting at 4.75s');
+  tickCountdown(1);
+  restoreTimers();
+  ok(text().includes(nb1.titleEn) && text().includes('Page 1'), 'countdown expiry opens next built-in book');
+  ok(doc.querySelector('#autoBtn').textContent.includes('On'), 'next book auto-turn ON (auto-reads through)');
+  // end of built-in shelf: last book stops gracefully, no countdown
+  key('Escape'); // back to bookshelf
+  const lastIdx = w.eval('window.DATA.books.length') - 1;
+  doc.querySelector('[data-arg="' + lastIdx + '"]').click();
+  installFakeTimers(); finishCurrentBook();
+  ok(countdownText().includes('last book on this shelf') && countdownText().includes('最后一本'),
+     'end-of-list stops gracefully bilingual');
+  ok(!doc.querySelector('#nextNowBtn') && fakeTimers.length === 0, 'end-of-list: no next button, no countdown timer');
+  ok(!!doc.querySelector('#readAgainBtn') && !!doc.querySelector('#chooseAnotherBtn'),
+     'end-of-list keeps Read again / Choose another');
+  restoreTimers();
+  click('#chooseAnotherBtn');
+  ok(text().includes('Built-in Stories'), 'Choose another returns to bookshelf');
+  // toggle OFF in parents: no countdown, manual next still offered
+  key('Escape'); click('#parentBtn');
+  ok(text().includes('Auto next book: On'), 'toggle still ON before switching off');
+  click('#autoNextBtn');
+  ok(text().includes('Auto next book: Off') && text().includes('读完自动下一本：关'), 'parent toggle turns OFF');
+  ok(JSON.parse(w.localStorage.getItem('lpc-settings')).autoNext === false, 'toggle OFF persisted');
+  key('Escape'); click('[data-go="books"]');
+  doc.querySelector('[data-arg="0"]').click();
+  installFakeTimers(); finishCurrentBook();
+  ok(!countdownText().includes('Next book in') && countdownText().includes('Auto-next is off'),
+     'toggle OFF: no countdown, explained bilingual');
+  ok(fakeTimers.length === 0 && !!doc.querySelector('#nextNowBtn'), 'toggle OFF: no timer, manual next offered');
+  restoreTimers();
+  click('#nextNowBtn');
+  ok(text().includes(nb1.titleEn) && text().includes('Page 1'), 'Read next now opens next book manually');
+  // toggle back ON
+  key('Escape'); key('Escape'); click('#parentBtn'); click('#autoNextBtn');
+  ok(text().includes('Auto next book: On'), 'parent toggle back ON');
+  // audio finishing last page also triggers finish screen
+  key('Escape'); click('[data-go="books"]');
+  doc.querySelector('[data-arg="0"]').click();
+  for (let i = 0; i < 5; i++) click('#nextBtn');
+  ok(text().includes('Page 6 / 6'), 'audio-finish: on last page');
+  w.__audioEnds = true;
+  click('#readBtn');
+  await sleep(700);
+  w.__audioEnds = false;
+  ok(text().includes('The End') && countdownText().includes('Next book in'),
+     'last-page audio ending triggers countdown');
+  key('ArrowLeft');
+  ok(countdownText().includes('Auto-next cancelled'), 'audio-triggered countdown cancellable by key');
+  click('#chooseAnotherBtn');
+  // online shelf: next in displayed list, then end-of-list
+  w.localStorage.setItem('lpc-onlineSaved', JSON.stringify({
+    'test-story': { id: 'test-story', type: 'story', titleEn: 'Test Cat Story', titleZh: '小猫故事',
+      emoji: '🐱', pages: [{ zh: '小猫来了。', py: 'Xiǎomāo lái le.', en: 'The cat came.', emoji: '🐱' },
+                            { zh: '小猫睡了。', py: 'Xiǎomāo shuì le.', en: 'The cat slept.', emoji: '🐱' }] },
+    'test-story2': { id: 'test-story2', type: 'story', titleEn: 'Test Moon Story', titleZh: '月亮故事',
+      emoji: '🌙', pages: [{ zh: '月亮圆了。', py: 'Yuèliang yuán le.', en: 'The moon is round.', emoji: '🌙' }] } }));
+  await sleep(50);
+  doc.querySelector('[data-online="test-story"]').click();
+  ok(text().includes('Test Cat Story') && text().includes('Page 1 / 2'), 'online book opens');
+  installFakeTimers(); finishCurrentBook();
+  ok(countdownText().includes('Test Moon Story') && countdownText().includes('月亮故事'),
+     'online countdown next = next in displayed list');
+  tickCountdown(20); restoreTimers();
+  ok(text().includes('Test Moon Story') && text().includes('Page 1 / 1'), 'online expiry opens next online book');
+  installFakeTimers(); finishCurrentBook();
+  ok(countdownText().includes('last book on this shelf') && fakeTimers.length === 0,
+     'online end-of-list stops gracefully');
+  restoreTimers();
+  click('#chooseAnotherBtn');
+  // online next not downloaded + offline: expiry fails gracefully, stays put
+  { const saved = JSON.parse(w.localStorage.getItem('lpc-onlineSaved'));
+    delete saved['test-story2'];
+    w.localStorage.setItem('lpc-onlineSaved', JSON.stringify(saved)); }
+  await sleep(50);
+  doc.querySelector('[data-online="test-story"]').click();
+  installFakeTimers(); finishCurrentBook();
+  tickCountdown(20); restoreTimers();
+  await sleep(150);
+  ok(countdownText().includes('Could not open the next book') && countdownText().includes('打开失败'),
+     'online next download failure graceful bilingual');
+  ok(!!doc.querySelector('#chooseAnotherBtn'), 'failure keeps finish choices');
+  click('#chooseAnotherBtn');
+  // my books: seed via backup restore, next in my-books order, end stops
+  key('Escape'); click('#parentBtn'); click('#backupBtn');
+  const mySeed = { myBooksWeb: [
+    { id: 'w1', title: 'Alpha Book', pages: [{ img: 'data:,', text: '第一本。' }] },
+    { id: 'w2', title: 'Beta Book', pages: [{ img: 'data:,', text: '第二本。' }] }] };
+  doc.querySelector('#backupText').value = JSON.stringify(mySeed);
+  doc.querySelector('[data-dlg="0"]').click();
+  key('Escape'); click('[data-go="books"]');
+  ok(doc.querySelectorAll('[data-my]').length === 2, 'my books seeded on shelf');
+  doc.querySelector('[data-my="0"]').click();
+  ok(text().includes('Alpha Book'), 'my book opens');
+  installFakeTimers(); finishCurrentBook();
+  ok(countdownText().includes('Beta Book') && countdownText().includes('下一本'),
+     'my-books countdown next in shelf order');
+  tickCountdown(20); restoreTimers();
+  ok(text().includes('Beta Book') && text().includes('Page 1 / 1'), 'my-books expiry opens next imported book');
+  ok(doc.querySelector('#autoBtn').textContent.includes('On'), 'my next book auto-turn ON');
+  installFakeTimers(); finishCurrentBook();
+  ok(countdownText().includes('last book on this shelf') && fakeTimers.length === 0,
+     'my-books end-of-list stops gracefully');
+  restoreTimers();
+  // static contracts
+  ok(appSrc.includes('autoNext:true') && appSrc.includes('autoNextBtn'), 'autoNext default ON + parent toggle in source');
+  ok(appSrc.includes('gen!==screenGen') && appSrc.includes('startNextCountdown'), 'countdown guarded by screen generation');
+  ok(appSrc.includes('cancelNextCountdown') && appSrc.includes('pointerdown'), 'cancel hooks key/tap/click present');
+  ok(css.includes('.next-countdown{'), 'countdown style present');
+}
+v14Tests().then(() => {
+  console.log(`\n${pass} passed, ${fail} failed`);
+  console.log(fail === 0 ? 'ALL PASS' : 'FAILURES PRESENT');
+  process.exit(fail ? 1 : 0);
+}).catch(e => { console.log('ERROR in v1.4 tests:', e && e.stack || e);
+  console.log(`\n${pass} passed, ${fail} failed`); process.exit(1); });
