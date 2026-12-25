@@ -30,6 +30,9 @@ phone landscape) plus a web version from the same code.
   (blink/bob/wave), dimensional gradient tiles, jelly buttons, distinct
   background theme per section. CSS/SVG only, no logic changes.
 - 📜 v1.5: Tang poetry recitation section (above)
+- 🎮 v1.6: deterministic D-pad navigation — Left/Right stay in the same
+  row, Up/Down move to the nearest row/column (fixes Stories → Right
+  not reaching Songs on TV)
 - ⏭️ v1.4: finishing a picture book (built-in / online / imported) shows
   Read again / Choose another plus a ~5s countdown to auto-read the next
   book on the same shelf (stops at the end; any key/tap cancels;
