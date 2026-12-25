@@ -1,0 +1,34 @@
+{
+ "id": "lang-tao-sha",
+ "type": "poem",
+ "titleEn": "Waves Scouring the Sand",
+ "titleZh": "浪淘沙",
+ "poet": "刘禹锡",
+ "poetEn": "Liu Yuxi",
+ "poetPy": "Liú Yǔxī",
+ "emoji": "🌊",
+ "meaningEn": "The Yellow River carries sand — and gold — to the sky.",
+ "meaningZh": "黄河带着泥沙，像要淘金到天边。",
+ "lines": [
+  {
+   "zh": "九曲黄河万里沙，",
+   "py": "Jiǔ qū Huáng hé wàn lǐ shā,",
+   "en": "The winding Yellow River carries miles of sand."
+  },
+  {
+   "zh": "浪淘风簸自天涯。",
+   "py": "Làng táo fēng bǒ zì tiān yá.",
+   "en": "Waves and wind toss it from the sky’s edge."
+  },
+  {
+   "zh": "如今直上银河去，",
+   "py": "Rú jīn zhí shàng yín hé qù,",
+   "en": "Now I will go straight up to the Milky Way,"
+  },
+  {
+   "zh": "同到牵牛织女家。",
+   "py": "Tóng dào Qiānniú Zhīnǚ jiā.",
+   "en": "To visit the Cowherd and the Weaver."
+  }
+ ]
+}

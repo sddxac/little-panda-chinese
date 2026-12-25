@@ -1,0 +1,34 @@
+{
+ "id": "ye-yu-ji-bei",
+ "type": "poem",
+ "titleEn": "Night Rain, Sent North",
+ "titleZh": "夜雨寄北",
+ "poet": "李商隐",
+ "poetEn": "Li Shangyin",
+ "poetPy": "Lǐ Shāngyǐn",
+ "emoji": "🌧️",
+ "meaningEn": "One day we will sit by the window and talk about tonight’s rain.",
+ "meaningZh": "将来我们一起在窗边聊今晚的雨。",
+ "lines": [
+  {
+   "zh": "君问归期未有期，",
+   "py": "Jūn wèn guī qī wèi yǒu qī,",
+   "en": "You ask when I’ll return — I don’t know yet."
+  },
+  {
+   "zh": "巴山夜雨涨秋池。",
+   "py": "Bāshān yè yǔ zhǎng qiū chí.",
+   "en": "Night rain in Bashan fills the autumn pond."
+  },
+  {
+   "zh": "何当共剪西窗烛，",
+   "py": "Hé dāng gòng jiǎn xī chuāng zhú,",
+   "en": "When can we trim the candle by the west window,"
+  },
+  {
+   "zh": "却话巴山夜雨时。",
+   "py": "Què huà Bāshān yè yǔ shí.",
+   "en": "And talk about this rainy night in Bashan?"
+  }
+ ]
+}

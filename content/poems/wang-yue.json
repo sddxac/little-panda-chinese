@@ -1,0 +1,34 @@
+{
+ "id": "wang-yue",
+ "type": "poem",
+ "titleEn": "Viewing Mount Tai",
+ "titleZh": "望岳",
+ "poet": "杜甫",
+ "poetEn": "Du Fu",
+ "poetPy": "Dù Fǔ",
+ "emoji": "⛰️",
+ "meaningEn": "Climb to the very top and all mountains look small.",
+ "meaningZh": "登上山顶，其他山都变小了。",
+ "lines": [
+  {
+   "zh": "岱宗夫如何？",
+   "py": "Dài zōng fū rú hé?",
+   "en": "How great is Mount Tai?"
+  },
+  {
+   "zh": "齐鲁青未了。",
+   "py": "Qí Lǔ qīng wèi liǎo.",
+   "en": "Its green stretches across Qi and Lu."
+  },
+  {
+   "zh": "会当凌绝顶，",
+   "py": "Huì dāng líng jué dǐng,",
+   "en": "One day I will climb to its highest peak,"
+  },
+  {
+   "zh": "一览众山小。",
+   "py": "Yì lǎn zhòng shān xiǎo.",
+   "en": "And all other mountains will look small."
+  }
+ ]
+}

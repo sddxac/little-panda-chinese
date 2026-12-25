@@ -1,0 +1,34 @@
+{
+ "id": "jueju-chiri",
+ "type": "poem",
+ "titleEn": "A Quatrain: Spring River",
+ "titleZh": "绝句·迟日江山丽",
+ "poet": "杜甫",
+ "poetEn": "Du Fu",
+ "poetPy": "Dù Fǔ",
+ "emoji": "🌊",
+ "meaningEn": "Spring river, flowers, swallows and mandarin ducks.",
+ "meaningZh": "春天的江水、花香、燕子和鸳鸯。",
+ "lines": [
+  {
+   "zh": "迟日江山丽，",
+   "py": "Chí rì jiāng shān lì,",
+   "en": "In the long spring day, river and hills are lovely."
+  },
+  {
+   "zh": "春风花草香。",
+   "py": "Chūn fēng huā cǎo xiāng.",
+   "en": "Spring wind carries the scent of flowers."
+  },
+  {
+   "zh": "泥融飞燕子，",
+   "py": "Ní róng fēi yàn zi,",
+   "en": "Mud softens; swallows fly."
+  },
+  {
+   "zh": "沙暖睡鸳鸯。",
+   "py": "Shā nuǎn shuì yuān yāng.",
+   "en": "Sand is warm; mandarin ducks sleep."
+  }
+ ]
+}

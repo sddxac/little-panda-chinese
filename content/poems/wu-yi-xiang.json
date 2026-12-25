@@ -1,0 +1,34 @@
+{
+ "id": "wu-yi-xiang",
+ "type": "poem",
+ "titleEn": "Black Robe Lane",
+ "titleZh": "乌衣巷",
+ "poet": "刘禹锡",
+ "poetEn": "Liu Yuxi",
+ "poetPy": "Liú Yǔxī",
+ "emoji": "🐦",
+ "meaningEn": "Swallows that once lived in grand houses now fly into ordinary homes.",
+ "meaningZh": "燕子飞进普通人家。",
+ "lines": [
+  {
+   "zh": "朱雀桥边野草花，",
+   "py": "Zhūquè qiáo biān yě cǎo huā,",
+   "en": "Wild grass and flowers by Zhuque Bridge."
+  },
+  {
+   "zh": "乌衣巷口夕阳斜。",
+   "py": "Wūyī xiàng kǒu xī yáng xiá.",
+   "en": "Evening sun slants at Black Robe Lane."
+  },
+  {
+   "zh": "旧时王谢堂前燕，",
+   "py": "Jiù shí Wáng Xiè táng qián yàn,",
+   "en": "Swallows that once nested at great houses"
+  },
+  {
+   "zh": "飞入寻常百姓家。",
+   "py": "Fēi rù xún cháng bǎi xìng jiā.",
+   "en": "Now fly into ordinary people’s homes."
+  }
+ ]
+}

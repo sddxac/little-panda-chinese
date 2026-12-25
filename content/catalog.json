@@ -1,7 +1,7 @@
 {
- "version": 4,
- "updated": "2026-12-24",
- "note": "Original bilingual stories and rhymes for Little Panda Chinese (60 stories + 24 rhymes). Browse by category, search, or shuffle. New items can be added here without an APK update.",
+ "version": 5,
+ "updated": "2026-12-25",
+ "note": "Original bilingual stories and rhymes plus public-domain Tang poems (60 stories + 24 rhymes + 8 online poems; 40 more poems are built into the app). Browse by category, search, or shuffle. New items can be added here without an APK update.",
  "items": [
   {
    "id": "panda-library",
@@ -1387,6 +1387,161 @@
    ],
    "titlePinyin": "Wǒ ài wǒ jiā",
    "added": "2026-12-24"
+  },
+  {
+   "id": "huanghelou-song",
+   "type": "poem",
+   "titleEn": "Seeing Meng Haoran Off at Yellow Crane Tower",
+   "titleZh": "黄鹤楼送孟浩然之广陵",
+   "poet": "李白",
+   "poetEn": "Li Bai",
+   "poetPy": "Lǐ Bái",
+   "emoji": "⛵",
+   "url": "content/poems/huanghelou-song.json",
+   "lines": 4,
+   "category": "family",
+   "tags": [
+    "friend",
+    "farewell",
+    "river"
+   ],
+   "titlePinyin": "Huánghèlóu sòng Mèng Hàorán zhī Guǎnglíng",
+   "added": "2026-12-25"
+  },
+  {
+   "id": "wang-yue",
+   "type": "poem",
+   "titleEn": "Viewing Mount Tai",
+   "titleZh": "望岳",
+   "poet": "杜甫",
+   "poetEn": "Du Fu",
+   "poetPy": "Dù Fǔ",
+   "emoji": "⛰️",
+   "url": "content/poems/wang-yue.json",
+   "lines": 4,
+   "category": "nature",
+   "tags": [
+    "mountain",
+    "climb"
+   ],
+   "titlePinyin": "Wàng yuè",
+   "added": "2026-12-25"
+  },
+  {
+   "id": "jueju-chiri",
+   "type": "poem",
+   "titleEn": "A Quatrain: Spring River",
+   "titleZh": "绝句·迟日江山丽",
+   "poet": "杜甫",
+   "poetEn": "Du Fu",
+   "poetPy": "Dù Fǔ",
+   "emoji": "🌊",
+   "url": "content/poems/jueju-chiri.json",
+   "lines": 4,
+   "category": "nature",
+   "tags": [
+    "spring",
+    "river",
+    "birds"
+   ],
+   "titlePinyin": "Juéjù chí rì jiāng shān lì",
+   "added": "2026-12-25"
+  },
+  {
+   "id": "zeng-hua-qing",
+   "type": "poem",
+   "titleEn": "To Hua Qing",
+   "titleZh": "赠花卿",
+   "poet": "杜甫",
+   "poetEn": "Du Fu",
+   "poetPy": "Dù Fǔ",
+   "emoji": "🎶",
+   "url": "content/poems/zeng-hua-qing.json",
+   "lines": 4,
+   "category": "daily",
+   "tags": [
+    "music"
+   ],
+   "titlePinyin": "Zèng Huā Qīng",
+   "added": "2026-12-25"
+  },
+  {
+   "id": "lang-tao-sha",
+   "type": "poem",
+   "titleEn": "Waves Scouring the Sand",
+   "titleZh": "浪淘沙",
+   "poet": "刘禹锡",
+   "poetEn": "Liu Yuxi",
+   "poetPy": "Liú Yǔxī",
+   "emoji": "🌊",
+   "url": "content/poems/lang-tao-sha.json",
+   "lines": 4,
+   "category": "nature",
+   "tags": [
+    "river",
+    "gold"
+   ],
+   "titlePinyin": "Làng táo shā",
+   "added": "2026-12-25"
+  },
+  {
+   "id": "zhu-zhi-ci",
+   "type": "poem",
+   "titleEn": "Bamboo Branch Song",
+   "titleZh": "竹枝词",
+   "poet": "刘禹锡",
+   "poetEn": "Liu Yuxi",
+   "poetPy": "Liú Yǔxī",
+   "emoji": "🎋",
+   "url": "content/poems/zhu-zhi-ci.json",
+   "lines": 4,
+   "category": "nature",
+   "tags": [
+    "willow",
+    "river",
+    "sun"
+   ],
+   "titlePinyin": "Zhú zhī cí",
+   "added": "2026-12-25"
+  },
+  {
+   "id": "wu-yi-xiang",
+   "type": "poem",
+   "titleEn": "Black Robe Lane",
+   "titleZh": "乌衣巷",
+   "poet": "刘禹锡",
+   "poetEn": "Liu Yuxi",
+   "poetPy": "Liú Yǔxī",
+   "emoji": "🐦",
+   "url": "content/poems/wu-yi-xiang.json",
+   "lines": 4,
+   "category": "daily",
+   "tags": [
+    "swallows",
+    "homes"
+   ],
+   "titlePinyin": "Wū yī xiàng",
+   "added": "2026-12-25"
+  },
+  {
+   "id": "ye-yu-ji-bei",
+   "type": "poem",
+   "titleEn": "Night Rain, Sent North",
+   "titleZh": "夜雨寄北",
+   "poet": "李商隐",
+   "poetEn": "Li Shangyin",
+   "poetPy": "Lǐ Shāngyǐn",
+   "emoji": "🌧️",
+   "url": "content/poems/ye-yu-ji-bei.json",
+   "lines": 4,
+   "category": "family",
+   "tags": [
+    "rain",
+    "miss",
+    "home"
+   ],
+   "titlePinyin": "Yè yǔ jì běi",
+   "added": "2026-12-25"
   }
  ]
 }

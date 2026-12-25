@@ -38,6 +38,9 @@ ok(w.eval('window.DATA.chars.length') >= 200, '200+ chars');
 ok(w.eval('[1,2,3,4,5,6].every(l=>window.DATA.chars.filter(c=>c.level===l).length>=20)'), '6 graded levels');
 ok(w.eval('window.DATA.chars.every(c=>window.STROKES[c.c]&&window.STROKES[c.c].strokes.length>0)'), 'strokes for all chars');
 ok(w.eval('window.DATA.books.length>=8&&DATA.songs.length>=8&&DATA.scenes.length>=12&&DATA.pinyin.blends.length>=48'), 'books/songs/scenes/blends expanded');
+ok(w.eval('window.DATA.poems.length') === 40, '40 built-in Tang poems');
+ok(w.eval('window.DATA.poems.every(p=>p.titleZh&&p.titleEn&&p.poet&&p.poetEn&&p.poetPy&&p.meaningEn&&p.meaningZh&&p.lines.length===4&&p.lines.every(l=>l.zh&&l.py&&l.en))'), 'poems have poet/pinyin/meaning per line');
+ok(w.eval('new Set(window.DATA.poems.map(p=>p.id)).size') === 40, 'poem ids unique');
 
 // every referenced clip exists
 const clips = [];
@@ -50,6 +53,7 @@ w.eval(`(function(){const DATA=window.DATA;const c=[];
  DATA.scenes.forEach((s,si)=>s.lines.forEach((l,li)=>c.push('scene-'+si+'-'+li+'.mp3')));
  DATA.books.forEach((b,bi)=>b.pages.forEach((p,pi)=>c.push('book-'+bi+'-'+pi+'.mp3')));
  DATA.songs.forEach((s,si)=>s.lines.forEach((l,li)=>c.push('song-'+si+'-'+li+'.mp3')));
+ DATA.poems.forEach((pm,pi)=>{c.push('poem-'+pi+'-title.mp3');pm.lines.forEach((l,li)=>c.push('poem-'+pi+'-'+li+'.mp3'))});
  return c})()`).forEach(c => clips.push(c));
 ['ui-yes.mp3','ui-tryagain.mp3','ui-welldone.mp3','ui-look.mp3','ui-rest.mp3','ui-hello-en.mp3','ui-hello-zh.mp3']
   .forEach(c => clips.push(c));
@@ -59,7 +63,8 @@ ok(missing.length === 0, 'all ' + clips.length + ' clips exist ' + missing.join(
 
 // home
 ok(text().includes('Little Panda Chinese') && text().includes('小熊猫学中文'), 'home title');
-ok(doc.querySelectorAll('.tile').length === 5, '5 home tiles');
+ok(doc.querySelectorAll('.tile').length === 6, '6 home tiles');
+ok(!!doc.querySelector('[data-go="poems"]') && text().includes('Tang Poems') && text().includes('唐诗'), 'Tang poems tile on home');
 ok(text().includes("Today's Plan"), 'plan entry');
 ok(!!doc.querySelector('#dlBtn'), 'web APK download button on home');
 ok(!doc.querySelector('#bannerUpdateBtn'), 'no update banner on web');
@@ -70,7 +75,8 @@ ok(!!doc.querySelector('#bg svg .bamboo'), 'bamboo forest backdrop present');
 ok(doc.body.dataset.theme === 'home', 'home theme applied');
 ok(Array.from(doc.querySelectorAll('.tile')).every(t => t.getAttribute('style').includes('linear-gradient')), 'dimensional gradient tiles');
 ok(!!doc.querySelector('#onlineStoriesBtn') && !!doc.querySelector('#onlineRhymesBtn'), 'prominent online entry buttons on home');
-ok(text().includes('Online Stories & Rhymes') && text().includes('在线新绘本'), 'online banner labelled bilingual');
+ok(text().includes('Online Stories, Rhymes & Poems') && text().includes('在线新绘本') && text().includes('在线唐诗'), 'online banner labelled bilingual incl poems');
+ok(!!doc.querySelector('#onlinePoemsBtn'), 'prominent online poems entry on home');
 ok(text().includes('tap to download, then it works offline') && text().includes('点开下载后没网也能看'), 'online banner explains download-then-offline');
 
 // online sections: built-in vs online vs imported, seeded catalog pill
@@ -110,7 +116,7 @@ ok(doc.querySelector('#onlineStories [data-online]').dataset.online === 'test-st
 click('#onlineStories [data-lib-shuffle]');
 ok(doc.querySelectorAll('#onlineStories [data-online]').length === 2, 'shuffle keeps all stories');
 key('Escape');
-ok(doc.querySelectorAll('.tile').length === 5, 'back home from online stories entry');
+ok(doc.querySelectorAll('.tile').length === 6, 'back home from online stories entry');
 click('#onlineRhymesBtn');
 ok(text().includes('Built-in Rhymes') && text().includes('Online Rhymes'), 'songs built-in vs online labelled');
 ok(!!doc.querySelector('#onlineRhymes .online-pill'), 'online rhyme card ONLINE pill');
@@ -125,7 +131,7 @@ ok(doc.querySelectorAll('#onlineRhymes [data-online]').length === 1 &&
   inp.value = 'jiating'; inp.dispatchEvent(new w.Event('input', { bubbles: true })); }
 ok(doc.querySelectorAll('#onlineRhymes [data-online]').length === 1, 'rhyme search by pinyin');
 key('Escape');
-ok(doc.querySelectorAll('.tile').length === 5, 'back home from online rhymes entry');
+ok(doc.querySelectorAll('.tile').length === 6, 'back home from online rhymes entry');
 
 // D-pad: real arrow/Enter/Backspace/Escape navigation through the handler
 const focusedId = () => (doc.querySelector('.focused') || {}).id;
@@ -154,7 +160,7 @@ key('Backspace');
 ok(text().includes('Initials') && !!doc.querySelector('[data-arg="tones"]'), 'Backspace goes back to pinyin menu');
 key('Escape');
 mockCols = 5;
-ok(doc.querySelectorAll('.tile').length === 5 && doc.body.dataset.theme === 'home', 'Escape back home + home theme');
+ok(doc.querySelectorAll('.tile').length === 6 && doc.body.dataset.theme === 'home', 'Escape back home + home theme');
 
 // pinyin learn
 click('[data-go="pinyinMenu"]');
@@ -237,7 +243,7 @@ const m = text().match(/What is (\d+) × (\d+)/);
 const ans = String(+m[1] * +m[2]);
 Array.from(doc.querySelectorAll('[data-v]')).find(b => b.dataset.v === ans).click();
 ok(text().includes('Import a book'), 'parents unlocked');
-ok(text().includes('检查更新 v1.4'), 'parents update card shows v1.4');
+ok(text().includes('检查更新 v1.5'), 'parents update card shows v1.5');
 ok(text().includes('Auto next book: On') && text().includes('读完自动下一本：开'), 'parent auto-next toggle default ON');
 ok(text().includes('Make Me a Hanzi'), 'credits shown');
 ok(!!doc.querySelector('#dlApkBtn'), 'web APK download button in parents');
@@ -247,7 +253,7 @@ click('#updateBtn');
 const appSrc = fs.readFileSync(path.join(WWW, 'app.js'), 'utf8');
 ok(appSrc.includes('silentUpdateCheck') && appSrc.includes('lastUpdateCheck'), 'silent once/day update check');
 ok(appSrc.includes('bannerUpdateBtn') && appSrc.includes('updateDismissed'), 'dismissible update banner');
-ok(appSrc.includes('APP_VERSION_CODE=8') && appSrc.includes("APP_VERSION='1.4'"), 'version 1.4 code 8');
+ok(appSrc.includes('APP_VERSION_CODE=9') && appSrc.includes("APP_VERSION='1.5'"), 'version 1.5 code 9');
 ok(appSrc.includes("onlineStoriesBtn').onclick=()=>go('books')") &&
    appSrc.includes("onlineRhymesBtn').onclick=()=>go('songs')"), 'online banner wired to existing screens');
 ok(appSrc.includes('online-pill') && appSrc.includes('ONLINE 在线'), 'online pill in card template');
@@ -255,18 +261,19 @@ ok(appSrc.includes('PANDA_SVG') && appSrc.includes('applyTheme'), 'mascot + them
 ok(appSrc.includes('homeUpdateBtn') && appSrc.includes("hu.onclick=checkUpdate"), 'home check-update button wired');
 ok(appSrc.includes('releases/latest/download/little-panda-chinese.apk'), 'stable APK download link');
 const manifest = fs.readFileSync(path.join(__dirname, '..', 'app/src/main/AndroidManifest.xml'), 'utf8');
-ok(manifest.includes('versionCode="8"') && manifest.includes('versionName="1.4"'), 'manifest v1.4');
+ok(manifest.includes('versionCode="9"') && manifest.includes('versionName="1.5"'), 'manifest v1.5');
 // height budgets + safe margins + focus visibility (static CSS contract)
 const css = html;
 ok(css.includes('padding:4.5vh 4vw'), 'safe margins unchanged 4.5vh/4vw');
 ok(css.includes('.topbar{display:flex;align-items:center;gap:1.2vw;margin-bottom:1.6vh;min-height:7vh}'), 'topbar height budget unchanged');
 ok(css.includes('.menu-card{min-height:24vh'), 'menu card height budget unchanged');
 ok(css.includes('.opt{min-height:26vh'), 'quiz option height budget unchanged');
-ok(css.includes('.tile .en{font-size:3.4vh') && css.includes('.tile .zh{font-size:2.6vh') &&
-   css.includes('.tile .desc{font-size:2vh'), 'tile bilingual font sizes unchanged');
+ok(css.includes('.tiles{grid-template-columns:repeat(6,1fr)') && css.includes('.tile .en{font-size:3vh') &&
+   css.includes('.tile .zh{font-size:2.6vh') && css.includes('.tile .desc{font-size:1.85vh'),
+   'six home tiles fit one row, bilingual fonts readable');
 ok(css.includes('.focused{outline:.5vh solid #ffd65a'), 'D-pad focus outline obvious');
 ok(css.includes('.mascot{flex:none;width:11vh;height:10.5vh;margin:-1.6vh 0'), 'mascot fits topbar budget (negative margin)');
-['pinyin','chars','speaking','stories','songs'].forEach(t =>
+['pinyin','chars','speaking','stories','songs','poems'].forEach(t =>
   ok(css.includes('body[data-theme="' + t + '"]'), 'distinct background theme: ' + t));
 ok(css.includes('@media (prefers-reduced-motion:reduce)'), 'reduced-motion respected');
 // home vertical budget: padding 9 + topbar 8.6 + action row ~7.8 +
@@ -281,14 +288,16 @@ ok(cat.items.every(x => fs.existsSync(path.join(__dirname, '..', x.url))), 'cata
 ok(cat.items.filter(x=>x.type==='story').length>=30, 'at least 30 online stories');
 ok(cat.items.filter(x=>x.type==='rhyme').length>=12, 'at least 12 online rhymes');
 ok(new Set(cat.items.map(x=>x.id)).size===cat.items.length, 'catalog ids unique');
-ok(cat.items.every(x => /^content\/(stories|rhymes)\/[a-z0-9-]+\.json$/.test(x.url) &&
-  x.level>=1 && x.level<=3 && x.titleEn && x.titleZh && x.emoji), 'catalog entries well-formed with levels');
+ok(cat.items.every(x => /^content\/(stories|rhymes|poems)\/[a-z0-9-]+\.json$/.test(x.url) &&
+  (x.type==='poem' ? !!x.poet : (x.level>=1 && x.level<=3)) && x.titleEn && x.titleZh && x.emoji),
+  'catalog entries well-formed with levels/poets');
 ok(cat.items.every(x => { const d=JSON.parse(fs.readFileSync(path.join(__dirname,'..',x.url),'utf8'));
   const parts=d.pages||d.lines||[];
   return d.id===x.id && d.type===x.type && d.titleEn===x.titleEn && d.titleZh===x.titleZh &&
-    parts.length>=4 && x.pages===parts.length &&
+    parts.length>=4 && (x.pages||x.lines)===parts.length &&
     parts.every(pg=>pg.zh && pg.py && pg.en); }), 'online docs valid bilingual with pinyin');
 ok([1,2,3].every(l=>cat.items.some(x=>x.level===l)), 'varied levels 1-3 present');
+ok(cat.items.filter(x=>x.type==='poem').length>=8, 'at least 8 online poems');
 ok(appSrc.includes('content/catalog.json') && appSrc.includes('onlineSaved'), 'online fetch+cache logic');
 ok(cat.items.every(x => ['animals','daily','festival','nature','family'].includes(x.category) &&
   Array.isArray(x.tags) && x.titlePinyin && x.added), 'catalog category/tags/pinyin/added metadata');
@@ -332,7 +341,7 @@ async function v14Tests() {
   w.__audioEnds = false; // scheduled page reads never end: finish via Next only
   // parents screen is current (unlocked above); go home -> books -> book 0
   key('Escape');
-  ok(doc.querySelectorAll('.tile').length === 5, 'v1.4 back home');
+  ok(doc.querySelectorAll('.tile').length === 6, 'v1.4 back home');
   click('[data-go="books"]');
   doc.querySelector('[data-arg="0"]').click();
   ok(text().includes('Page 1 / 6'), 'v1.4 book0 page1');
@@ -486,9 +495,103 @@ async function v14Tests() {
   ok(appSrc.includes('cancelNextCountdown') && appSrc.includes('pointerdown'), 'cancel hooks key/tap/click present');
   ok(css.includes('.next-countdown{'), 'countdown style present');
 }
-v14Tests().then(() => {
+
+async function v15Tests() {
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  // online catalog file: 8 online poems with docs on disk
+  const cat = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'content', 'catalog.json'), 'utf8'));
+  const poemItems = cat.items.filter(x => x.type === 'poem');
+  ok(poemItems.length === 8, 'online catalog has 8 poems');
+  ok(poemItems.every(x => /^content\/poems\/[a-z0-9-]+\.json$/.test(x.url) && x.poet && x.titlePinyin),
+     'online poem catalog entries have poet/pinyin/url');
+  ok(poemItems.every(x => {
+    const d = JSON.parse(fs.readFileSync(path.join(__dirname, '..', x.url), 'utf8'));
+    return d.id === x.id && d.type === 'poem' && d.lines.length === 4 &&
+      d.lines.every(l => l.zh && l.py && l.en) && d.meaningEn;
+  }), 'online poem docs valid with pinyin+meaning');
+  // seed cached catalog + a saved online poem, then open poems from home tile
+  const saved = JSON.parse(w.localStorage.getItem('lpc-onlineSaved') || '{}');
+  saved['wang-yue'] = { id: 'wang-yue', type: 'poem', titleEn: 'Viewing Mount Tai', titleZh: '望岳',
+    poet: '杜甫', poetEn: 'Du Fu', poetPy: 'Dù Fǔ', emoji: '⛰️',
+    meaningEn: 'Climb high.', meaningZh: '登高望远。',
+    lines: [{ zh: '岱宗夫如何？', py: 'Dài zōng fū rú hé?', en: 'How great is Mount Tai?' },
+            { zh: '会当凌绝顶，', py: 'Huì dāng líng jué dǐng,', en: 'Climb to the top,' },
+            { zh: '一览众山小。', py: 'Yì lǎn zhòng shān xiǎo.', en: 'All mountains look small.' }] };
+  w.localStorage.setItem('lpc-onlineSaved', JSON.stringify(saved));
+  const catalog = JSON.parse(w.localStorage.getItem('lpc-onlineCatalog') || '{"items":[]}');
+  catalog.items.push({ id: 'wang-yue', type: 'poem', titleEn: 'Viewing Mount Tai', titleZh: '望岳',
+    poet: '杜甫', poetEn: 'Du Fu', poetPy: 'Dù Fǔ', titlePinyin: 'Wàng yuè', emoji: '⛰️',
+    category: 'nature', tags: ['mountain'], added: '2026-12-25', url: 'content/poems/wang-yue.json' });
+  w.localStorage.setItem('lpc-onlineCatalog', JSON.stringify(catalog));
+  w.eval("navStack=[];render('home')");
+  click('[data-go="poems"]');
+  ok(text().includes('Tang Poems') && text().includes('唐诗朗读'), 'poems screen title bilingual');
+  ok(doc.body.dataset.theme === 'poems', 'poems theme applied');
+  ok(text().includes('Built-in Tang Poems') && text().includes('40'), 'built-in poems labelled with count');
+  ok(doc.querySelectorAll('[data-go="poem"]').length === 40, '40 poem cards listed');
+  ok(text().includes('静夜思') && text().includes('李白'), 'poem card shows title + poet');
+  ok(!!doc.querySelector('#poemSearch'), 'poem search box present');
+  ok(text().includes('Online Tang Poems') && text().includes('在线唐诗'), 'online poems section labelled');
+  ok(!!doc.querySelector('#onlinePoems .online-pill'), 'online poem card ONLINE pill');
+  // search by poet (Chinese), by pinyin, by title
+  { const inp = doc.querySelector('#poemSearch');
+    inp.value = '李白'; inp.dispatchEvent(new w.Event('input', { bubbles: true })); }
+  ok(doc.querySelectorAll('[data-go="poem"]').length === 8, 'search poet 李白 -> 8 poems');
+  { const inp = doc.querySelector('#poemSearch');
+    inp.value = 'libai'; inp.dispatchEvent(new w.Event('input', { bubbles: true })); }
+  ok(doc.querySelectorAll('[data-go="poem"]').length === 8, 'search poet pinyin libai -> 8 poems');
+  { const inp = doc.querySelector('#poemSearch');
+    inp.value = '静夜思'; inp.dispatchEvent(new w.Event('input', { bubbles: true })); }
+  ok(doc.querySelectorAll('[data-go="poem"]').length === 1, 'search title 静夜思 -> 1 poem');
+  { const inp = doc.querySelector('#poemSearch');
+    inp.value = ''; inp.dispatchEvent(new w.Event('input', { bubbles: true })); }
+  ok(doc.querySelectorAll('[data-go="poem"]').length === 40, 'clear search restores 40');
+  // online poem opens from saved doc
+  doc.querySelector('#onlinePoems [data-online="wang-yue"]').click();
+  ok(text().includes('望岳') && text().includes('杜甫') && text().includes('saved on this device'),
+     'online poem opens with poet + saved note');
+  ok(!!doc.querySelector('#reciteBtn') && !!doc.querySelector('#recBtn'), 'online poem recite+record buttons');
+  key('Escape');
+  // built-in poem detail: lines, pinyin, meaning, recite highlight, record
+  doc.querySelector('[data-go="poem"][data-arg="0"]').click();
+  if (doc.querySelector('#pyBtn').textContent.includes('Off')) click('#pyBtn');
+  ok(text().includes('静夜思') && text().includes('唐 · 李白') && text().includes('Quiet Night Thoughts'),
+     'poem detail title/poet/English');
+  ok(doc.querySelectorAll('.line-row').length === 4, 'poem detail 4 lines');
+  ok(text().includes('床前明月光') && text().includes('Chuáng qián'), 'line zh + pinyin shown');
+  ok(text().includes('misses home') && text().includes('想起了家乡'), 'meaning EN + ZH shown');
+  ok(!!doc.querySelector('#reciteBtn') && doc.querySelector('#reciteBtn').textContent.includes('朗读全诗'),
+     'recite whole poem button');
+  ok(!!doc.querySelector('#recBtn') && doc.querySelector('#recBtn').textContent.includes('跟读录音'),
+     'follow-read record button');
+  ok(!!doc.querySelector('#playRecBtn'), 'play my recording button');
+  const starsBefore = JSON.parse(w.localStorage.getItem('lpc-stars') || '0');
+  w.__audioEnds = true;
+  click('#reciteBtn');
+  await sleep(400);
+  ok(!!doc.querySelector('.line-row.reciting'), 'reciting highlights current line');
+  await sleep(1600);
+  w.__audioEnds = false;
+  ok(doc.querySelector('#reciteBtn').textContent.includes('朗读全诗'), 'recite button resets after finish');
+  ok(JSON.parse(w.localStorage.getItem('lpc-stars') || '0') >= starsBefore + 1, 'finishing recitation +1 star (plan bonus may add more)');
+  ok(!doc.querySelector('.line-row.reciting'), 'highlight cleared after recitation');
+  // pinyin toggle on poem detail
+  click('#pyBtn');
+  ok(!text().includes('Chuáng qián'), 'pinyin toggle hides poem pinyin');
+  click('#pyBtn');
+  ok(text().includes('Chuáng qián'), 'pinyin toggle restores poem pinyin');
+  key('Escape'); key('Escape');
+  ok(doc.querySelectorAll('.tile').length === 6, 'back home from poems');
+  // listening playlist includes poem clips
+  ok(w.eval("listeningPlaylist().some(x=>x.clip==='poem-0-0.mp3'&&x.label.includes('静夜思'))"),
+     'listening playlist includes Tang poem lines');
+  ok(w.eval("listeningPlaylist().filter(x=>x.clip&&x.clip.startsWith('poem-')).length") === 160,
+     'listening playlist has 160 poem line clips');
+}
+
+v14Tests().then(v15Tests).then(() => {
   console.log(`\n${pass} passed, ${fail} failed`);
   console.log(fail === 0 ? 'ALL PASS' : 'FAILURES PRESENT');
   process.exit(fail ? 1 : 0);
-}).catch(e => { console.log('ERROR in v1.4 tests:', e && e.stack || e);
+}).catch(e => { console.log('ERROR in tests:', e && e.stack || e);
   console.log(`\n${pass} passed, ${fail} failed`); process.exit(1); });

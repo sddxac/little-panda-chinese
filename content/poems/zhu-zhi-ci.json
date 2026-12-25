@@ -1,0 +1,34 @@
+{
+ "id": "zhu-zhi-ci",
+ "type": "poem",
+ "titleEn": "Bamboo Branch Song",
+ "titleZh": "竹枝词",
+ "poet": "刘禹锡",
+ "poetEn": "Liu Yuxi",
+ "poetPy": "Liú Yǔxī",
+ "emoji": "🎋",
+ "meaningEn": "Willows are green, the river is calm, and someone sings by the water.",
+ "meaningZh": "杨柳青青，江水平静，有人在水边唱歌。",
+ "lines": [
+  {
+   "zh": "杨柳青青江水平，",
+   "py": "Yáng liǔ qīng qīng jiāng shuǐ píng,",
+   "en": "Willows are green, the river is calm."
+  },
+  {
+   "zh": "闻郎江上唱歌声。",
+   "py": "Wén láng jiāng shàng chàng gē shēng.",
+   "en": "I hear my love singing on the river."
+  },
+  {
+   "zh": "东边日出西边雨，",
+   "py": "Dōng biān rì chū xī biān yǔ,",
+   "en": "Sun in the east, rain in the west —"
+  },
+  {
+   "zh": "道是无晴却有晴。",
+   "py": "Dào shì wú qíng què yǒu qíng.",
+   "en": "You say no sun, yet there is sun."
+  }
+ ]
+}

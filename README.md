@@ -14,17 +14,22 @@ phone landscape) plus a web version from the same code.
 - 📖 Stories 绘本 — 8 original bilingual books, pinyin toggle, auto-turn;
   import your own PDF/photos with on-device OCR (TV app)
 - 🎵 Songs 儿歌 — 8 original rhymes with pinyin lyrics
+- 📜 Tang Poems 唐诗朗读 — 40 famous Tang-dynasty poems (public domain)
+  with pinyin per line, English meaning, bundled recitation audio
+  (title + line by line, tap a line to hear it), follow-read recording,
+  search by title/poet/pinyin; poems also join the listening playlist
 - 📋 Today's Plan 今日计划 · 🎧 Listening 熏听 · 🎯 Weak Words 错词本
 - Parents area (maths gate): import, eye-rest, backup, sound test, update check
-- 🌐 Online content: 12 original stories + 8 rhymes (levels 1-3) in repo `content/`
+- 🌐 Online content: 60 original stories + 24 rhymes + 8 Tang poems in repo `content/`
   (catalog.json), downloaded on demand and cached on device; built-in
   content works offline. Add items to catalog without an APK update.
-  Home has a prominent 🌐 Online Stories & Rhymes banner; bookshelf and
-  songs label Built-in (in the app, offline) vs Online (blue dashed
+  Home has a prominent 🌐 Online Stories, Rhymes & Poems banner; bookshelf,
+  songs and poems label Built-in (in the app, offline) vs Online (blue dashed
   cards, tap to download once, then offline) vs My Books (imported).
 - 🎋 v1.2 visual upgrade: bamboo-forest backdrop, animated panda mascot
   (blink/bob/wave), dimensional gradient tiles, jelly buttons, distinct
   background theme per section. CSS/SVG only, no logic changes.
+- 📜 v1.5: Tang poetry recitation section (above)
 - ⏭️ v1.4: finishing a picture book (built-in / online / imported) shows
   Read again / Choose another plus a ~5s countdown to auto-read the next
   book on the same shelf (stops at the end; any key/tap cancels;

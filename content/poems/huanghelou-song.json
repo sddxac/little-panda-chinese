@@ -1,0 +1,34 @@
+{
+ "id": "huanghelou-song",
+ "type": "poem",
+ "titleEn": "Seeing Meng Haoran Off at Yellow Crane Tower",
+ "titleZh": "黄鹤楼送孟浩然之广陵",
+ "poet": "李白",
+ "poetEn": "Li Bai",
+ "poetPy": "Lǐ Bái",
+ "emoji": "⛵",
+ "meaningEn": "A friend sails away; only the river flows to the sky.",
+ "meaningZh": "朋友乘船远去，只见长江流向天边。",
+ "lines": [
+  {
+   "zh": "故人西辞黄鹤楼，",
+   "py": "Gù rén xī cí Huánghè lóu,",
+   "en": "My old friend leaves Yellow Crane Tower in the west."
+  },
+  {
+   "zh": "烟花三月下扬州。",
+   "py": "Yān huā sān yuè xià Yángzhōu.",
+   "en": "In flowery March he sails down to Yangzhou."
+  },
+  {
+   "zh": "孤帆远影碧空尽，",
+   "py": "Gū fān yuǎn yǐng bì kōng jìn,",
+   "en": "The lone sail’s shadow fades into blue sky."
+  },
+  {
+   "zh": "唯见长江天际流。",
+   "py": "Wéi jiàn Cháng jiāng tiān jì liú.",
+   "en": "Only the Yangtze flows to the edge of the sky."
+  }
+ ]
+}

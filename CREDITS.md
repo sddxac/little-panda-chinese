@@ -2,6 +2,10 @@
 
 - All lessons, stories, songs, dialogues and illustrations (emoji scenes,
   panda icon/banner drawn in code) are original to this project.
+- Tang poems (40 built-in + online `content/poems/`): Tang-dynasty texts
+  in the public domain; pinyin and English meanings written for this
+  project. 《画》 is attributed to Wang Wei (王维（传）); excerpts are
+  labelled 节选.
 - Stroke-order data (`strokes.js`): from Make Me a Hanzi `graphics.txt`,
   derived from Arphic PL KaitiM GB and Arphic PL UKai fonts, redistributed
   under the Arphic Public License. Licence text ships in the app as

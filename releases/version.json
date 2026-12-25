@@ -1,9 +1,9 @@
 {
-  "versionCode": 8,
-  "versionName": "1.4",
+  "versionCode": 9,
+  "versionName": "1.5",
   "apkFile": "little-panda-chinese.apk",
-  "apkSize": 17741419,
+  "apkSize": 19866169,
   "apkUrl": "https://github.com/sddxac/little-panda-chinese/releases/latest/download/little-panda-chinese.apk",
-  "notesEn": "After finishing a picture book, a 5-second countdown auto-reads the next book on the same shelf (built-in, online or imported). Any key or tap cancels; parents can turn it off. Stops at the end of the shelf.",
-  "notesZh": "读完一本绘本后，5秒倒计时自动读同一排的下一本（内置/在线/导入都可以）。按任意键或点任意处取消；家长区可关闭。读到最后一本自动停。"
+  "notesEn": "New Tang Poems section: 40 famous Tang-dynasty poems with pinyin per line, English meaning, bundled recitation audio, follow-read recording and search by title or poet. 8 more poems online, expandable without updating. Poems join the listening playlist.",
+  "notesZh": "新增唐诗朗读板块：40首经典唐诗，逐句拼音、英文意思、打包朗读音频、跟读录音，可按诗名/诗人搜索。在线再加8首，之后不用更新就能加新诗。唐诗也加入熏听列表。"
 }

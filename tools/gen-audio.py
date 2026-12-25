@@ -38,6 +38,12 @@ for bi, b in enumerate(data["books"]):
 for si, s in enumerate(data["songs"]):
     for li, l in enumerate(s["lines"]):
         jobs[f"song-{si}-{li}.mp3"] = (l["zh"], ZH, "zh")
+for pi, pm in enumerate(data["poems"]):
+    title = pm["titleZh"].split("·")[0]
+    poet = pm["poet"].split("（")[0]
+    jobs[f"poem-{pi}-title.mp3"] = (f"{title}，唐，{poet}。", ZH, "zh")
+    for li, l in enumerate(pm["lines"]):
+        jobs[f"poem-{pi}-{li}.mp3"] = (l["zh"], ZH, "zh")
 for name, text, voice, lang in [
     ("ui-yes.mp3", "Yes! Well done!", EN, "en_GB"),
     ("ui-tryagain.mp3", "Try again!", EN, "en_GB"),

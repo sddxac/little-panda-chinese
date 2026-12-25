@@ -1,0 +1,34 @@
+{
+ "id": "zeng-hua-qing",
+ "type": "poem",
+ "titleEn": "To Hua Qing",
+ "titleZh": "赠花卿",
+ "poet": "杜甫",
+ "poetEn": "Du Fu",
+ "poetPy": "Dù Fǔ",
+ "emoji": "🎶",
+ "meaningEn": "This music is so beautiful it must come from heaven.",
+ "meaningZh": "这音乐太美了，像是天上才有。",
+ "lines": [
+  {
+   "zh": "锦城丝管日纷纷，",
+   "py": "Jǐnchéng sī guǎn rì fēn fēn,",
+   "en": "In Chengdu, strings and flutes play every day."
+  },
+  {
+   "zh": "半入江风半入云。",
+   "py": "Bàn rù jiāng fēng bàn rù yún.",
+   "en": "Half drifts with river wind, half into clouds."
+  },
+  {
+   "zh": "此曲只应天上有，",
+   "py": "Cǐ qǔ zhǐ yīng tiān shàng yǒu,",
+   "en": "This tune should only exist in heaven —"
+  },
+  {
+   "zh": "人间能得几回闻。",
+   "py": "Rén jiān néng dé jǐ huí wén.",
+   "en": "How often can people on earth hear it?"
+  }
+ ]
+}
