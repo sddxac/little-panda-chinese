@@ -1,9 +1,9 @@
 {
-  "versionCode": 9,
-  "versionName": "1.5",
+  "versionCode": 10,
+  "versionName": "1.6",
   "apkFile": "little-panda-chinese.apk",
-  "apkSize": 19866169,
+  "apkSize": 19870265,
   "apkUrl": "https://github.com/sddxac/little-panda-chinese/releases/latest/download/little-panda-chinese.apk",
-  "notesEn": "New Tang Poems section: 40 famous Tang-dynasty poems with pinyin per line, English meaning, bundled recitation audio, follow-read recording and search by title or poet. 8 more poems online, expandable without updating. Poems join the listening playlist.",
-  "notesZh": "新增唐诗朗读板块：40首经典唐诗，逐句拼音、英文意思、打包朗读音频、跟读录音，可按诗名/诗人搜索。在线再加8首，之后不用更新就能加新诗。唐诗也加入熏听列表。"
+  "notesEn": "Fixed TV remote (D-pad) navigation: Left/Right now move within the same row and Up/Down to the nearest row/column on every screen — e.g. Stories -> Right now reaches Songs instead of jumping to the online banner. No content changes.",
+  "notesZh": "修复电视遥控器方向键导航：左右只在同一行移动，上下到最近的一行/列，每个页面都一样——比如绘本按右键现在能到儿歌，不会跳到在线横幅。内容没有变化。"
 }
