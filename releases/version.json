@@ -1,9 +1,9 @@
 {
-  "versionCode": 7,
-  "versionName": "1.3.1",
+  "versionCode": 8,
+  "versionName": "1.4",
   "apkFile": "little-panda-chinese.apk",
   "apkSize": 17741419,
   "apkUrl": "https://github.com/sddxac/little-panda-chinese/releases/latest/download/little-panda-chinese.apk",
-  "notesEn": "Audit fixes: clear Cancel button, D-pad scrolling for long text, OCR failures reported honestly, cleaner imported book titles, delete from reader.",
-  "notesZh": "审计修复：取消按钮看得清、长文字可遥控滚动、OCR失败如实提示、导入书名去哈希、阅读页可删书。"
+  "notesEn": "After finishing a picture book, a 5-second countdown auto-reads the next book on the same shelf (built-in, online or imported). Any key or tap cancels; parents can turn it off. Stops at the end of the shelf.",
+  "notesZh": "读完一本绘本后，5秒倒计时自动读同一排的下一本（内置/在线/导入都可以）。按任意键或点任意处取消；家长区可关闭。读到最后一本自动停。"
 }
