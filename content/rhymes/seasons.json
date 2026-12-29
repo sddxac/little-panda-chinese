@@ -26,5 +26,11 @@
    "py": "Dōngtiān xuěhuā, báimángmáng.",
    "en": "In winter snow is white all around."
   }
+ ],
+ "audio": [
+  "content/audio/seasons-0.mp3",
+  "content/audio/seasons-1.mp3",
+  "content/audio/seasons-2.mp3",
+  "content/audio/seasons-3.mp3"
  ]
 }

@@ -26,5 +26,11 @@
    "py": "Shí gè shǒuzhǐtou.",
    "en": "Ten little fingers."
   }
+ ],
+ "audio": [
+  "content/audio/numbers-song-0.mp3",
+  "content/audio/numbers-song-1.mp3",
+  "content/audio/numbers-song-2.mp3",
+  "content/audio/numbers-song-3.mp3"
  ]
 }

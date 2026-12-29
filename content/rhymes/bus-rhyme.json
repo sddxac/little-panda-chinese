@@ -26,5 +26,11 @@
    "py": "Dào zhàn le, xià chē la.",
    "en": "We are here, hop off."
   }
+ ],
+ "audio": [
+  "content/audio/bus-rhyme-0.mp3",
+  "content/audio/bus-rhyme-1.mp3",
+  "content/audio/bus-rhyme-2.mp3",
+  "content/audio/bus-rhyme-3.mp3"
  ]
 }

@@ -26,5 +26,11 @@
    "py": "Yáchǐ báibái, xiào hāhā.",
    "en": "Teeth are white, smile ha ha."
   }
+ ],
+ "audio": [
+  "content/audio/brush-teeth-0.mp3",
+  "content/audio/brush-teeth-1.mp3",
+  "content/audio/brush-teeth-2.mp3",
+  "content/audio/brush-teeth-3.mp3"
  ]
 }

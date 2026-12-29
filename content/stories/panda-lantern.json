@@ -41,5 +41,13 @@
    "en": "The rice balls are sweet.",
    "emoji": "😋"
   }
+ ],
+ "audio": [
+  "content/audio/panda-lantern-0.mp3",
+  "content/audio/panda-lantern-1.mp3",
+  "content/audio/panda-lantern-2.mp3",
+  "content/audio/panda-lantern-3.mp3",
+  "content/audio/panda-lantern-4.mp3",
+  "content/audio/panda-lantern-5.mp3"
  ]
 }

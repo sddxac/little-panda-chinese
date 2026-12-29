@@ -41,5 +41,13 @@
    "en": "Goodbye, butterfly!",
    "emoji": "👋"
   }
+ ],
+ "audio": [
+  "content/audio/panda-butterfly-0.mp3",
+  "content/audio/panda-butterfly-1.mp3",
+  "content/audio/panda-butterfly-2.mp3",
+  "content/audio/panda-butterfly-3.mp3",
+  "content/audio/panda-butterfly-4.mp3",
+  "content/audio/panda-butterfly-5.mp3"
  ]
 }

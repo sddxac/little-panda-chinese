@@ -41,5 +41,13 @@
    "en": "I can swim now!",
    "emoji": "😄"
   }
+ ],
+ "audio": [
+  "content/audio/panda-swim-0.mp3",
+  "content/audio/panda-swim-1.mp3",
+  "content/audio/panda-swim-2.mp3",
+  "content/audio/panda-swim-3.mp3",
+  "content/audio/panda-swim-4.mp3",
+  "content/audio/panda-swim-5.mp3"
  ]
 }

@@ -26,5 +26,11 @@
    "py": "Yǒu lǐmào, zhēn bàng!",
    "en": "Being polite is great!"
   }
+ ],
+ "audio": [
+  "content/audio/thank-you-0.mp3",
+  "content/audio/thank-you-1.mp3",
+  "content/audio/thank-you-2.mp3",
+  "content/audio/thank-you-3.mp3"
  ]
 }

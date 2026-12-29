@@ -26,5 +26,11 @@
    "py": "Xià xuě le, bái mángmáng.",
    "en": "Snow falls, white all around."
   }
+ ],
+ "audio": [
+  "content/audio/weather-song-0.mp3",
+  "content/audio/weather-song-1.mp3",
+  "content/audio/weather-song-2.mp3",
+  "content/audio/weather-song-3.mp3"
  ]
 }

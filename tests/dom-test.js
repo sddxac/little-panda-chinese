@@ -416,7 +416,7 @@ const m = text().match(/What is (\d+) × (\d+)/);
 const ans = String(+m[1] * +m[2]);
 Array.from(doc.querySelectorAll('[data-v]')).find(b => b.dataset.v === ans).click();
 ok(text().includes('Import a book'), 'parents unlocked');
-ok(text().includes('检查更新 v1.8'), 'parents update card shows v1.8');
+ok(text().includes('检查更新 v1.9'), 'parents update card shows v1.9');
 ok(text().includes('Auto next book: On') && text().includes('读完自动下一本：开'), 'parent auto-next toggle default ON');
 ok(text().includes('Make Me a Hanzi'), 'credits shown');
 ok(!!doc.querySelector('#dlApkBtn'), 'web APK download button in parents');
@@ -426,7 +426,7 @@ click('#updateBtn');
 const appSrc = fs.readFileSync(path.join(WWW, 'app.js'), 'utf8');
 ok(appSrc.includes('silentUpdateCheck') && appSrc.includes('lastUpdateCheck'), 'silent once/day update check');
 ok(appSrc.includes('bannerUpdateBtn') && appSrc.includes('updateDismissed'), 'dismissible update banner');
-ok(appSrc.includes('APP_VERSION_CODE=12') && appSrc.includes("APP_VERSION='1.8'"), 'version 1.8 code 12');
+ok(appSrc.includes('APP_VERSION_CODE=13') && appSrc.includes("APP_VERSION='1.9'"), 'version 1.9 code 13');
 ok(appSrc.includes("onlineStoriesBtn').onclick=()=>go('books')") &&
    appSrc.includes("onlineRhymesBtn').onclick=()=>go('songs')"), 'online banner wired to existing screens');
 ok(appSrc.includes('online-pill') && appSrc.includes('ONLINE 在线'), 'online pill in card template');
@@ -436,7 +436,7 @@ ok(!appSrc.includes('bestScore'), 'old geometric focus scorer removed');
 ok(appSrc.includes('homeUpdateBtn') && appSrc.includes("hu.onclick=checkUpdate"), 'home check-update button wired');
 ok(appSrc.includes('releases/latest/download/little-panda-chinese.apk'), 'stable APK download link');
 const manifest = fs.readFileSync(path.join(__dirname, '..', 'app/src/main/AndroidManifest.xml'), 'utf8');
-ok(manifest.includes('versionCode="12"') && manifest.includes('versionName="1.8"'), 'manifest v1.8');
+ok(manifest.includes('versionCode="13"') && manifest.includes('versionName="1.9"'), 'manifest v1.9');
 // height budgets + safe margins + focus visibility (static CSS contract)
 const css = html;
 ok(css.includes('padding:4.5vh 4vw'), 'safe margins unchanged 4.5vh/4vw');
@@ -1164,10 +1164,10 @@ async function v18Tests() {
   // 5/6. version.json sync + CI workflow
   const vj = JSON.parse(fs.readFileSync(path.join(__dirname, '..',
     'releases/version.json'), 'utf8'));
-  ok(vj.versionCode === 12 && vj.versionName === '1.8' &&
-     vj.apkUrl.includes('/v1.8/') && vj.apkUrlGitee.includes('/v1.8/') &&
+  ok(vj.versionCode === 13 && vj.versionName === '1.9' &&
+     vj.apkUrl.includes('/v1.9/') && vj.apkUrlGitee.includes('/v1.9/') &&
      Number.isInteger(vj.apkSize) && vj.apkSize > 1000000,
-     'v1.8 version.json synced with apkSize');
+     'v1.9 version.json synced with apkSize');
   const ciPath = path.join(__dirname, '..', '.github/workflows/ci.yml');
   if (fs.existsSync(ciPath)) {
     const ci = fs.readFileSync(ciPath, 'utf8');
@@ -1186,7 +1186,124 @@ async function v18Tests() {
   w.eval("navStack=[];render('home')");
 }
 
-v14Tests().then(v15Tests).then(v16Tests).then(v17Tests).then(v18Tests).then(() => {
+
+// ---------- v1.9 Azure child voice + online audio race ----------
+async function v19Tests() {
+  const U = w.LPC_UPDATE;
+  const root = path.join(__dirname, '..');
+  // catalog/manifest/item audio paths: 496 deterministic clips
+  const cat19 = JSON.parse(fs.readFileSync(
+    path.join(root, 'content/catalog.json'), 'utf8'));
+  const audioPaths = cat19.items.flatMap(x => x.audio || []);
+  ok(cat19.items.length === 92 && audioPaths.length === 496 &&
+     new Set(audioPaths).size === 496 &&
+     audioPaths.every(a => U.validOnlineAudioPath(a)),
+     'v1.9 catalog lists 496 unique valid audio paths (92 items)');
+  const byType = t => cat19.items.filter(x => x.type === t)
+    .reduce((n, x) => n + (x.audio || []).length, 0);
+  ok(byType('story') === 360 && byType('rhyme') === 96 &&
+     byType('poem') === 40,
+     'v1.9 audio split stories 360 / rhymes 96 / poems 40 (incl titles)');
+  const man = JSON.parse(fs.readFileSync(
+    path.join(root, 'content/audio/manifest.json'), 'utf8'));
+  ok(man.counts.bundled === 671 && man.counts.online === 496 &&
+     man.voices.zh === 'zh-CN-XiaoyouNeural' &&
+     man.voices.en === 'en-GB-MaisieNeural' &&
+     /S0/.test(man.tier) && /synthetic/i.test(man.terms) &&
+     Object.keys(man.online).length === 496 &&
+     Object.values(man.online).every(e => e.status === 'generated' &&
+       e.bytes > 500 && e.hash),
+     'v1.9 manifest 671 bundled + 496 online, voices/S0/synthetic terms');
+  ok(audioPaths.every(a => fs.existsSync(path.join(root, a)) &&
+       fs.statSync(path.join(root, a)).size > 500),
+     'v1.9 every catalog audio file exists on disk');
+  const bundled = fs.readdirSync(path.join(WWW, 'audio'))
+    .filter(f => f.endsWith('.mp3'));
+  ok(bundled.length === 671, 'v1.9 bundled audio still 671 clips');
+  const item0 = cat19.items[0];
+  const doc0 = JSON.parse(fs.readFileSync(path.join(root, item0.url), 'utf8'));
+  ok(JSON.stringify(doc0.audio) === JSON.stringify(item0.audio),
+     'v1.9 item JSON audio paths match catalog');
+  // narration items: poem title first, paths aligned, TTS fallback shape
+  const poem19 = { id: 'p', type: 'poem', titleZh: '静夜思', poet: '李白',
+    lines: [{ zh: '床前明月光' }, { zh: '疑是地上霜' }],
+    audio: ['content/audio/p-title.mp3', 'content/audio/p-0.mp3',
+            'content/audio/p-1.mp3'] };
+  const items19 = U.onlineNarrationItems(poem19);
+  ok(items19.length === 3 && items19[0].path.endsWith('-title.mp3') &&
+     items19[0].text.includes('静夜思') && items19[1].path.endsWith('-0.mp3'),
+     'v1.9 poem narration title first then lines, paths aligned');
+  ok(U.onlineAudioItem(poem19, 1, '床前明月光').onlineAudio ===
+       'content/audio/p-0.mp3' &&
+     !U.onlineAudioItem({ audio: ['https://evil.example/x.mp3'] }, 0, 'x')
+       .onlineAudio &&
+     !U.validOnlineAudioPath('../etc/passwd.mp3'),
+     'v1.9 playback item uses valid path only, foreign path -> TTS');
+  // web race: fastest valid MP3 wins; both down rejects (TTS fallback)
+  const blobResp = (size, delay) => new Promise(res => setTimeout(() =>
+    res({ ok: true, blob: async () => ({ size }) }), delay));
+  w.fetch = url => url.includes('gitee') ? blobResp(9000, 5)
+                                         : blobResp(8000, 60);
+  let blob = await U.raceOnlineAudioBlob('content/audio/p-0.mp3');
+  ok(blob.size === 9000, 'v1.9 web audio race fastest (gitee) wins');
+  w.fetch = url => url.includes('gitee')
+    ? new Promise((_, rej) => setTimeout(() => rej(new Error('down')), 5))
+    : blobResp(8000, 30);
+  blob = await U.raceOnlineAudioBlob('content/audio/p-0.mp3');
+  ok(blob.size === 8000, 'v1.9 web audio race one side down, other wins');
+  w.fetch = () => new Promise((_, rej) =>
+    setTimeout(() => rej(new Error('down')), 5));
+  let err19 = null;
+  try { await U.raceOnlineAudioBlob('content/audio/p-0.mp3'); }
+  catch (e) { err19 = e; }
+  ok(!!err19, 'v1.9 web audio race both down rejects (TTS fallback)');
+  delete w.fetch;
+  // native cache: audio paths via bridge, missing clip -> TTS fallback
+  const nativeAudio = [], nativeTts = [];
+  w.AndroidBridge = { isNative: () => true, stopAudio: () => {},
+    cacheOnlineAudio: (path, id) => { nativeAudio.push(path);
+      setTimeout(() => w.__nativeCb(id,
+        JSON.stringify({ ok: !path.includes('missing') })), 1); },
+    cacheTts: (text, lang, id) => { nativeTts.push(text);
+      setTimeout(() => w.__nativeCb(id, '{"ok":true}'), 1); } };
+  const story19 = { id: 'v19-story', type: 'story',
+    pages: [{ zh: '小猫来了。' }, { zh: '小狗也来了。' }],
+    audio: ['content/audio/v19-story-0.mp3',
+            'content/audio/v19-missing-1.mp3'] };
+  w.eval("save('onlineSaved',Object.assign(onlineSaved(),{'v19-story':" +
+    JSON.stringify(story19) + '}))');
+  const n19 = await U.cacheOnlineNarration(story19);
+  ok(n19 === 2 && nativeAudio.length === 2 &&
+     nativeTts.length === 1 && nativeTts[0].includes('小狗'),
+     'v1.9 native caches race audio, missing clip falls back to TTS');
+  ok(story19.narrationCached === true,
+     'v1.9 narrationCached after audio+fallback cache');
+  delete w.AndroidBridge;
+  // native bridge + credits/gen pipeline contracts
+  const java19 = fs.readFileSync(path.join(root,
+    'app/src/main/java/com/littlepanda/chinese/MainActivity.java'), 'utf8');
+  ok(java19.includes('playOnlineAudio') && java19.includes('cacheOnlineAudio') &&
+     java19.includes('getFilesDir(), "online-audio"') &&
+     java19.includes('raw.githubusercontent.com/sddxac/little-panda-chinese') &&
+     java19.includes('gitee.com/sddxac/little-panda-chinese/raw/master/') &&
+     java19.includes('downloadTts(text'),
+     'v1.9 native race GitHub/Gitee, persistent cache, TTS fallback');
+  const gen19 = fs.readFileSync(path.join(root, 'tools/gen-audio.py'), 'utf8');
+  ok(gen19.includes('zh-CN-XiaoyouNeural') &&
+     gen19.includes('en-GB-MaisieNeural') && gen19.includes('S0') &&
+     gen19.includes('custom.azure-speech') && gen19.includes('32k') &&
+     !gen19.includes('avocado'),
+     'v1.9 gen-audio Azure child voices, S0, 32kbps, no old TTS');
+  const credits19 = fs.readFileSync(path.join(root, 'CREDITS.md'), 'utf8');
+  ok(/synthetic \(AI-generated\) child voice/.test(credits19) &&
+     credits19.includes('zh-CN-XiaoyouNeural') &&
+     credits19.includes('en-GB-MaisieNeural') &&
+     credits19.includes('Standard S0 paid tier'),
+     'v1.9 CREDITS synthetic child-voice disclosure');
+  w.eval("navStack=[];render('home')");
+}
+
+v14Tests().then(v15Tests).then(v16Tests).then(v17Tests).then(v18Tests).then(v19Tests).then(() => {
   console.log(`\n${pass} passed, ${fail} failed`);
   console.log(fail === 0 ? 'ALL PASS' : 'FAILURES PRESENT');
   process.exit(fail ? 1 : 0);

@@ -41,5 +41,13 @@
    "en": "Home-made tastes best.",
    "emoji": "❤️"
   }
+ ],
+ "audio": [
+  "content/audio/panda-dad-0.mp3",
+  "content/audio/panda-dad-1.mp3",
+  "content/audio/panda-dad-2.mp3",
+  "content/audio/panda-dad-3.mp3",
+  "content/audio/panda-dad-4.mp3",
+  "content/audio/panda-dad-5.mp3"
  ]
 }

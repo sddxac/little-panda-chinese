@@ -26,5 +26,11 @@
    "py": "Mǎn tiān xīngxing liàngjīngjīng.",
    "en": "The sky is full of twinkling stars."
   }
+ ],
+ "audio": [
+  "content/audio/counting-stars-0.mp3",
+  "content/audio/counting-stars-1.mp3",
+  "content/audio/counting-stars-2.mp3",
+  "content/audio/counting-stars-3.mp3"
  ]
 }

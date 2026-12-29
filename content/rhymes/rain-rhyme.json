@@ -25,5 +25,11 @@
    "py": "Yǔ tíng le, cǎihóng lái.",
    "en": "Rain stops, a rainbow comes."
   }
+ ],
+ "audio": [
+  "content/audio/rain-rhyme-0.mp3",
+  "content/audio/rain-rhyme-1.mp3",
+  "content/audio/rain-rhyme-2.mp3",
+  "content/audio/rain-rhyme-3.mp3"
  ]
 }

@@ -26,5 +26,11 @@
    "py": "Xīn de yì tiān kāishǐ le.",
    "en": "A new day begins."
   }
+ ],
+ "audio": [
+  "content/audio/good-morning-0.mp3",
+  "content/audio/good-morning-1.mp3",
+  "content/audio/good-morning-2.mp3",
+  "content/audio/good-morning-3.mp3"
  ]
 }

@@ -41,5 +41,13 @@
    "en": "He packs the box away.",
    "emoji": "🎒"
   }
+ ],
+ "audio": [
+  "content/audio/panda-lunch-0.mp3",
+  "content/audio/panda-lunch-1.mp3",
+  "content/audio/panda-lunch-2.mp3",
+  "content/audio/panda-lunch-3.mp3",
+  "content/audio/panda-lunch-4.mp3",
+  "content/audio/panda-lunch-5.mp3"
  ]
 }

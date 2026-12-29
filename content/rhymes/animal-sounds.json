@@ -26,5 +26,11 @@
    "py": "Xiǎoyáng miēmiēmiē.",
    "en": "The sheep goes baa baa."
   }
+ ],
+ "audio": [
+  "content/audio/animal-sounds-0.mp3",
+  "content/audio/animal-sounds-1.mp3",
+  "content/audio/animal-sounds-2.mp3",
+  "content/audio/animal-sounds-3.mp3"
  ]
 }

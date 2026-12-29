@@ -41,5 +41,13 @@
    "en": "Slow and steady can win.",
    "emoji": "⭐"
   }
+ ],
+ "audio": [
+  "content/audio/panda-turtle-0.mp3",
+  "content/audio/panda-turtle-1.mp3",
+  "content/audio/panda-turtle-2.mp3",
+  "content/audio/panda-turtle-3.mp3",
+  "content/audio/panda-turtle-4.mp3",
+  "content/audio/panda-turtle-5.mp3"
  ]
 }

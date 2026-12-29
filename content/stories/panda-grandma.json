@@ -41,5 +41,13 @@
    "en": "Little Panda says: Thank you, Grandma!",
    "emoji": "💛"
   }
+ ],
+ "audio": [
+  "content/audio/panda-grandma-0.mp3",
+  "content/audio/panda-grandma-1.mp3",
+  "content/audio/panda-grandma-2.mp3",
+  "content/audio/panda-grandma-3.mp3",
+  "content/audio/panda-grandma-4.mp3",
+  "content/audio/panda-grandma-5.mp3"
  ]
 }

@@ -41,5 +41,13 @@
    "en": "Little Panda smiles.",
    "emoji": "😁"
   }
+ ],
+ "audio": [
+  "content/audio/panda-teeth-dentist-0.mp3",
+  "content/audio/panda-teeth-dentist-1.mp3",
+  "content/audio/panda-teeth-dentist-2.mp3",
+  "content/audio/panda-teeth-dentist-3.mp3",
+  "content/audio/panda-teeth-dentist-4.mp3",
+  "content/audio/panda-teeth-dentist-5.mp3"
  ]
 }

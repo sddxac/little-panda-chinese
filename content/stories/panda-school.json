@@ -41,5 +41,13 @@
    "en": "School is fun!",
    "emoji": "😊"
   }
+ ],
+ "audio": [
+  "content/audio/panda-school-0.mp3",
+  "content/audio/panda-school-1.mp3",
+  "content/audio/panda-school-2.mp3",
+  "content/audio/panda-school-3.mp3",
+  "content/audio/panda-school-4.mp3",
+  "content/audio/panda-school-5.mp3"
  ]
 }

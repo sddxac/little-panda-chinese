@@ -41,5 +41,13 @@
    "en": "Spring is lovely.",
    "emoji": "😊"
   }
+ ],
+ "audio": [
+  "content/audio/panda-spring-0.mp3",
+  "content/audio/panda-spring-1.mp3",
+  "content/audio/panda-spring-2.mp3",
+  "content/audio/panda-spring-3.mp3",
+  "content/audio/panda-spring-4.mp3",
+  "content/audio/panda-spring-5.mp3"
  ]
 }

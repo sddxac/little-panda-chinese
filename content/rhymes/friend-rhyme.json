@@ -25,5 +25,11 @@
    "py": "Wǒmen dōu shì hǎo péngyou.",
    "en": "We are all good friends."
   }
+ ],
+ "audio": [
+  "content/audio/friend-rhyme-0.mp3",
+  "content/audio/friend-rhyme-1.mp3",
+  "content/audio/friend-rhyme-2.mp3",
+  "content/audio/friend-rhyme-3.mp3"
  ]
 }

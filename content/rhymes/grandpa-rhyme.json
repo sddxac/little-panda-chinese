@@ -26,5 +26,11 @@
    "py": "Huār kāi de hóng yòu hóng.",
    "en": "The flowers bloom red."
   }
+ ],
+ "audio": [
+  "content/audio/grandpa-rhyme-0.mp3",
+  "content/audio/grandpa-rhyme-1.mp3",
+  "content/audio/grandpa-rhyme-2.mp3",
+  "content/audio/grandpa-rhyme-3.mp3"
  ]
 }

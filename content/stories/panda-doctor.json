@@ -42,5 +42,13 @@
    "en": "The next day, he is better!",
    "emoji": "💪"
   }
+ ],
+ "audio": [
+  "content/audio/panda-doctor-0.mp3",
+  "content/audio/panda-doctor-1.mp3",
+  "content/audio/panda-doctor-2.mp3",
+  "content/audio/panda-doctor-3.mp3",
+  "content/audio/panda-doctor-4.mp3",
+  "content/audio/panda-doctor-5.mp3"
  ]
 }

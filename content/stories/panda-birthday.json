@@ -42,5 +42,13 @@
    "en": "Everyone sings the birthday song together.",
    "emoji": "🎵"
   }
+ ],
+ "audio": [
+  "content/audio/panda-birthday-0.mp3",
+  "content/audio/panda-birthday-1.mp3",
+  "content/audio/panda-birthday-2.mp3",
+  "content/audio/panda-birthday-3.mp3",
+  "content/audio/panda-birthday-4.mp3",
+  "content/audio/panda-birthday-5.mp3"
  ]
 }

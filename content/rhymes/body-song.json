@@ -26,5 +26,11 @@
    "py": "Wǒ de shēntǐ zhēn bàng!",
    "en": "My body is great!"
   }
+ ],
+ "audio": [
+  "content/audio/body-song-0.mp3",
+  "content/audio/body-song-1.mp3",
+  "content/audio/body-song-2.mp3",
+  "content/audio/body-song-3.mp3"
  ]
 }

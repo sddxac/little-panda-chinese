@@ -41,5 +41,13 @@
    "en": "The elephant flaps its ears.",
    "emoji": "👂"
   }
+ ],
+ "audio": [
+  "content/audio/panda-elephant-0.mp3",
+  "content/audio/panda-elephant-1.mp3",
+  "content/audio/panda-elephant-2.mp3",
+  "content/audio/panda-elephant-3.mp3",
+  "content/audio/panda-elephant-4.mp3",
+  "content/audio/panda-elephant-5.mp3"
  ]
 }

@@ -41,5 +41,13 @@
    "en": "So smart!",
    "emoji": "⭐"
   }
+ ],
+ "audio": [
+  "content/audio/panda-haircut-0.mp3",
+  "content/audio/panda-haircut-1.mp3",
+  "content/audio/panda-haircut-2.mp3",
+  "content/audio/panda-haircut-3.mp3",
+  "content/audio/panda-haircut-4.mp3",
+  "content/audio/panda-haircut-5.mp3"
  ]
 }

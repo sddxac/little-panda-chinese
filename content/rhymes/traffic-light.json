@@ -25,5 +25,11 @@
    "py": "Guò mǎlù, kàn liǎng biān.",
    "en": "Cross the road, look both ways."
   }
+ ],
+ "audio": [
+  "content/audio/traffic-light-0.mp3",
+  "content/audio/traffic-light-1.mp3",
+  "content/audio/traffic-light-2.mp3",
+  "content/audio/traffic-light-3.mp3"
  ]
 }

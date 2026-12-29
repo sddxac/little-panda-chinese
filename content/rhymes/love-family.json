@@ -26,5 +26,11 @@
    "py": "Wǒ ài wǒ de jiā.",
    "en": "I love my family."
   }
+ ],
+ "audio": [
+  "content/audio/love-family-0.mp3",
+  "content/audio/love-family-1.mp3",
+  "content/audio/love-family-2.mp3",
+  "content/audio/love-family-3.mp3"
  ]
 }

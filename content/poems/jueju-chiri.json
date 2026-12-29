@@ -30,5 +30,12 @@
    "py": "Shā nuǎn shuì yuān yāng.",
    "en": "Sand is warm; mandarin ducks sleep."
   }
+ ],
+ "audio": [
+  "content/audio/jueju-chiri-title.mp3",
+  "content/audio/jueju-chiri-0.mp3",
+  "content/audio/jueju-chiri-1.mp3",
+  "content/audio/jueju-chiri-2.mp3",
+  "content/audio/jueju-chiri-3.mp3"
  ]
 }

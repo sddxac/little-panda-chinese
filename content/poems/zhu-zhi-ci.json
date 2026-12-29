@@ -30,5 +30,12 @@
    "py": "Dào shì wú qíng què yǒu qíng.",
    "en": "You say no sun, yet there is sun."
   }
+ ],
+ "audio": [
+  "content/audio/zhu-zhi-ci-title.mp3",
+  "content/audio/zhu-zhi-ci-0.mp3",
+  "content/audio/zhu-zhi-ci-1.mp3",
+  "content/audio/zhu-zhi-ci-2.mp3",
+  "content/audio/zhu-zhi-ci-3.mp3"
  ]
 }

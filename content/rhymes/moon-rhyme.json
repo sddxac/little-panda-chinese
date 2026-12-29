@@ -26,5 +26,11 @@
    "py": "Zuò gè hǎo mèng tiántiántián.",
    "en": "Have a sweet, sweet dream."
   }
+ ],
+ "audio": [
+  "content/audio/moon-rhyme-0.mp3",
+  "content/audio/moon-rhyme-1.mp3",
+  "content/audio/moon-rhyme-2.mp3",
+  "content/audio/moon-rhyme-3.mp3"
  ]
 }

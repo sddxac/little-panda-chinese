@@ -25,5 +25,11 @@
    "py": "Wǒmen shì yì jiā rén.",
    "en": "We are one family."
   }
+ ],
+ "audio": [
+  "content/audio/family-rhyme-0.mp3",
+  "content/audio/family-rhyme-1.mp3",
+  "content/audio/family-rhyme-2.mp3",
+  "content/audio/family-rhyme-3.mp3"
  ]
 }

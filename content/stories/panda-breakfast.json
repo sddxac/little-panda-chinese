@@ -42,5 +42,13 @@
    "en": "Full now — off to school!",
    "emoji": "🎒"
   }
+ ],
+ "audio": [
+  "content/audio/panda-breakfast-0.mp3",
+  "content/audio/panda-breakfast-1.mp3",
+  "content/audio/panda-breakfast-2.mp3",
+  "content/audio/panda-breakfast-3.mp3",
+  "content/audio/panda-breakfast-4.mp3",
+  "content/audio/panda-breakfast-5.mp3"
  ]
 }

@@ -59,6 +59,8 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.atomic.AtomicReference;
 
 /** Little Panda Chinese: WebView shell + native audio/record/import bridge.
  *  Patterns reused from Kids Learning Park (same family of apps). */
@@ -173,7 +175,7 @@ public class MainActivity extends Activity {
 
     public class Bridge {
         @JavascriptInterface public boolean isNative() { return true; }
-        @JavascriptInterface public String version() { return "1.8"; }
+        @JavascriptInterface public String version() { return "1.9"; }
 
         @JavascriptInterface public void playClip(String path, float rate) {
             ui.post(() -> {
@@ -254,6 +256,106 @@ public class MainActivity extends Activity {
             io.execute(() -> {
                 try {
                     downloadTts(text, lang == null ? "zh" : lang);
+                    sendCallback(callbackId, "{\"ok\":true}");
+                } catch (Exception e) {
+                    sendCallback(callbackId, "{\"ok\":false}");
+                }
+            });
+        }
+
+        /** Online narration clips (v1.9): deterministic
+         *  content/audio/<id>-<n>.mp3 in the repo (Azure child voice),
+         *  raced GitHub raw vs Gitee raw, cached in persistent
+         *  files/online-audio so saved items narrate offline. A
+         *  missing/failed clip falls back to the online TTS endpoint. */
+        private File onlineAudioFile(String path) throws Exception {
+            if (path == null || !path.matches("content/audio/[a-z0-9-]+\\.mp3"))
+                throw new Exception("bad-audio-path");
+            File dir = new File(getFilesDir(), "online-audio"); dir.mkdirs();
+            return new File(dir, path.substring("content/audio/".length()));
+        }
+        private boolean looksLikeMp3(File f) {
+            if (f.length() <= 500) return false;
+            try (InputStream in = new FileInputStream(f)) {
+                byte[] h = new byte[3];
+                if (in.read(h) != 3) return false;
+                if (h[0] == 'I' && h[1] == 'D' && h[2] == '3') return true;
+                return (h[0] & 0xFF) == 0xFF && (h[1] & 0xE0) == 0xE0;
+            } catch (Exception e) { return false; }
+        }
+        private File fetchOnlineAudioFrom(String url, File tmp) throws Exception {
+            HttpURLConnection c = openFollowingRedirects(url);
+            int code = c.getResponseCode();
+            if (code < 200 || code >= 300) throw new Exception("HTTP " + code);
+            try (InputStream in = c.getInputStream();
+                 FileOutputStream out = new FileOutputStream(tmp)) {
+                byte[] buf = new byte[16384]; int n; long total = 0;
+                while ((n = in.read(buf)) > 0) {
+                    total += n;
+                    if (total > 5L * 1024 * 1024) throw new Exception("too-large");
+                    out.write(buf, 0, n);
+                }
+            }
+            if (!looksLikeMp3(tmp)) { tmp.delete(); throw new Exception("not-mp3"); }
+            return tmp;
+        }
+        private File downloadOnlineAudio(String path) throws Exception {
+            File f = onlineAudioFile(path);
+            if (looksLikeMp3(f)) return f;
+            String[] bases = {
+                "https://raw.githubusercontent.com/sddxac/little-panda-chinese/main/",
+                "https://gitee.com/sddxac/little-panda-chinese/raw/master/"};
+            final AtomicReference<File> winner = new AtomicReference<>();
+            final CountDownLatch latch = new CountDownLatch(bases.length);
+            for (int i = 0; i < bases.length; i++) {
+                final String url = bases[i] + path;
+                final File tmp = new File(f.getParentFile(),
+                        f.getName() + ".tmp" + i);
+                new Thread(() -> {
+                    try {
+                        File got = fetchOnlineAudioFrom(url, tmp);
+                        synchronized (winner) {
+                            if (winner.get() == null) winner.set(got);
+                            else got.delete();
+                        }
+                    } catch (Exception ignored) {
+                        tmp.delete();
+                    } finally { latch.countDown(); }
+                }).start();
+            }
+            long deadline = System.currentTimeMillis() + 45000;
+            while (winner.get() == null && latch.getCount() > 0
+                    && System.currentTimeMillis() < deadline)
+                Thread.sleep(50);
+            File got = winner.get();
+            if (got == null) throw new Exception("audio-sources-failed");
+            if (f.exists()) f.delete();
+            if (!got.renameTo(f)) { got.delete(); throw new Exception("rename-failed"); }
+            return f;
+        }
+        @JavascriptInterface public void playOnlineAudio(final String path,
+                final String text, final String lang, final float rate) {
+            io.execute(() -> {
+                try {
+                    File f = downloadOnlineAudio(path);
+                    ui.post(() -> playFile(f, rate));
+                } catch (Exception e) {
+                    try { /* missing clip -> online TTS fallback */
+                        File f = downloadTts(text == null ? "" : text,
+                                lang == null ? "zh" : lang);
+                        ui.post(() -> playFile(f, rate));
+                    } catch (Exception e2) {
+                        js("window.__clipDone && window.__clipDone(false)");
+                    }
+                }
+            });
+        }
+        /** Pre-cache one online narration clip; replies via __nativeCb. */
+        @JavascriptInterface public void cacheOnlineAudio(final String path,
+                final String callbackId) {
+            io.execute(() -> {
+                try {
+                    downloadOnlineAudio(path);
                     sendCallback(callbackId, "{\"ok\":true}");
                 } catch (Exception e) {
                     sendCallback(callbackId, "{\"ok\":false}");

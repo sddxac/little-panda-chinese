@@ -41,5 +41,13 @@
    "en": "Five little fish!",
    "emoji": "🐠"
   }
+ ],
+ "audio": [
+  "content/audio/panda-fish-0.mp3",
+  "content/audio/panda-fish-1.mp3",
+  "content/audio/panda-fish-2.mp3",
+  "content/audio/panda-fish-3.mp3",
+  "content/audio/panda-fish-4.mp3",
+  "content/audio/panda-fish-5.mp3"
  ]
 }

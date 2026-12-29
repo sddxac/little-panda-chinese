@@ -1,10 +1,10 @@
 {
-  "versionCode": 12,
-  "versionName": "1.8",
+  "versionCode": 13,
+  "versionName": "1.9",
   "apkFile": "little-panda-chinese.apk",
-  "apkUrl": "https://github.com/sddxac/little-panda-chinese/releases/download/v1.8/little-panda-chinese.apk",
-  "apkUrlGitee": "https://gitee.com/sddxac/little-panda-chinese/releases/download/v1.8/little-panda-chinese.apk",
-  "apkSize": 19874361,
-  "notesEn": "Review fixes: quiz press-lock (no double scoring), character games only use unlocked levels with no same-sound/same-picture dual-correct options, progress counts quiz answers only, recording stops on every screen change, and downloaded online stories/rhymes/poems now include their narration for offline listening in the TV app. Progress is kept.",
-  "notesZh": "修复版：游戏防连点（不会重复计分），汉字游戏只考已解锁级别且没有同音/同图双正确答案，进度只算游戏答题，切换页面自动停录音，在线绘本/童谣/唐诗下载时连朗读一起下载、没网也能听。进度保留。"
+  "apkUrl": "https://github.com/sddxac/little-panda-chinese/releases/download/v1.9/little-panda-chinese.apk",
+  "apkUrlGitee": "https://gitee.com/sddxac/little-panda-chinese/releases/download/v1.9/little-panda-chinese.apk",
+  "apkSize": 18657849,
+  "notesEn": "Child voice: all 671 built-in clips re-recorded with a synthetic (AI-generated) child voice (Azure Xiaoyou for Chinese, Maisie for English), and online stories/rhymes/poems now download matching child-voice narration from GitHub/Gitee (fastest wins) for offline listening, with online TTS only as fallback. Progress is kept.",
+  "notesZh": "童声版：671 条内置朗读全部换成合成童声（中文 Azure Xiaoyou、英文 Maisie），在线绘本/童谣/唐诗下载时从 GitHub/Gitee 竞速下载同款童声朗读、没网也能听，在线 TTS 只作兜底。进度保留。"
 }

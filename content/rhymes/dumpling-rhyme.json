@@ -26,5 +26,11 @@
    "py": "Zhǔ yi zhǔ, zhēn hǎochī.",
    "en": "Boil them up, yummy yummy."
   }
+ ],
+ "audio": [
+  "content/audio/dumpling-rhyme-0.mp3",
+  "content/audio/dumpling-rhyme-1.mp3",
+  "content/audio/dumpling-rhyme-2.mp3",
+  "content/audio/dumpling-rhyme-3.mp3"
  ]
 }

@@ -41,5 +41,13 @@
    "en": "The little frog is happy.",
    "emoji": "😊"
   }
+ ],
+ "audio": [
+  "content/audio/panda-frog-0.mp3",
+  "content/audio/panda-frog-1.mp3",
+  "content/audio/panda-frog-2.mp3",
+  "content/audio/panda-frog-3.mp3",
+  "content/audio/panda-frog-4.mp3",
+  "content/audio/panda-frog-5.mp3"
  ]
 }

@@ -1,7 +1,7 @@
 {
- "version": 5,
- "updated": "2026-12-25",
- "note": "Original bilingual stories and rhymes plus public-domain Tang poems (60 stories + 24 rhymes + 8 online poems; 40 more poems are built into the app). Browse by category, search, or shuffle. New items can be added here without an APK update.",
+ "version": 6,
+ "updated": "2026-12-29",
+ "note": "Original bilingual stories and rhymes plus public-domain Tang poems (60 stories + 24 rhymes + 8 online poems; 40 more poems are built into the app). Each item lists deterministic content/audio/*.mp3 narration paths (Azure child voice, see content/audio/manifest.json); the app races GitHub vs Gitee for item + audio and caches both offline. Browse by category, search, or shuffle. New items can be added here without an APK update.",
  "items": [
   {
    "id": "panda-library",
@@ -18,7 +18,15 @@
     "books"
    ],
    "titlePinyin": "Xiǎo xióngmāo qù túshūguǎn",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/panda-library-0.mp3",
+    "content/audio/panda-library-1.mp3",
+    "content/audio/panda-library-2.mp3",
+    "content/audio/panda-library-3.mp3",
+    "content/audio/panda-library-4.mp3",
+    "content/audio/panda-library-5.mp3"
+   ]
   },
   {
    "id": "panda-garden",
@@ -35,7 +43,15 @@
     "plants"
    ],
    "titlePinyin": "Xiǎo xióngmāo de huāyuán",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/panda-garden-0.mp3",
+    "content/audio/panda-garden-1.mp3",
+    "content/audio/panda-garden-2.mp3",
+    "content/audio/panda-garden-3.mp3",
+    "content/audio/panda-garden-4.mp3",
+    "content/audio/panda-garden-5.mp3"
+   ]
   },
   {
    "id": "panda-bus",
@@ -51,7 +67,15 @@
     "bus"
    ],
    "titlePinyin": "Xiǎo xióngmāo zuò gōngjiāochē",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/panda-bus-0.mp3",
+    "content/audio/panda-bus-1.mp3",
+    "content/audio/panda-bus-2.mp3",
+    "content/audio/panda-bus-3.mp3",
+    "content/audio/panda-bus-4.mp3",
+    "content/audio/panda-bus-5.mp3"
+   ]
   },
   {
    "id": "panda-moon",
@@ -68,7 +92,15 @@
     "night"
    ],
    "titlePinyin": "Wǎn'ān, yuèliang",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/panda-moon-0.mp3",
+    "content/audio/panda-moon-1.mp3",
+    "content/audio/panda-moon-2.mp3",
+    "content/audio/panda-moon-3.mp3",
+    "content/audio/panda-moon-4.mp3",
+    "content/audio/panda-moon-5.mp3"
+   ]
   },
   {
    "id": "wash-hands",
@@ -84,7 +116,13 @@
     "hands"
    ],
    "titlePinyin": "Xǐshǒu gē",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/wash-hands-0.mp3",
+    "content/audio/wash-hands-1.mp3",
+    "content/audio/wash-hands-2.mp3",
+    "content/audio/wash-hands-3.mp3"
+   ]
   },
   {
    "id": "traffic-light",
@@ -100,7 +138,13 @@
     "traffic"
    ],
    "titlePinyin": "Hónglǜdēng",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/traffic-light-0.mp3",
+    "content/audio/traffic-light-1.mp3",
+    "content/audio/traffic-light-2.mp3",
+    "content/audio/traffic-light-3.mp3"
+   ]
   },
   {
    "id": "rain-rhyme",
@@ -116,7 +160,13 @@
     "rain"
    ],
    "titlePinyin": "Xià yǔ le",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/rain-rhyme-0.mp3",
+    "content/audio/rain-rhyme-1.mp3",
+    "content/audio/rain-rhyme-2.mp3",
+    "content/audio/rain-rhyme-3.mp3"
+   ]
   },
   {
    "id": "friend-rhyme",
@@ -132,7 +182,13 @@
     "friend"
    ],
    "titlePinyin": "Hǎo péngyou",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/friend-rhyme-0.mp3",
+    "content/audio/friend-rhyme-1.mp3",
+    "content/audio/friend-rhyme-2.mp3",
+    "content/audio/friend-rhyme-3.mp3"
+   ]
   },
   {
    "id": "panda-breakfast",
@@ -149,7 +205,15 @@
     "food"
    ],
    "titlePinyin": "Zǎocān shíjiān",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/panda-breakfast-0.mp3",
+    "content/audio/panda-breakfast-1.mp3",
+    "content/audio/panda-breakfast-2.mp3",
+    "content/audio/panda-breakfast-3.mp3",
+    "content/audio/panda-breakfast-4.mp3",
+    "content/audio/panda-breakfast-5.mp3"
+   ]
   },
   {
    "id": "panda-park",
@@ -165,7 +229,15 @@
     "park"
    ],
    "titlePinyin": "Gōngyuán lǐ",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/panda-park-0.mp3",
+    "content/audio/panda-park-1.mp3",
+    "content/audio/panda-park-2.mp3",
+    "content/audio/panda-park-3.mp3",
+    "content/audio/panda-park-4.mp3",
+    "content/audio/panda-park-5.mp3"
+   ]
   },
   {
    "id": "panda-doctor",
@@ -181,7 +253,15 @@
     "doctor"
    ],
    "titlePinyin": "Kàn yīshēng",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/panda-doctor-0.mp3",
+    "content/audio/panda-doctor-1.mp3",
+    "content/audio/panda-doctor-2.mp3",
+    "content/audio/panda-doctor-3.mp3",
+    "content/audio/panda-doctor-4.mp3",
+    "content/audio/panda-doctor-5.mp3"
+   ]
   },
   {
    "id": "panda-beach",
@@ -198,7 +278,15 @@
     "sea"
    ],
    "titlePinyin": "Hǎibiān",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/panda-beach-0.mp3",
+    "content/audio/panda-beach-1.mp3",
+    "content/audio/panda-beach-2.mp3",
+    "content/audio/panda-beach-3.mp3",
+    "content/audio/panda-beach-4.mp3",
+    "content/audio/panda-beach-5.mp3"
+   ]
   },
   {
    "id": "panda-birthday",
@@ -214,7 +302,15 @@
     "birthday"
    ],
    "titlePinyin": "Xiǎo xióngmāo de shēngrì",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/panda-birthday-0.mp3",
+    "content/audio/panda-birthday-1.mp3",
+    "content/audio/panda-birthday-2.mp3",
+    "content/audio/panda-birthday-3.mp3",
+    "content/audio/panda-birthday-4.mp3",
+    "content/audio/panda-birthday-5.mp3"
+   ]
   },
   {
    "id": "panda-snow",
@@ -231,7 +327,15 @@
     "winter"
    ],
    "titlePinyin": "Xià xuě le",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/panda-snow-0.mp3",
+    "content/audio/panda-snow-1.mp3",
+    "content/audio/panda-snow-2.mp3",
+    "content/audio/panda-snow-3.mp3",
+    "content/audio/panda-snow-4.mp3",
+    "content/audio/panda-snow-5.mp3"
+   ]
   },
   {
    "id": "panda-train",
@@ -247,7 +351,15 @@
     "train"
    ],
    "titlePinyin": "Zuò huǒchē",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/panda-train-0.mp3",
+    "content/audio/panda-train-1.mp3",
+    "content/audio/panda-train-2.mp3",
+    "content/audio/panda-train-3.mp3",
+    "content/audio/panda-train-4.mp3",
+    "content/audio/panda-train-5.mp3"
+   ]
   },
   {
    "id": "panda-helping",
@@ -263,7 +375,15 @@
     "helping"
    ],
    "titlePinyin": "Bāngmáng",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/panda-helping-0.mp3",
+    "content/audio/panda-helping-1.mp3",
+    "content/audio/panda-helping-2.mp3",
+    "content/audio/panda-helping-3.mp3",
+    "content/audio/panda-helping-4.mp3",
+    "content/audio/panda-helping-5.mp3"
+   ]
   },
   {
    "id": "brush-teeth",
@@ -279,7 +399,13 @@
     "teeth"
    ],
    "titlePinyin": "Shuāyá gē",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/brush-teeth-0.mp3",
+    "content/audio/brush-teeth-1.mp3",
+    "content/audio/brush-teeth-2.mp3",
+    "content/audio/brush-teeth-3.mp3"
+   ]
   },
   {
    "id": "counting-stars",
@@ -296,7 +422,13 @@
     "counting"
    ],
    "titlePinyin": "Shǔ xīngxing",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/counting-stars-0.mp3",
+    "content/audio/counting-stars-1.mp3",
+    "content/audio/counting-stars-2.mp3",
+    "content/audio/counting-stars-3.mp3"
+   ]
   },
   {
    "id": "body-song",
@@ -312,7 +444,13 @@
     "body"
    ],
    "titlePinyin": "Shēntǐ gē",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/body-song-0.mp3",
+    "content/audio/body-song-1.mp3",
+    "content/audio/body-song-2.mp3",
+    "content/audio/body-song-3.mp3"
+   ]
   },
   {
    "id": "seasons",
@@ -328,7 +466,13 @@
     "seasons"
    ],
    "titlePinyin": "Sìjì gē",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/seasons-0.mp3",
+    "content/audio/seasons-1.mp3",
+    "content/audio/seasons-2.mp3",
+    "content/audio/seasons-3.mp3"
+   ]
   },
   {
    "id": "panda-cat",
@@ -345,7 +489,15 @@
    ],
    "added": "2026-12-25",
    "url": "content/stories/panda-cat.json",
-   "pages": 6
+   "pages": 6,
+   "audio": [
+    "content/audio/panda-cat-0.mp3",
+    "content/audio/panda-cat-1.mp3",
+    "content/audio/panda-cat-2.mp3",
+    "content/audio/panda-cat-3.mp3",
+    "content/audio/panda-cat-4.mp3",
+    "content/audio/panda-cat-5.mp3"
+   ]
   },
   {
    "id": "panda-dog",
@@ -361,7 +513,15 @@
    ],
    "added": "2026-12-25",
    "url": "content/stories/panda-dog.json",
-   "pages": 6
+   "pages": 6,
+   "audio": [
+    "content/audio/panda-dog-0.mp3",
+    "content/audio/panda-dog-1.mp3",
+    "content/audio/panda-dog-2.mp3",
+    "content/audio/panda-dog-3.mp3",
+    "content/audio/panda-dog-4.mp3",
+    "content/audio/panda-dog-5.mp3"
+   ]
   },
   {
    "id": "panda-bird",
@@ -378,7 +538,15 @@
    ],
    "added": "2026-12-25",
    "url": "content/stories/panda-bird.json",
-   "pages": 6
+   "pages": 6,
+   "audio": [
+    "content/audio/panda-bird-0.mp3",
+    "content/audio/panda-bird-1.mp3",
+    "content/audio/panda-bird-2.mp3",
+    "content/audio/panda-bird-3.mp3",
+    "content/audio/panda-bird-4.mp3",
+    "content/audio/panda-bird-5.mp3"
+   ]
   },
   {
    "id": "panda-fish",
@@ -395,7 +563,15 @@
    ],
    "added": "2026-12-25",
    "url": "content/stories/panda-fish.json",
-   "pages": 6
+   "pages": 6,
+   "audio": [
+    "content/audio/panda-fish-0.mp3",
+    "content/audio/panda-fish-1.mp3",
+    "content/audio/panda-fish-2.mp3",
+    "content/audio/panda-fish-3.mp3",
+    "content/audio/panda-fish-4.mp3",
+    "content/audio/panda-fish-5.mp3"
+   ]
   },
   {
    "id": "panda-school",
@@ -411,7 +587,15 @@
    ],
    "added": "2026-12-25",
    "url": "content/stories/panda-school.json",
-   "pages": 6
+   "pages": 6,
+   "audio": [
+    "content/audio/panda-school-0.mp3",
+    "content/audio/panda-school-1.mp3",
+    "content/audio/panda-school-2.mp3",
+    "content/audio/panda-school-3.mp3",
+    "content/audio/panda-school-4.mp3",
+    "content/audio/panda-school-5.mp3"
+   ]
   },
   {
    "id": "panda-brush",
@@ -428,7 +612,15 @@
    ],
    "added": "2026-12-25",
    "url": "content/stories/panda-brush.json",
-   "pages": 6
+   "pages": 6,
+   "audio": [
+    "content/audio/panda-brush-0.mp3",
+    "content/audio/panda-brush-1.mp3",
+    "content/audio/panda-brush-2.mp3",
+    "content/audio/panda-brush-3.mp3",
+    "content/audio/panda-brush-4.mp3",
+    "content/audio/panda-brush-5.mp3"
+   ]
   },
   {
    "id": "panda-market",
@@ -445,7 +637,15 @@
    ],
    "added": "2026-12-25",
    "url": "content/stories/panda-market.json",
-   "pages": 6
+   "pages": 6,
+   "audio": [
+    "content/audio/panda-market-0.mp3",
+    "content/audio/panda-market-1.mp3",
+    "content/audio/panda-market-2.mp3",
+    "content/audio/panda-market-3.mp3",
+    "content/audio/panda-market-4.mp3",
+    "content/audio/panda-market-5.mp3"
+   ]
   },
   {
    "id": "panda-raincoat",
@@ -462,7 +662,15 @@
    ],
    "added": "2026-12-25",
    "url": "content/stories/panda-raincoat.json",
-   "pages": 6
+   "pages": 6,
+   "audio": [
+    "content/audio/panda-raincoat-0.mp3",
+    "content/audio/panda-raincoat-1.mp3",
+    "content/audio/panda-raincoat-2.mp3",
+    "content/audio/panda-raincoat-3.mp3",
+    "content/audio/panda-raincoat-4.mp3",
+    "content/audio/panda-raincoat-5.mp3"
+   ]
   },
   {
    "id": "panda-tree",
@@ -479,7 +687,15 @@
    ],
    "added": "2026-12-25",
    "url": "content/stories/panda-tree.json",
-   "pages": 6
+   "pages": 6,
+   "audio": [
+    "content/audio/panda-tree-0.mp3",
+    "content/audio/panda-tree-1.mp3",
+    "content/audio/panda-tree-2.mp3",
+    "content/audio/panda-tree-3.mp3",
+    "content/audio/panda-tree-4.mp3",
+    "content/audio/panda-tree-5.mp3"
+   ]
   },
   {
    "id": "panda-autumn",
@@ -496,7 +712,15 @@
    ],
    "added": "2026-12-25",
    "url": "content/stories/panda-autumn.json",
-   "pages": 6
+   "pages": 6,
+   "audio": [
+    "content/audio/panda-autumn-0.mp3",
+    "content/audio/panda-autumn-1.mp3",
+    "content/audio/panda-autumn-2.mp3",
+    "content/audio/panda-autumn-3.mp3",
+    "content/audio/panda-autumn-4.mp3",
+    "content/audio/panda-autumn-5.mp3"
+   ]
   },
   {
    "id": "panda-newyear",
@@ -513,7 +737,15 @@
    ],
    "added": "2026-12-25",
    "url": "content/stories/panda-newyear.json",
-   "pages": 6
+   "pages": 6,
+   "audio": [
+    "content/audio/panda-newyear-0.mp3",
+    "content/audio/panda-newyear-1.mp3",
+    "content/audio/panda-newyear-2.mp3",
+    "content/audio/panda-newyear-3.mp3",
+    "content/audio/panda-newyear-4.mp3",
+    "content/audio/panda-newyear-5.mp3"
+   ]
   },
   {
    "id": "panda-lantern",
@@ -530,7 +762,15 @@
    ],
    "added": "2026-12-25",
    "url": "content/stories/panda-lantern.json",
-   "pages": 6
+   "pages": 6,
+   "audio": [
+    "content/audio/panda-lantern-0.mp3",
+    "content/audio/panda-lantern-1.mp3",
+    "content/audio/panda-lantern-2.mp3",
+    "content/audio/panda-lantern-3.mp3",
+    "content/audio/panda-lantern-4.mp3",
+    "content/audio/panda-lantern-5.mp3"
+   ]
   },
   {
    "id": "panda-mooncake",
@@ -547,7 +787,15 @@
    ],
    "added": "2026-12-25",
    "url": "content/stories/panda-mooncake.json",
-   "pages": 6
+   "pages": 6,
+   "audio": [
+    "content/audio/panda-mooncake-0.mp3",
+    "content/audio/panda-mooncake-1.mp3",
+    "content/audio/panda-mooncake-2.mp3",
+    "content/audio/panda-mooncake-3.mp3",
+    "content/audio/panda-mooncake-4.mp3",
+    "content/audio/panda-mooncake-5.mp3"
+   ]
   },
   {
    "id": "panda-grandma",
@@ -564,7 +812,15 @@
    ],
    "added": "2026-12-25",
    "url": "content/stories/panda-grandma.json",
-   "pages": 6
+   "pages": 6,
+   "audio": [
+    "content/audio/panda-grandma-0.mp3",
+    "content/audio/panda-grandma-1.mp3",
+    "content/audio/panda-grandma-2.mp3",
+    "content/audio/panda-grandma-3.mp3",
+    "content/audio/panda-grandma-4.mp3",
+    "content/audio/panda-grandma-5.mp3"
+   ]
   },
   {
    "id": "panda-sister",
@@ -581,7 +837,15 @@
    ],
    "added": "2026-12-25",
    "url": "content/stories/panda-sister.json",
-   "pages": 6
+   "pages": 6,
+   "audio": [
+    "content/audio/panda-sister-0.mp3",
+    "content/audio/panda-sister-1.mp3",
+    "content/audio/panda-sister-2.mp3",
+    "content/audio/panda-sister-3.mp3",
+    "content/audio/panda-sister-4.mp3",
+    "content/audio/panda-sister-5.mp3"
+   ]
   },
   {
    "id": "panda-picnic",
@@ -598,7 +862,15 @@
    ],
    "added": "2026-12-25",
    "url": "content/stories/panda-picnic.json",
-   "pages": 6
+   "pages": 6,
+   "audio": [
+    "content/audio/panda-picnic-0.mp3",
+    "content/audio/panda-picnic-1.mp3",
+    "content/audio/panda-picnic-2.mp3",
+    "content/audio/panda-picnic-3.mp3",
+    "content/audio/panda-picnic-4.mp3",
+    "content/audio/panda-picnic-5.mp3"
+   ]
   },
   {
    "id": "panda-swim",
@@ -615,7 +887,15 @@
    ],
    "added": "2026-12-25",
    "url": "content/stories/panda-swim.json",
-   "pages": 6
+   "pages": 6,
+   "audio": [
+    "content/audio/panda-swim-0.mp3",
+    "content/audio/panda-swim-1.mp3",
+    "content/audio/panda-swim-2.mp3",
+    "content/audio/panda-swim-3.mp3",
+    "content/audio/panda-swim-4.mp3",
+    "content/audio/panda-swim-5.mp3"
+   ]
   },
   {
    "id": "panda-kite",
@@ -632,7 +912,15 @@
    ],
    "added": "2026-12-25",
    "url": "content/stories/panda-kite.json",
-   "pages": 6
+   "pages": 6,
+   "audio": [
+    "content/audio/panda-kite-0.mp3",
+    "content/audio/panda-kite-1.mp3",
+    "content/audio/panda-kite-2.mp3",
+    "content/audio/panda-kite-3.mp3",
+    "content/audio/panda-kite-4.mp3",
+    "content/audio/panda-kite-5.mp3"
+   ]
   },
   {
    "id": "clap-hands",
@@ -649,7 +937,13 @@
    ],
    "added": "2026-12-25",
    "url": "content/rhymes/clap-hands.json",
-   "pages": 4
+   "pages": 4,
+   "audio": [
+    "content/audio/clap-hands-0.mp3",
+    "content/audio/clap-hands-1.mp3",
+    "content/audio/clap-hands-2.mp3",
+    "content/audio/clap-hands-3.mp3"
+   ]
   },
   {
    "id": "colours-rhyme",
@@ -665,7 +959,13 @@
    ],
    "added": "2026-12-25",
    "url": "content/rhymes/colours-rhyme.json",
-   "pages": 4
+   "pages": 4,
+   "audio": [
+    "content/audio/colours-rhyme-0.mp3",
+    "content/audio/colours-rhyme-1.mp3",
+    "content/audio/colours-rhyme-2.mp3",
+    "content/audio/colours-rhyme-3.mp3"
+   ]
   },
   {
    "id": "family-rhyme",
@@ -681,7 +981,13 @@
    ],
    "added": "2026-12-25",
    "url": "content/rhymes/family-rhyme.json",
-   "pages": 4
+   "pages": 4,
+   "audio": [
+    "content/audio/family-rhyme-0.mp3",
+    "content/audio/family-rhyme-1.mp3",
+    "content/audio/family-rhyme-2.mp3",
+    "content/audio/family-rhyme-3.mp3"
+   ]
   },
   {
    "id": "newyear-rhyme",
@@ -697,7 +1003,13 @@
    ],
    "added": "2026-12-25",
    "url": "content/rhymes/newyear-rhyme.json",
-   "pages": 4
+   "pages": 4,
+   "audio": [
+    "content/audio/newyear-rhyme-0.mp3",
+    "content/audio/newyear-rhyme-1.mp3",
+    "content/audio/newyear-rhyme-2.mp3",
+    "content/audio/newyear-rhyme-3.mp3"
+   ]
   },
   {
    "id": "panda-rabbit",
@@ -714,7 +1026,15 @@
     "friend"
    ],
    "titlePinyin": "Xiǎo xióngmāo hé tùzi",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/panda-rabbit-0.mp3",
+    "content/audio/panda-rabbit-1.mp3",
+    "content/audio/panda-rabbit-2.mp3",
+    "content/audio/panda-rabbit-3.mp3",
+    "content/audio/panda-rabbit-4.mp3",
+    "content/audio/panda-rabbit-5.mp3"
+   ]
   },
   {
    "id": "panda-elephant",
@@ -731,7 +1051,15 @@
     "zoo"
    ],
    "titlePinyin": "Dàxiàng zhēn dà",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/panda-elephant-0.mp3",
+    "content/audio/panda-elephant-1.mp3",
+    "content/audio/panda-elephant-2.mp3",
+    "content/audio/panda-elephant-3.mp3",
+    "content/audio/panda-elephant-4.mp3",
+    "content/audio/panda-elephant-5.mp3"
+   ]
   },
   {
    "id": "panda-butterfly",
@@ -747,7 +1075,15 @@
     "butterfly"
    ],
    "titlePinyin": "Měilì de húdié",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/panda-butterfly-0.mp3",
+    "content/audio/panda-butterfly-1.mp3",
+    "content/audio/panda-butterfly-2.mp3",
+    "content/audio/panda-butterfly-3.mp3",
+    "content/audio/panda-butterfly-4.mp3",
+    "content/audio/panda-butterfly-5.mp3"
+   ]
   },
   {
    "id": "panda-duck",
@@ -764,7 +1100,15 @@
     "counting"
    ],
    "titlePinyin": "Wǔ zhī xiǎo yāzi",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/panda-duck-0.mp3",
+    "content/audio/panda-duck-1.mp3",
+    "content/audio/panda-duck-2.mp3",
+    "content/audio/panda-duck-3.mp3",
+    "content/audio/panda-duck-4.mp3",
+    "content/audio/panda-duck-5.mp3"
+   ]
   },
   {
    "id": "panda-monkey",
@@ -780,7 +1124,15 @@
     "monkey"
    ],
    "titlePinyin": "Tiáopí de hóuzi",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/panda-monkey-0.mp3",
+    "content/audio/panda-monkey-1.mp3",
+    "content/audio/panda-monkey-2.mp3",
+    "content/audio/panda-monkey-3.mp3",
+    "content/audio/panda-monkey-4.mp3",
+    "content/audio/panda-monkey-5.mp3"
+   ]
   },
   {
    "id": "panda-turtle",
@@ -796,7 +1148,15 @@
     "turtle"
    ],
    "titlePinyin": "Wūguī mànman pá",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/panda-turtle-0.mp3",
+    "content/audio/panda-turtle-1.mp3",
+    "content/audio/panda-turtle-2.mp3",
+    "content/audio/panda-turtle-3.mp3",
+    "content/audio/panda-turtle-4.mp3",
+    "content/audio/panda-turtle-5.mp3"
+   ]
   },
   {
    "id": "panda-frog",
@@ -813,7 +1173,15 @@
     "pond"
    ],
    "titlePinyin": "Xiǎo qīngwā",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/panda-frog-0.mp3",
+    "content/audio/panda-frog-1.mp3",
+    "content/audio/panda-frog-2.mp3",
+    "content/audio/panda-frog-3.mp3",
+    "content/audio/panda-frog-4.mp3",
+    "content/audio/panda-frog-5.mp3"
+   ]
   },
   {
    "id": "panda-bear",
@@ -830,7 +1198,15 @@
     "honey"
    ],
    "titlePinyin": "Zōngxióng de fēngmì",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/panda-bear-0.mp3",
+    "content/audio/panda-bear-1.mp3",
+    "content/audio/panda-bear-2.mp3",
+    "content/audio/panda-bear-3.mp3",
+    "content/audio/panda-bear-4.mp3",
+    "content/audio/panda-bear-5.mp3"
+   ]
   },
   {
    "id": "panda-dress",
@@ -846,7 +1222,15 @@
     "clothes"
    ],
    "titlePinyin": "Wǒ zìjǐ chuān yīfu",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/panda-dress-0.mp3",
+    "content/audio/panda-dress-1.mp3",
+    "content/audio/panda-dress-2.mp3",
+    "content/audio/panda-dress-3.mp3",
+    "content/audio/panda-dress-4.mp3",
+    "content/audio/panda-dress-5.mp3"
+   ]
   },
   {
    "id": "panda-toilet",
@@ -862,7 +1246,15 @@
     "toilet"
    ],
    "titlePinyin": "Wǒ yào shàng cèsuǒ",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/panda-toilet-0.mp3",
+    "content/audio/panda-toilet-1.mp3",
+    "content/audio/panda-toilet-2.mp3",
+    "content/audio/panda-toilet-3.mp3",
+    "content/audio/panda-toilet-4.mp3",
+    "content/audio/panda-toilet-5.mp3"
+   ]
   },
   {
    "id": "panda-lunch",
@@ -879,7 +1271,15 @@
     "school"
    ],
    "titlePinyin": "Xuéxiào wǔcān",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/panda-lunch-0.mp3",
+    "content/audio/panda-lunch-1.mp3",
+    "content/audio/panda-lunch-2.mp3",
+    "content/audio/panda-lunch-3.mp3",
+    "content/audio/panda-lunch-4.mp3",
+    "content/audio/panda-lunch-5.mp3"
+   ]
   },
   {
    "id": "panda-teeth-dentist",
@@ -895,7 +1295,15 @@
     "dentist"
    ],
    "titlePinyin": "Qù kàn yáyī",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/panda-teeth-dentist-0.mp3",
+    "content/audio/panda-teeth-dentist-1.mp3",
+    "content/audio/panda-teeth-dentist-2.mp3",
+    "content/audio/panda-teeth-dentist-3.mp3",
+    "content/audio/panda-teeth-dentist-4.mp3",
+    "content/audio/panda-teeth-dentist-5.mp3"
+   ]
   },
   {
    "id": "panda-haircut",
@@ -911,7 +1319,15 @@
     "haircut"
    ],
    "titlePinyin": "Jiǎn tóufa",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/panda-haircut-0.mp3",
+    "content/audio/panda-haircut-1.mp3",
+    "content/audio/panda-haircut-2.mp3",
+    "content/audio/panda-haircut-3.mp3",
+    "content/audio/panda-haircut-4.mp3",
+    "content/audio/panda-haircut-5.mp3"
+   ]
   },
   {
    "id": "panda-shopping",
@@ -928,7 +1344,15 @@
     "shopping"
    ],
    "titlePinyin": "Mǎi xīn xié",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/panda-shopping-0.mp3",
+    "content/audio/panda-shopping-1.mp3",
+    "content/audio/panda-shopping-2.mp3",
+    "content/audio/panda-shopping-3.mp3",
+    "content/audio/panda-shopping-4.mp3",
+    "content/audio/panda-shopping-5.mp3"
+   ]
   },
   {
    "id": "panda-bath",
@@ -944,7 +1368,15 @@
     "bath"
    ],
    "titlePinyin": "Xǐzǎo shíjiān",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/panda-bath-0.mp3",
+    "content/audio/panda-bath-1.mp3",
+    "content/audio/panda-bath-2.mp3",
+    "content/audio/panda-bath-3.mp3",
+    "content/audio/panda-bath-4.mp3",
+    "content/audio/panda-bath-5.mp3"
+   ]
   },
   {
    "id": "panda-lost",
@@ -961,7 +1393,15 @@
     "lost"
    ],
    "titlePinyin": "Zhǎo bú dào xiǎoxióng le",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/panda-lost-0.mp3",
+    "content/audio/panda-lost-1.mp3",
+    "content/audio/panda-lost-2.mp3",
+    "content/audio/panda-lost-3.mp3",
+    "content/audio/panda-lost-4.mp3",
+    "content/audio/panda-lost-5.mp3"
+   ]
   },
   {
    "id": "panda-rain",
@@ -977,7 +1417,15 @@
     "rain"
    ],
    "titlePinyin": "Xià yǔ tiān",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/panda-rain-0.mp3",
+    "content/audio/panda-rain-1.mp3",
+    "content/audio/panda-rain-2.mp3",
+    "content/audio/panda-rain-3.mp3",
+    "content/audio/panda-rain-4.mp3",
+    "content/audio/panda-rain-5.mp3"
+   ]
   },
   {
    "id": "panda-seed",
@@ -994,7 +1442,15 @@
     "grow"
    ],
    "titlePinyin": "Yì kē xiǎo zhǒngzi",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/panda-seed-0.mp3",
+    "content/audio/panda-seed-1.mp3",
+    "content/audio/panda-seed-2.mp3",
+    "content/audio/panda-seed-3.mp3",
+    "content/audio/panda-seed-4.mp3",
+    "content/audio/panda-seed-5.mp3"
+   ]
   },
   {
    "id": "panda-river",
@@ -1010,7 +1466,15 @@
     "river"
    ],
    "titlePinyin": "Xiǎo hé biān",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/panda-river-0.mp3",
+    "content/audio/panda-river-1.mp3",
+    "content/audio/panda-river-2.mp3",
+    "content/audio/panda-river-3.mp3",
+    "content/audio/panda-river-4.mp3",
+    "content/audio/panda-river-5.mp3"
+   ]
   },
   {
    "id": "panda-mountain",
@@ -1026,7 +1490,15 @@
     "hill"
    ],
    "titlePinyin": "Pá shān",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/panda-mountain-0.mp3",
+    "content/audio/panda-mountain-1.mp3",
+    "content/audio/panda-mountain-2.mp3",
+    "content/audio/panda-mountain-3.mp3",
+    "content/audio/panda-mountain-4.mp3",
+    "content/audio/panda-mountain-5.mp3"
+   ]
   },
   {
    "id": "panda-wind",
@@ -1042,7 +1514,15 @@
     "wind"
    ],
    "titlePinyin": "Fēng lái le",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/panda-wind-0.mp3",
+    "content/audio/panda-wind-1.mp3",
+    "content/audio/panda-wind-2.mp3",
+    "content/audio/panda-wind-3.mp3",
+    "content/audio/panda-wind-4.mp3",
+    "content/audio/panda-wind-5.mp3"
+   ]
   },
   {
    "id": "panda-star",
@@ -1059,7 +1539,15 @@
     "night"
    ],
    "titlePinyin": "Shǔ xīngxing",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/panda-star-0.mp3",
+    "content/audio/panda-star-1.mp3",
+    "content/audio/panda-star-2.mp3",
+    "content/audio/panda-star-3.mp3",
+    "content/audio/panda-star-4.mp3",
+    "content/audio/panda-star-5.mp3"
+   ]
   },
   {
    "id": "panda-spring",
@@ -1075,7 +1563,15 @@
     "spring"
    ],
    "titlePinyin": "Chūntiān lái le",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/panda-spring-0.mp3",
+    "content/audio/panda-spring-1.mp3",
+    "content/audio/panda-spring-2.mp3",
+    "content/audio/panda-spring-3.mp3",
+    "content/audio/panda-spring-4.mp3",
+    "content/audio/panda-spring-5.mp3"
+   ]
   },
   {
    "id": "panda-dragonboat",
@@ -1092,7 +1588,15 @@
     "zongzi"
    ],
    "titlePinyin": "Duānwǔjié",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/panda-dragonboat-0.mp3",
+    "content/audio/panda-dragonboat-1.mp3",
+    "content/audio/panda-dragonboat-2.mp3",
+    "content/audio/panda-dragonboat-3.mp3",
+    "content/audio/panda-dragonboat-4.mp3",
+    "content/audio/panda-dragonboat-5.mp3"
+   ]
   },
   {
    "id": "panda-christmas",
@@ -1108,7 +1612,15 @@
     "christmas"
    ],
    "titlePinyin": "Shèngdànshù",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/panda-christmas-0.mp3",
+    "content/audio/panda-christmas-1.mp3",
+    "content/audio/panda-christmas-2.mp3",
+    "content/audio/panda-christmas-3.mp3",
+    "content/audio/panda-christmas-4.mp3",
+    "content/audio/panda-christmas-5.mp3"
+   ]
   },
   {
    "id": "panda-easter",
@@ -1125,7 +1637,15 @@
     "eggs"
    ],
    "titlePinyin": "Fùhuójié cǎidàn",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/panda-easter-0.mp3",
+    "content/audio/panda-easter-1.mp3",
+    "content/audio/panda-easter-2.mp3",
+    "content/audio/panda-easter-3.mp3",
+    "content/audio/panda-easter-4.mp3",
+    "content/audio/panda-easter-5.mp3"
+   ]
   },
   {
    "id": "panda-halloween",
@@ -1141,7 +1661,15 @@
     "halloween"
    ],
    "titlePinyin": "Wànshèngjié zhuāngbàn",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/panda-halloween-0.mp3",
+    "content/audio/panda-halloween-1.mp3",
+    "content/audio/panda-halloween-2.mp3",
+    "content/audio/panda-halloween-3.mp3",
+    "content/audio/panda-halloween-4.mp3",
+    "content/audio/panda-halloween-5.mp3"
+   ]
   },
   {
    "id": "panda-dad",
@@ -1158,7 +1686,15 @@
     "cooking"
    ],
    "titlePinyin": "Hé bàba zuò fàn",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/panda-dad-0.mp3",
+    "content/audio/panda-dad-1.mp3",
+    "content/audio/panda-dad-2.mp3",
+    "content/audio/panda-dad-3.mp3",
+    "content/audio/panda-dad-4.mp3",
+    "content/audio/panda-dad-5.mp3"
+   ]
   },
   {
    "id": "panda-baby",
@@ -1175,7 +1711,15 @@
     "sister"
    ],
    "titlePinyin": "Xiǎo bǎobao lái le",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/panda-baby-0.mp3",
+    "content/audio/panda-baby-1.mp3",
+    "content/audio/panda-baby-2.mp3",
+    "content/audio/panda-baby-3.mp3",
+    "content/audio/panda-baby-4.mp3",
+    "content/audio/panda-baby-5.mp3"
+   ]
   },
   {
    "id": "panda-photo",
@@ -1192,7 +1736,15 @@
     "family"
    ],
    "titlePinyin": "Quánjiāfú",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/panda-photo-0.mp3",
+    "content/audio/panda-photo-1.mp3",
+    "content/audio/panda-photo-2.mp3",
+    "content/audio/panda-photo-3.mp3",
+    "content/audio/panda-photo-4.mp3",
+    "content/audio/panda-photo-5.mp3"
+   ]
   },
   {
    "id": "numbers-song",
@@ -1208,7 +1760,13 @@
     "numbers"
    ],
    "titlePinyin": "Shùzì gē",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/numbers-song-0.mp3",
+    "content/audio/numbers-song-1.mp3",
+    "content/audio/numbers-song-2.mp3",
+    "content/audio/numbers-song-3.mp3"
+   ]
   },
   {
    "id": "weather-song",
@@ -1224,7 +1782,13 @@
     "weather"
    ],
    "titlePinyin": "Tiānqì gē",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/weather-song-0.mp3",
+    "content/audio/weather-song-1.mp3",
+    "content/audio/weather-song-2.mp3",
+    "content/audio/weather-song-3.mp3"
+   ]
   },
   {
    "id": "animal-sounds",
@@ -1241,7 +1805,13 @@
     "sounds"
    ],
    "titlePinyin": "Dòngwù jiàoshēng",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/animal-sounds-0.mp3",
+    "content/audio/animal-sounds-1.mp3",
+    "content/audio/animal-sounds-2.mp3",
+    "content/audio/animal-sounds-3.mp3"
+   ]
   },
   {
    "id": "good-morning",
@@ -1257,7 +1827,13 @@
     "morning"
    ],
    "titlePinyin": "Zǎoshang hǎo",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/good-morning-0.mp3",
+    "content/audio/good-morning-1.mp3",
+    "content/audio/good-morning-2.mp3",
+    "content/audio/good-morning-3.mp3"
+   ]
   },
   {
    "id": "thank-you",
@@ -1273,7 +1849,13 @@
     "manners"
    ],
    "titlePinyin": "Xièxie nǐ",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/thank-you-0.mp3",
+    "content/audio/thank-you-1.mp3",
+    "content/audio/thank-you-2.mp3",
+    "content/audio/thank-you-3.mp3"
+   ]
   },
   {
    "id": "moon-rhyme",
@@ -1289,7 +1871,13 @@
     "moon"
    ],
    "titlePinyin": "Yuèliang yáo",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/moon-rhyme-0.mp3",
+    "content/audio/moon-rhyme-1.mp3",
+    "content/audio/moon-rhyme-2.mp3",
+    "content/audio/moon-rhyme-3.mp3"
+   ]
   },
   {
    "id": "dumpling-rhyme",
@@ -1305,7 +1893,13 @@
     "dumplings"
    ],
    "titlePinyin": "Bāo jiǎozi",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/dumpling-rhyme-0.mp3",
+    "content/audio/dumpling-rhyme-1.mp3",
+    "content/audio/dumpling-rhyme-2.mp3",
+    "content/audio/dumpling-rhyme-3.mp3"
+   ]
   },
   {
    "id": "grandpa-rhyme",
@@ -1321,7 +1915,13 @@
     "grandpa"
    ],
    "titlePinyin": "Yéye de huāyuán",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/grandpa-rhyme-0.mp3",
+    "content/audio/grandpa-rhyme-1.mp3",
+    "content/audio/grandpa-rhyme-2.mp3",
+    "content/audio/grandpa-rhyme-3.mp3"
+   ]
   },
   {
    "id": "bus-rhyme",
@@ -1337,7 +1937,13 @@
     "bus"
    ],
    "titlePinyin": "Gōngjiāochē gē",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/bus-rhyme-0.mp3",
+    "content/audio/bus-rhyme-1.mp3",
+    "content/audio/bus-rhyme-2.mp3",
+    "content/audio/bus-rhyme-3.mp3"
+   ]
   },
   {
    "id": "fruit-rhyme",
@@ -1353,7 +1959,13 @@
     "fruit"
    ],
    "titlePinyin": "Shuǐguǒ yáo",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/fruit-rhyme-0.mp3",
+    "content/audio/fruit-rhyme-1.mp3",
+    "content/audio/fruit-rhyme-2.mp3",
+    "content/audio/fruit-rhyme-3.mp3"
+   ]
   },
   {
    "id": "snow-rhyme",
@@ -1369,7 +1981,13 @@
     "snow"
    ],
    "titlePinyin": "Xuěhuā yáo",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/snow-rhyme-0.mp3",
+    "content/audio/snow-rhyme-1.mp3",
+    "content/audio/snow-rhyme-2.mp3",
+    "content/audio/snow-rhyme-3.mp3"
+   ]
   },
   {
    "id": "love-family",
@@ -1386,7 +2004,13 @@
     "love"
    ],
    "titlePinyin": "Wǒ ài wǒ jiā",
-   "added": "2026-12-24"
+   "added": "2026-12-24",
+   "audio": [
+    "content/audio/love-family-0.mp3",
+    "content/audio/love-family-1.mp3",
+    "content/audio/love-family-2.mp3",
+    "content/audio/love-family-3.mp3"
+   ]
   },
   {
    "id": "huanghelou-song",
@@ -1406,7 +2030,14 @@
     "river"
    ],
    "titlePinyin": "Huánghèlóu sòng Mèng Hàorán zhī Guǎnglíng",
-   "added": "2026-12-25"
+   "added": "2026-12-25",
+   "audio": [
+    "content/audio/huanghelou-song-title.mp3",
+    "content/audio/huanghelou-song-0.mp3",
+    "content/audio/huanghelou-song-1.mp3",
+    "content/audio/huanghelou-song-2.mp3",
+    "content/audio/huanghelou-song-3.mp3"
+   ]
   },
   {
    "id": "wang-yue",
@@ -1425,7 +2056,14 @@
     "climb"
    ],
    "titlePinyin": "Wàng yuè",
-   "added": "2026-12-25"
+   "added": "2026-12-25",
+   "audio": [
+    "content/audio/wang-yue-title.mp3",
+    "content/audio/wang-yue-0.mp3",
+    "content/audio/wang-yue-1.mp3",
+    "content/audio/wang-yue-2.mp3",
+    "content/audio/wang-yue-3.mp3"
+   ]
   },
   {
    "id": "jueju-chiri",
@@ -1445,7 +2083,14 @@
     "birds"
    ],
    "titlePinyin": "Juéjù chí rì jiāng shān lì",
-   "added": "2026-12-25"
+   "added": "2026-12-25",
+   "audio": [
+    "content/audio/jueju-chiri-title.mp3",
+    "content/audio/jueju-chiri-0.mp3",
+    "content/audio/jueju-chiri-1.mp3",
+    "content/audio/jueju-chiri-2.mp3",
+    "content/audio/jueju-chiri-3.mp3"
+   ]
   },
   {
    "id": "zeng-hua-qing",
@@ -1463,7 +2108,14 @@
     "music"
    ],
    "titlePinyin": "Zèng Huā Qīng",
-   "added": "2026-12-25"
+   "added": "2026-12-25",
+   "audio": [
+    "content/audio/zeng-hua-qing-title.mp3",
+    "content/audio/zeng-hua-qing-0.mp3",
+    "content/audio/zeng-hua-qing-1.mp3",
+    "content/audio/zeng-hua-qing-2.mp3",
+    "content/audio/zeng-hua-qing-3.mp3"
+   ]
   },
   {
    "id": "lang-tao-sha",
@@ -1482,7 +2134,14 @@
     "gold"
    ],
    "titlePinyin": "Làng táo shā",
-   "added": "2026-12-25"
+   "added": "2026-12-25",
+   "audio": [
+    "content/audio/lang-tao-sha-title.mp3",
+    "content/audio/lang-tao-sha-0.mp3",
+    "content/audio/lang-tao-sha-1.mp3",
+    "content/audio/lang-tao-sha-2.mp3",
+    "content/audio/lang-tao-sha-3.mp3"
+   ]
   },
   {
    "id": "zhu-zhi-ci",
@@ -1502,7 +2161,14 @@
     "sun"
    ],
    "titlePinyin": "Zhú zhī cí",
-   "added": "2026-12-25"
+   "added": "2026-12-25",
+   "audio": [
+    "content/audio/zhu-zhi-ci-title.mp3",
+    "content/audio/zhu-zhi-ci-0.mp3",
+    "content/audio/zhu-zhi-ci-1.mp3",
+    "content/audio/zhu-zhi-ci-2.mp3",
+    "content/audio/zhu-zhi-ci-3.mp3"
+   ]
   },
   {
    "id": "wu-yi-xiang",
@@ -1521,7 +2187,14 @@
     "homes"
    ],
    "titlePinyin": "Wū yī xiàng",
-   "added": "2026-12-25"
+   "added": "2026-12-25",
+   "audio": [
+    "content/audio/wu-yi-xiang-title.mp3",
+    "content/audio/wu-yi-xiang-0.mp3",
+    "content/audio/wu-yi-xiang-1.mp3",
+    "content/audio/wu-yi-xiang-2.mp3",
+    "content/audio/wu-yi-xiang-3.mp3"
+   ]
   },
   {
    "id": "ye-yu-ji-bei",
@@ -1541,7 +2214,14 @@
     "home"
    ],
    "titlePinyin": "Yè yǔ jì běi",
-   "added": "2026-12-25"
+   "added": "2026-12-25",
+   "audio": [
+    "content/audio/ye-yu-ji-bei-title.mp3",
+    "content/audio/ye-yu-ji-bei-0.mp3",
+    "content/audio/ye-yu-ji-bei-1.mp3",
+    "content/audio/ye-yu-ji-bei-2.mp3",
+    "content/audio/ye-yu-ji-bei-3.mp3"
+   ]
   }
  ]
 }

@@ -25,5 +25,11 @@
    "py": "Xiǎoshǒu xiǎoshǒu, zhēn gānjìng.",
    "en": "Little hands, really clean."
   }
+ ],
+ "audio": [
+  "content/audio/wash-hands-0.mp3",
+  "content/audio/wash-hands-1.mp3",
+  "content/audio/wash-hands-2.mp3",
+  "content/audio/wash-hands-3.mp3"
  ]
 }

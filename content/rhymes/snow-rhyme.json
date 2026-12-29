@@ -26,5 +26,11 @@
    "py": "Bízi shì gēn húluóbo.",
    "en": "His nose is a carrot."
   }
+ ],
+ "audio": [
+  "content/audio/snow-rhyme-0.mp3",
+  "content/audio/snow-rhyme-1.mp3",
+  "content/audio/snow-rhyme-2.mp3",
+  "content/audio/snow-rhyme-3.mp3"
  ]
 }

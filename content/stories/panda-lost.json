@@ -41,5 +41,13 @@
    "en": "Found you!",
    "emoji": "🎉"
   }
+ ],
+ "audio": [
+  "content/audio/panda-lost-0.mp3",
+  "content/audio/panda-lost-1.mp3",
+  "content/audio/panda-lost-2.mp3",
+  "content/audio/panda-lost-3.mp3",
+  "content/audio/panda-lost-4.mp3",
+  "content/audio/panda-lost-5.mp3"
  ]
 }

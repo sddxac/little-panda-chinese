@@ -26,5 +26,11 @@
    "py": "Měitiān yí gè, xiào hāhā.",
    "en": "One a day, hooray!"
   }
+ ],
+ "audio": [
+  "content/audio/fruit-rhyme-0.mp3",
+  "content/audio/fruit-rhyme-1.mp3",
+  "content/audio/fruit-rhyme-2.mp3",
+  "content/audio/fruit-rhyme-3.mp3"
  ]
 }

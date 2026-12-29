@@ -41,5 +41,13 @@
    "en": "Merry Christmas!",
    "emoji": "🎅"
   }
+ ],
+ "audio": [
+  "content/audio/panda-christmas-0.mp3",
+  "content/audio/panda-christmas-1.mp3",
+  "content/audio/panda-christmas-2.mp3",
+  "content/audio/panda-christmas-3.mp3",
+  "content/audio/panda-christmas-4.mp3",
+  "content/audio/panda-christmas-5.mp3"
  ]
 }

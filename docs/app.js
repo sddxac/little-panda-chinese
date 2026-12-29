@@ -1,5 +1,5 @@
 'use strict';
-/* Little Panda Chinese v1.8 — English-guided Chinese for overseas kids.
+/* Little Panda Chinese v1.9 — English-guided Chinese for overseas kids.
    Patterns (D-pad focus, safe margins, stars/plan/break) reused from
    Kids Learning Park; all content original/open-licensed (CREDITS.md). */
 const $=s=>document.querySelector(s);
@@ -48,8 +48,19 @@ function playOne(item,cb){
     const a=new Audio('audio/'+item.clip);window._audioEl=a;a.playbackRate=settings.rate;
     a.onended=()=>cb(true);a.onerror=()=>cb(false);a.play().catch(()=>cb(false));return;
   }
+  // v1.9 online narration clip (Azure child voice in content/audio/):
+  // cached copy first, else GitHub-vs-Gitee race, else TTS fallback.
+  if(item.onlineAudio){
+    if(isNative()&&AndroidBridge.playOnlineAudio){audioCb=cb;
+      AndroidBridge.playOnlineAudio(item.onlineAudio,item.text||'',
+        item.lang||'zh',settings.rate);return}
+    playOnlineAudioWeb(item,cb);return;
+  }
   // dynamic text: online TTS fallback (cached copy first, see below)
   if(isNative()){audioCb=cb;AndroidBridge.speakOnline(item.text,item.lang||'zh',settings.rate);return}
+  playTtsWeb(item,cb);
+}
+function playTtsWeb(item,cb){
   const url=ttsUrl(item.text,item.lang);
   const playSrc=src=>{const a=new Audio(src);window._audioEl=a;
     a.onended=()=>cb(true);a.onerror=()=>cb(false);a.play().catch(()=>cb(false))};
@@ -913,14 +924,18 @@ async function fillOnline(type,sel){
     document.querySelectorAll(sel+' [data-online]').forEach(b=>b.onclick=()=>{
       const item=list.find(x=>x.id===b.dataset.online);
       openOnlineItem(item,list.map(x=>({id:x.id,type:x.type,titleEn:x.titleEn,
-        titleZh:x.titleZh,emoji:x.emoji,url:x.url})))});
+        titleZh:x.titleZh,emoji:x.emoji,url:x.url,audio:x.audio})))});
   };
   const cached=load('onlineCatalog',null);
   if(cached&&cached.items)renderItems(cached.items,'');
   try{
     const got=await fetchOnlineJson('content/catalog.json',8000,
       c=>c&&Array.isArray(c.items));
-    save('onlineCatalog',got.data);renderItems(got.data.items,'')
+    save('onlineCatalog',got.data);
+    const savedNow=onlineSaved();
+    got.data.items.forEach(x=>{if(savedNow[x.id])
+      mergeOnlineAudio(savedNow[x.id],x.audio)});
+    renderItems(got.data.items,'')
   }catch(e){
     const saved=onlineSaved();
     const savedItems=Object.values(saved).filter(d=>d.type===type)
@@ -930,19 +945,99 @@ async function fillOnline(type,sel){
     else if($(sel))$(sel).innerHTML='<p class="small-note">Could not load online content (offline?). Built-in stories still work!<br>在线内容加载失败（没网？），内置绘本照常看。</p>';
   }
 }
-/* Online narration offline (v1.8): downloading a story/rhyme/poem also
-   downloads its narration audio, so "saved" really means readable AND
-   listenable offline. TV app: native bridge caches each line in
-   persistent app storage. Web: Cache Storage, best-effort — the TTS
-   endpoint may refuse cross-origin caching, in which case narration
-   still needs the internet and the UI says so (narrationCached flag).
-   Stops at the first failure so an offline tap cannot hang line by line. */
-function onlineNarrationTexts(doc){
+/* Online narration offline (v1.8 TTS cache; v1.9 Azure child voice):
+   downloading a story/rhyme/poem also downloads its narration, so
+   "saved" really means readable AND listenable offline. Each catalog
+   item lists deterministic content/audio/<id>-<n>.mp3 paths (poems:
+   -title first, then lines); narration is fetched by racing GitHub
+   raw vs Gitee raw (fastest valid MP3 wins) and cached in persistent
+   storage (TV app files/online-audio; web Cache Storage). A missing/
+   failed clip falls back to the online TTS endpoint (cached the v1.8
+   way), so future items without audio still narrate. Reading a saved
+   item plays the cached clip; an uncached clip races the mirrors at
+   play time, then falls back to TTS. Stops caching at the first total
+   failure so an offline tap cannot hang line by line. */
+const ONLINE_AUDIO_CACHE='lpc-online-audio-v1';
+function validOnlineAudioPath(path){
+  return typeof path==='string'&&
+    /^content\/audio\/[a-z0-9-]+\.mp3$/.test(path);
+}
+/* [{path|null,text}] in play order: poem title, then pages/lines.
+   path is null when the item lists no (valid) audio -> TTS fallback. */
+function onlineNarrationItems(doc){
   const parts=(doc.pages||doc.lines||[]).map(x=>x.zh).filter(Boolean);
+  const texts=parts.slice();
   if(doc.type==='poem'&&doc.titleZh)
-    parts.unshift(doc.titleZh.replace(/·.*$/,'')+'，唐，'+
+    texts.unshift(doc.titleZh.replace(/·.*$/,'')+'，唐，'+
       String(doc.poet||'').replace(/（.*）$/,'')+'。');
-  return Array.from(new Set(parts));
+  const audio=Array.isArray(doc.audio)?doc.audio:[];
+  return texts.map((text,i)=>({
+    path:validOnlineAudioPath(audio[i])?audio[i]:null,text:text}));
+}
+function onlineNarrationTexts(doc){
+  return Array.from(new Set(onlineNarrationItems(doc).map(x=>x.text)));
+}
+/* Playback item for narration slot i (reader page / rhyme line /
+   poem title=0, lines=1..). No audio path -> plain TTS item. */
+function onlineAudioItem(doc,i,text){
+  const path=doc&&Array.isArray(doc.audio)?doc.audio[i]:null;
+  return validOnlineAudioPath(path)
+    ?{onlineAudio:path,text:text,lang:'zh'}:sayZh(text);
+}
+/* Race GitHub raw vs Gitee raw for one MP3; fastest valid blob wins,
+   rejects only when both fail/invalid. (Web: Gitee sends no CORS
+   header so it normally loses there; the TV app races natively.) */
+function raceOnlineAudioBlob(path){
+  return new Promise((resolve,reject)=>{
+    let settled=false,failed=0;
+    const sources=[ONLINE_BASE+path,ONLINE_BASE_GITEE+path];
+    const fail=()=>{if(!settled&&++failed>=sources.length)
+      reject(new Error('audio sources failed'))};
+    sources.forEach(url=>{
+      const ctl=(typeof AbortController!=='undefined')
+        ?new AbortController():null;
+      const t=ctl?setTimeout(()=>ctl.abort(),15000):null;
+      fetch(url,{cache:'no-store',signal:ctl?ctl.signal:undefined})
+        .then(r=>{if(!r.ok)throw new Error(r.status);return r.blob()})
+        .then(b=>{if(t)clearTimeout(t);
+          if(settled)return;
+          if(!b||b.size<500){fail();return}
+          settled=true;resolve(b)})
+        .catch(()=>{if(t)clearTimeout(t);fail()});
+    });
+  });
+}
+async function cacheOnlineAudioPath(path){
+  if(!(window.caches&&caches.open))return false;
+  const c=await caches.open(ONLINE_AUDIO_CACHE);
+  const key=ONLINE_BASE+path;
+  if(await c.match(key))return true;
+  const blob=await raceOnlineAudioBlob(path);
+  await c.put(key,new Response(blob,
+    {headers:{'Content-Type':'audio/mpeg'}}));
+  return true;
+}
+function playOnlineAudioWeb(item,cb){
+  const gen=audioGen;
+  const playBlob=b=>{
+    if(gen!==audioGen){cb(false);return}
+    const a=new Audio(URL.createObjectURL(b));window._audioEl=a;
+    a.playbackRate=settings.rate;
+    a.onended=()=>cb(true);a.onerror=()=>cb(false);
+    a.play().catch(()=>cb(false))};
+  const fallback=()=>{if(gen===audioGen)playTtsWeb(item,cb)};
+  (async()=>{
+    try{
+      if(window.caches&&caches.open){
+        const c=await caches.open(ONLINE_AUDIO_CACHE);
+        const hit=await c.match(ONLINE_BASE+item.onlineAudio);
+        if(hit){playBlob(await hit.blob());return}
+      }
+      const blob=await raceOnlineAudioBlob(item.onlineAudio);
+      try{await cacheOnlineAudioPath(item.onlineAudio)}catch(e){}
+      playBlob(blob);
+    }catch(e){fallback()}
+  })();
 }
 function nativeCacheTts(text){
   return new Promise(resolve=>{
@@ -953,22 +1048,42 @@ function nativeCacheTts(text){
     try{AndroidBridge.cacheTts(text,'zh',id)}catch(e){clearTimeout(t);resolve(false)}
   });
 }
+function nativeCacheOnlineAudio(path){
+  return new Promise(resolve=>{
+    const id='cb'+(++nativeCbSeq);
+    const t=setTimeout(()=>{if(nativeCbMap[id]){delete nativeCbMap[id];resolve(false)}},30000);
+    nativeCbMap[id]=payload=>{clearTimeout(t);
+      try{resolve(!!JSON.parse(payload).ok)}catch(e){resolve(false)}};
+    try{AndroidBridge.cacheOnlineAudio(path,id)}
+    catch(e){clearTimeout(t);resolve(false)}
+  });
+}
 async function cacheOnlineNarration(doc){
-  const texts=onlineNarrationTexts(doc);let ok=0;
-  for(const text of texts){
+  const items=onlineNarrationItems(doc);let ok=0;
+  for(const it of items){
     let done=false;
-    try{
-      if(isNative()&&AndroidBridge.cacheTts)done=await nativeCacheTts(text);
-      else if(window.caches&&caches.open){
-        const c=await caches.open(TTS_CACHE);
-        if(await c.match(ttsUrl(text,'zh')))done=true;
-        else{await c.add(ttsUrl(text,'zh'));done=true}
-      }
-    }catch(e){done=false}
+    if(it.path){
+      try{
+        if(isNative()&&AndroidBridge.cacheOnlineAudio)
+          done=await nativeCacheOnlineAudio(it.path);
+        else if(!isNative())done=await cacheOnlineAudioPath(it.path);
+      }catch(e){done=false}
+    }
+    if(!done){ /* missing/failed clip -> online TTS fallback, cached */
+      try{
+        if(isNative()&&AndroidBridge.cacheTts)
+          done=await nativeCacheTts(it.text);
+        else if(window.caches&&caches.open){
+          const c=await caches.open(TTS_CACHE);
+          if(await c.match(ttsUrl(it.text,'zh')))done=true;
+          else{await c.add(ttsUrl(it.text,'zh'));done=true}
+        }
+      }catch(e){done=false}
+    }
     if(!done)break;
     ok++;
   }
-  if(texts.length&&ok===texts.length){
+  if(items.length&&ok===items.length){
     const all=onlineSaved();
     if(all[doc.id]){all[doc.id].narrationCached=true;save('onlineSaved',all)}
     doc.narrationCached=true;
@@ -980,11 +1095,22 @@ function narrationNote(doc){
     ?'saved with narration · works offline 已保存（含朗读）· 没网也能听'
     :'saved on this device · narration may need internet 已保存在本机 · 朗读可能需要网络';
 }
+/* Merge catalog audio paths into a previously saved doc (pre-v1.9
+   saves have none) and re-cache so it upgrades to the child voice. */
+function mergeOnlineAudio(doc,audio){
+  if(!doc||!Array.isArray(audio)||!audio.length)return false;
+  if(JSON.stringify(doc.audio||[])===JSON.stringify(audio))return false;
+  doc.audio=audio.slice();doc.narrationCached=false;
+  const all=onlineSaved();
+  if(all[doc.id]){all[doc.id]=doc;save('onlineSaved',all)}
+  return true;
+}
 async function openOnlineItem(item,listMeta){
   if(!item)return;
   const saved=onlineSaved();
   if(saved[item.id]){
     const doc=saved[item.id];
+    mergeOnlineAudio(doc,item.audio);
     /* Open first, cache narration in the background (after the first
        page starts reading) so opening never waits on the TTS endpoint. */
     if(!doc.narrationCached)setTimeout(()=>cacheOnlineNarration(doc),1000);
@@ -998,6 +1124,7 @@ async function openOnlineItem(item,listMeta){
   try{
     const doc=(await fetchOnlineJson(item.url,10000,
       d=>d&&d.id===item.id&&(d.pages||d.lines))).data;
+    if(!doc.audio&&item.audio)doc.audio=item.audio;
     const all=onlineSaved();all[doc.id]=doc;save('onlineSaved',all);
     toast('Saved ✅ 已保存 · downloading narration for offline listening 正在下载朗读…');
     setTimeout(()=>cacheOnlineNarration(doc).then(cached=>{
@@ -1010,12 +1137,16 @@ async function openOnlineItem(item,listMeta){
 async function openOnlineDoc(meta,list,isCancelled){
   const saved=onlineSaved();
   if(saved[meta.id]){
-    if(!isCancelled())render('onlineReader',{doc:saved[meta.id],list:list,auto:true});
+    const doc=saved[meta.id];
+    if(mergeOnlineAudio(doc,meta.audio))
+      setTimeout(()=>cacheOnlineNarration(doc),1000);
+    if(!isCancelled())render('onlineReader',{doc:doc,list:list,auto:true});
     return}
   if(!/^content\/(stories|rhymes|poems)\/[a-z0-9-]+\.json$/.test(meta.url||''))
     throw new Error('bad url');
   const doc=(await fetchOnlineJson(meta.url,10000,
     d=>d&&d.id===meta.id&&d.pages)).data;
+  if(!doc.audio&&meta.audio)doc.audio=meta.audio;
   const all=onlineSaved();all[doc.id]=doc;save('onlineSaved',all);
   if(!isCancelled()){render('onlineReader',{doc:doc,list:list,auto:true});
     setTimeout(()=>cacheOnlineNarration(doc),1000)}
@@ -1032,7 +1163,7 @@ function renderOnlineReader(arg){
       list=(cat&&cat.items?cat.items.filter(x=>x.type==='story')
         :Object.values(onlineSaved()).filter(d=>d.type==='story'))
         .map(x=>({id:x.id,type:'story',titleEn:x.titleEn,titleZh:x.titleZh,
-          emoji:x.emoji,url:x.url}));
+          emoji:x.emoji,url:x.url,audio:x.audio}));
     }
     const i=list.findIndex(x=>x.id===b.id);
     const meta=i>=0?list[i+1]||null:null;
@@ -1055,7 +1186,7 @@ function renderOnlineReader(arg){
      '<button class="btn alt" id="pyBtn">拼音 Pinyin: '+(settings.pinyin?'On 开':'Off 关')+'</button>'+
      '<button class="btn pink" id="autoBtn">🔁 Auto-turn 自动翻页: '+(auto?'On 开':'Off 关')+'</button>'+
      '<button class="btn grey" id="nextBtn">Next 下一页 ➡</button></div>',{focus:'#readBtn'});
-    const read=()=>speak([sayZh(p.zh)],()=>{
+    const read=()=>speak([onlineAudioItem(b,page,p.zh)],()=>{
       if(gen!==screenGen)return;
       if(page<b.pages.length-1){
         if(auto)setTimeout(()=>{if(gen===screenGen){page++;show()}},700);
@@ -1078,8 +1209,8 @@ function renderOnlineRhyme(s){
    '<div class="controls"><button class="btn" id="playAllBtn">🎵 Sing along 一起唱</button></div>'+
    '<p class="small-note" style="text-align:center">🌐 Online rhyme · '+narrationNote(s)+'</p></div>');
   document.querySelectorAll('.line-row').forEach(b=>b.onclick=()=>
-    speak([sayZh(s.lines[+b.dataset.i].zh)]));
-  $('#playAllBtn').onclick=()=>speak(s.lines.map(l=>sayZh(l.zh)),()=>markPlan('listen'));
+    speak([onlineAudioItem(s,+b.dataset.i,s.lines[+b.dataset.i].zh)]));
+  $('#playAllBtn').onclick=()=>speak(s.lines.map((l,i)=>onlineAudioItem(s,i,l.zh)),()=>markPlan('listen'));
 }
 
 
@@ -1132,7 +1263,7 @@ function renderPoemDetail(pm,opts){
    '<button class="btn grey" id="pyBtn">拼音 Pinyin: '+(settings.pinyin?'On 开':'Off 关')+'</button></div>'+
    '<p class="small-note" style="text-align:center">Tap a line to hear it. Listen to the whole poem, then record yourself and compare. 点句子听一句；听完全诗，再录下自己跟读对比。</p></div>',
    {focus:'#reciteBtn'});
-  const lineItem=i=>opts.clipPrefix?clip(opts.clipPrefix+i+'.mp3'):sayZh(pm.lines[i].zh);
+  const lineItem=i=>opts.clipPrefix?clip(opts.clipPrefix+i+'.mp3'):onlineAudioItem(pm,i+1,pm.lines[i].zh);
   document.querySelectorAll('.line-row').forEach(b=>b.onclick=()=>{
     reciting=false;speak([lineItem(+b.dataset.i)])});
   function recite(){
@@ -1140,7 +1271,7 @@ function renderPoemDetail(pm,opts){
       $('#reciteBtn').textContent='🔊 Recite 朗读全诗';return}
     reciting=true;$('#reciteBtn').textContent='⏹️ Stop 停止朗读';
     const items=[opts.clipPrefix?clip(opts.clipPrefix+'title.mp3')
-      :sayZh(pm.titleZh.replace(/·.*$/,'')+'，唐，'+pm.poet.replace(/（.*）$/,'')+'。')]
+      :onlineAudioItem(pm,0,pm.titleZh.replace(/·.*$/,'')+'，唐，'+pm.poet.replace(/（.*）$/,'')+'。')]
       .concat(pm.lines.map((l,i)=>lineItem(i)));
     let i=0;
     (function next(){
@@ -1233,14 +1364,14 @@ function renderParents(){
    '<button class="card menu-card" id="soundBtn"><div class="emoji">🔊</div><div class="en">Sound test</div><div class="zh">声音测试</div></button>'+
    '<button class="card menu-card" id="backupBtn"><div class="emoji">💾</div><div class="en">Backup</div><div class="zh">导出/导入备份</div></button>'+
    (isNative()?'':'<button class="card menu-card" id="dlApkBtn"><div class="emoji">⬇️</div><div class="en">Download TV APK</div><div class="zh">下载电视版 APK</div></button>')+
-   '<button class="card menu-card" id="updateBtn"><div class="emoji">🔄</div><div class="en">Check for updates</div><div class="zh">检查更新 v1.8</div></button>'+
+   '<button class="card menu-card" id="updateBtn"><div class="emoji">🔄</div><div class="en">Check for updates</div><div class="zh">检查更新 v1.9</div></button>'+
    '</div>'+
    (mine.length?'<h2 style="font-size:3.2vh">My Books 我的绘本</h2>'+mine.map((b,i)=>
      '<div class="plan-step"><span class="ic">📕</span><span class="tx">'+esc(cleanTitle(b.title))+' · '+b.pages.length+' pages</span>'+
      '<button class="btn small pink" data-del="'+i+'">🗑 Delete 删除</button></div>').join(''):'')+
    '<p class="small-note">About: Little Panda Chinese helps overseas children who speak English learn Chinese — pinyin, characters with stroke order, speaking, stories, songs and Tang poetry recitation. No ads, no account, progress stays on this device. Imported books are your responsibility: only import content you created or have the right to use, for family use; files stay on this device and are never uploaded.<br>'+
    '关于：为英文较好的海外华人孩子学中文设计。无广告、无账号，进度只存本机。导入内容请确保为自创或有权使用，仅供家庭使用，文件不上传。<br>'+
-   'Credits: stroke-order data from Make Me a Hanzi (Arphic Public License, subsetted); OCR by Google ML Kit (on-device); PDF by PdfBox-Android (Apache-2.0). Full credits in CREDITS.md.</p>'+
+   'Credits: narration is a synthetic (AI-generated) child voice — Microsoft Azure AI Speech zh-CN-XiaoyouNeural / en-GB-MaisieNeural, paid S0 tier. Stroke-order data from Make Me a Hanzi (Arphic Public License, subsetted); OCR by Google ML Kit (on-device); PDF by PdfBox-Android (Apache-2.0). Full credits in CREDITS.md.</p>'+
    '</div>');
   $('#importBtn').onclick=importBook;
   $('#breakBtn').onclick=()=>{const opts=[0,10,15,20,30];
@@ -1262,7 +1393,7 @@ function renderParents(){
        {label:'Cancel 取消',cls:'grey',fn:closeDialog}]);
   });
 }
-const APP_VERSION_CODE=12, APP_VERSION='1.8';
+const APP_VERSION_CODE=13, APP_VERSION='1.9';
 let updateInfo=load('updateInfo',null);
 /* Race GitHub vs Gitee version.json; remember the winning source on
    the saved updateInfo so the banner downloads from it first. */
@@ -1343,7 +1474,7 @@ async function checkUpdate(){
   }catch(e){ toast('Could not check (offline?) 检查失败，可能没网'); }
 }
 window.LPC_STATE={progress:()=>progress,settings:()=>settings};
-window.LPC_UPDATE={fetchUpdateInfo,fetchOnlineJson,raceJson,validApkUrl,cacheOnlineNarration,onlineNarrationTexts,narrationNote,
+window.LPC_UPDATE={fetchUpdateInfo,fetchOnlineJson,raceJson,validApkUrl,cacheOnlineNarration,onlineNarrationTexts,onlineNarrationItems,onlineAudioItem,validOnlineAudioPath,raceOnlineAudioBlob,cacheOnlineAudioPath,narrationNote,
   updateApkUrl,updateApkUrls,startUpdateDownload,checkUpdate,
   UPDATE_URL,UPDATE_URL_GITEE,ONLINE_BASE,ONLINE_BASE_GITEE};
 function backupDialog(){

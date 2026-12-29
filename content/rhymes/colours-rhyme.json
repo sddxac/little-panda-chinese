@@ -25,5 +25,11 @@
    "py": "Lǜsè, lǜsè, xiàng xiǎocǎo.",
    "en": "Green, green, like the grass."
   }
+ ],
+ "audio": [
+  "content/audio/colours-rhyme-0.mp3",
+  "content/audio/colours-rhyme-1.mp3",
+  "content/audio/colours-rhyme-2.mp3",
+  "content/audio/colours-rhyme-3.mp3"
  ]
 }

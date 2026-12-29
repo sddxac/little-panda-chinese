@@ -25,5 +25,11 @@
    "py": "Zuò xiàlái, xiào yi xiào.",
    "en": "Sit down and smile."
   }
+ ],
+ "audio": [
+  "content/audio/clap-hands-0.mp3",
+  "content/audio/clap-hands-1.mp3",
+  "content/audio/clap-hands-2.mp3",
+  "content/audio/clap-hands-3.mp3"
  ]
 }
