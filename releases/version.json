@@ -1,9 +1,10 @@
 {
-  "versionCode": 10,
-  "versionName": "1.6",
+  "versionCode": 12,
+  "versionName": "1.8",
   "apkFile": "little-panda-chinese.apk",
-  "apkSize": 19870265,
-  "apkUrl": "https://github.com/sddxac/little-panda-chinese/releases/latest/download/little-panda-chinese.apk",
-  "notesEn": "Fixed TV remote (D-pad) navigation: Left/Right now move within the same row and Up/Down to the nearest row/column on every screen — e.g. Stories -> Right now reaches Songs instead of jumping to the online banner. No content changes.",
-  "notesZh": "修复电视遥控器方向键导航：左右只在同一行移动，上下到最近的一行/列，每个页面都一样——比如绘本按右键现在能到儿歌，不会跳到在线横幅。内容没有变化。"
+  "apkUrl": "https://github.com/sddxac/little-panda-chinese/releases/download/v1.8/little-panda-chinese.apk",
+  "apkUrlGitee": "https://gitee.com/sddxac/little-panda-chinese/releases/download/v1.8/little-panda-chinese.apk",
+  "apkSize": 19874361,
+  "notesEn": "Review fixes: quiz press-lock (no double scoring), character games only use unlocked levels with no same-sound/same-picture dual-correct options, progress counts quiz answers only, recording stops on every screen change, and downloaded online stories/rhymes/poems now include their narration for offline listening in the TV app. Progress is kept.",
+  "notesZh": "修复版：游戏防连点（不会重复计分），汉字游戏只考已解锁级别且没有同音/同图双正确答案，进度只算游戏答题，切换页面自动停录音，在线绘本/童谣/唐诗下载时连朗读一起下载、没网也能听。进度保留。"
 }
