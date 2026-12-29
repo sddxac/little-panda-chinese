@@ -414,7 +414,7 @@ const m = text().match(/What is (\d+) × (\d+)/);
 const ans = String(+m[1] * +m[2]);
 Array.from(doc.querySelectorAll('[data-v]')).find(b => b.dataset.v === ans).click();
 ok(text().includes('Import a book'), 'parents unlocked');
-ok(text().includes('检查更新 v1.6'), 'parents update card shows v1.6');
+ok(text().includes('检查更新 v1.7'), 'parents update card shows v1.7');
 ok(text().includes('Auto next book: On') && text().includes('读完自动下一本：开'), 'parent auto-next toggle default ON');
 ok(text().includes('Make Me a Hanzi'), 'credits shown');
 ok(!!doc.querySelector('#dlApkBtn'), 'web APK download button in parents');
@@ -424,7 +424,7 @@ click('#updateBtn');
 const appSrc = fs.readFileSync(path.join(WWW, 'app.js'), 'utf8');
 ok(appSrc.includes('silentUpdateCheck') && appSrc.includes('lastUpdateCheck'), 'silent once/day update check');
 ok(appSrc.includes('bannerUpdateBtn') && appSrc.includes('updateDismissed'), 'dismissible update banner');
-ok(appSrc.includes('APP_VERSION_CODE=10') && appSrc.includes("APP_VERSION='1.6'"), 'version 1.6 code 10');
+ok(appSrc.includes('APP_VERSION_CODE=11') && appSrc.includes("APP_VERSION='1.7'"), 'version 1.7 code 11');
 ok(appSrc.includes("onlineStoriesBtn').onclick=()=>go('books')") &&
    appSrc.includes("onlineRhymesBtn').onclick=()=>go('songs')"), 'online banner wired to existing screens');
 ok(appSrc.includes('online-pill') && appSrc.includes('ONLINE 在线'), 'online pill in card template');
@@ -434,7 +434,7 @@ ok(!appSrc.includes('bestScore'), 'old geometric focus scorer removed');
 ok(appSrc.includes('homeUpdateBtn') && appSrc.includes("hu.onclick=checkUpdate"), 'home check-update button wired');
 ok(appSrc.includes('releases/latest/download/little-panda-chinese.apk'), 'stable APK download link');
 const manifest = fs.readFileSync(path.join(__dirname, '..', 'app/src/main/AndroidManifest.xml'), 'utf8');
-ok(manifest.includes('versionCode="10"') && manifest.includes('versionName="1.6"'), 'manifest v1.6');
+ok(manifest.includes('versionCode="11"') && manifest.includes('versionName="1.7"'), 'manifest v1.7');
 // height budgets + safe margins + focus visibility (static CSS contract)
 const css = html;
 ok(css.includes('padding:4.5vh 4vw'), 'safe margins unchanged 4.5vh/4vw');
@@ -899,7 +899,124 @@ async function v16Tests() {
 }
 
 
-v14Tests().then(v15Tests).then(v16Tests).then(() => {
+
+// ---------- v1.7 Gitee mirror dual-source race ----------
+async function v17Tests() {
+  const U = w.LPC_UPDATE;
+  ok(!!U, 'v1.7 LPC_UPDATE exposed');
+  ok(U.UPDATE_URL_GITEE ===
+    'https://gitee.com/sddxac/little-panda-chinese/raw/master/releases/version.json',
+    'v1.7 gitee version.json url is mirror repo raw');
+  ok(U.ONLINE_BASE_GITEE ===
+    'https://gitee.com/sddxac/little-panda-chinese/raw/master/',
+    'v1.7 gitee catalog base is mirror repo raw');
+  const remote = { versionCode: 999, versionName: '9.9',
+    apkFile: 'little-panda-chinese.apk', apkSize: 123,
+    apkUrl: 'https://github.com/sddxac/little-panda-chinese/releases/download/v9.9/little-panda-chinese.apk',
+    apkUrlGitee: 'https://gitee.com/sddxac/little-panda-chinese/releases/download/v9.9/little-panda-chinese.apk' };
+  ok(U.updateApkUrl(remote, 'gitee') === remote.apkUrlGitee, 'v1.7 gitee source picks gitee apk');
+  ok(U.updateApkUrl(remote, 'github') === remote.apkUrl, 'v1.7 github source picks github apk');
+  ok(JSON.stringify(U.updateApkUrls(remote, 'github')) ===
+     JSON.stringify([remote.apkUrl, remote.apkUrlGitee]),
+     'v1.7 download order github then gitee fallback');
+  ok(JSON.stringify(U.updateApkUrls(remote, 'gitee')) ===
+     JSON.stringify([remote.apkUrlGitee, remote.apkUrl]),
+     'v1.7 download order gitee then github fallback');
+  ok(!U.validApkUrl('https://evil.example/releases/download/v9.9/little-panda-chinese.apk',
+       'https://gitee.com/sddxac/little-panda-chinese/releases/download/'),
+     'v1.7 fake gitee apkUrl rejected (validApkUrl)');
+  ok(U.updateApkUrl({ apkFile: 'little-panda-chinese.apk',
+       apkUrlGitee: 'https://gitee.com/evil/little-panda-chinese/releases/download/v9.9/little-panda-chinese.apk' },
+       'gitee').startsWith('https://github.com/sddxac/little-panda-chinese/releases/latest/'),
+     'v1.7 foreign gitee apkUrl rejected, falls back to github latest');
+  ok(U.updateApkUrl({ apkFile: 'little-panda-chinese.apk',
+       apkUrl: 'https://github.com/evil/x/releases/download/v9.9/a.apk',
+       apkUrlGitee: remote.apkUrlGitee }, 'github') === remote.apkUrlGitee,
+     'v1.7 foreign github apkUrl rejected, gitee used');
+
+  const java17 = fs.readFileSync(path.join(__dirname,
+    '../app/src/main/java/com/littlepanda/chinese/MainActivity.java'), 'utf8');
+  ok(java17.includes('"gitee.com"') && java17.includes('"raw.giteeusercontent.com"') &&
+     java17.includes('"foruda.gitee.com"') && java17.includes('host.endsWith("." + h)'),
+     'v1.7 native whitelist gitee + raw + foruda (subdomains)');
+  ok(java17.includes('fetchText') && java17.includes('openFollowingRedirects') &&
+     java17.includes('"/sddxac/little-panda-chinese/"'),
+     'v1.7 native fetchText bridge with redirect re-check');
+  const app17 = fs.readFileSync(path.join(WWW, 'app.js'), 'utf8');
+  ok(app17.includes('raceJson') && app17.includes('UPDATE_URL_GITEE') &&
+     app17.includes('urlIdx+1<apkUrls.length'),
+     'v1.7 fetch races github vs gitee, download falls back');
+
+  // Race behaviour via stubbed web fetch (native path tested below).
+  const okRemote = { versionCode: 999, versionName: '9.9', apkFile: 'little-panda-chinese.apk' };
+  const resp = (data, delay) => new Promise(res =>
+    setTimeout(() => res({ ok: true, json: async () => data }), delay));
+  const fail = delay => new Promise((_, rej) =>
+    setTimeout(() => rej(new Error('down')), delay));
+  // fastest (gitee) wins
+  w.fetch = url => url.includes('gitee') ? resp(okRemote, 5) : resp(okRemote, 60);
+  let v = await U.fetchUpdateInfo();
+  ok(v.source === 'gitee', 'v1.7 race fastest (gitee) wins');
+  // fastest is invalid -> slower valid wins
+  w.fetch = url => url.includes('gitee') ? resp({ nope: 1 }, 5) : resp(okRemote, 30);
+  v = await U.fetchUpdateInfo();
+  ok(v.source === 'github', 'v1.7 race invalid fast source, valid slow wins');
+  // one side down -> other wins (no error)
+  w.fetch = url => url.includes('gitee') ? fail(5) : resp(okRemote, 30);
+  v = await U.fetchUpdateInfo();
+  ok(v.source === 'github', 'v1.7 race one side down, other wins');
+  w.fetch = url => url.includes('gitee') ? resp(okRemote, 30) : fail(5);
+  v = await U.fetchUpdateInfo();
+  ok(v.source === 'gitee', 'v1.7 race github down, gitee wins');
+  // both down -> rejects (only then error shown)
+  w.fetch = () => fail(5);
+  let err = null; try { await U.fetchUpdateInfo(); } catch (e) { err = e; }
+  ok(!!err, 'v1.7 race both down rejects');
+
+  // Catalog fallback: github down -> gitee catalog; item likewise.
+  const catData = { items: [{ id: 'x', type: 'story' }] };
+  w.fetch = url => url.includes('gitee') ? resp(catData, 20) : fail(5);
+  let got = await U.fetchOnlineJson('content/catalog.json', 8000,
+    c => c && Array.isArray(c.items));
+  ok(got.source === 'gitee' && got.data.items.length === 1,
+     'v1.7 catalog fallback github down -> gitee');
+  const docData = { id: 'panda-moon', type: 'story', pages: [{ zh: '月' }] };
+  w.fetch = url => url.includes('gitee') ? fail(5) : resp(docData, 20);
+  got = await U.fetchOnlineJson('content/stories/panda-moon.json', 8000,
+    d => d && d.id === 'panda-moon' && d.pages);
+  ok(got.source === 'github', 'v1.7 per-item fallback gitee down -> github');
+  w.fetch = () => fail(5);
+  err = null;
+  try { await U.fetchOnlineJson('content/catalog.json', 8000, c => c && c.items); }
+  catch (e) { err = e; }
+  ok(!!err, 'v1.7 catalog both down rejects (cache path then applies)');
+  delete w.fetch;
+
+  // Native path: fetchText bridge race + download fallback order.
+  const dlCalls = [];
+  w.AndroidBridge = {
+    isNative: () => true,
+    fetchText: (url, id) => setTimeout(() =>
+      w.__nativeCb(id, JSON.stringify(okRemote)), url.includes('gitee') ? 5 : 60),
+    downloadUpdate: (url) => { dlCalls.push(url);
+      setTimeout(() => w.__updateDone(dlCalls.length > 1,
+        dlCalls.length > 1 ? null : 'HTTP 404'), 5); },
+    cancelUpdateDownload: () => {}, openInstallSettings: () => {},
+    stopAudio: () => {},
+  };
+  v = await U.fetchUpdateInfo();
+  ok(v.source === 'gitee', 'v1.7 native fetchText race fastest (gitee) wins');
+  U.startUpdateDownload(Object.assign({}, remote, { source: 'gitee' }));
+  await sleep(60);
+  ok(JSON.stringify(dlCalls) === JSON.stringify([remote.apkUrlGitee, remote.apkUrl]),
+     'v1.7 download fallback order gitee -> github on failure');
+  ok(text().includes('Downloaded') || text().includes('下载完成'),
+     'v1.7 download success after fallback, no error toast');
+  delete w.AndroidBridge;
+}
+
+
+v14Tests().then(v15Tests).then(v16Tests).then(v17Tests).then(() => {
   console.log(`\n${pass} passed, ${fail} failed`);
   console.log(fail === 0 ? 'ALL PASS' : 'FAILURES PRESENT');
   process.exit(fail ? 1 : 0);
