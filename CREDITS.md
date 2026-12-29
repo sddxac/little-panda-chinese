@@ -16,8 +16,13 @@
   not open source).
 - PDF text extraction: PdfBox-Android 2.0.27.0 (Apache-2.0).
 - Narration clips: generated for this project (Chinese warm female voice,
-  British English female voice). Online TTS fallback uses an unofficial
-  Google Translate endpoint for imported-book text only; it can break and
-  is not a commercial route.
+  British English female voice). Online stories/rhymes/poems and
+  imported-book text use an unofficial Google Translate TTS endpoint;
+  it can break and is not a commercial route. In the TV app the audio
+  is downloaded and cached in persistent app storage when an online
+  item is downloaded, so saved items keep their narration offline.
+  On the web, narration caching is best-effort (Cache Storage; the
+  endpoint may refuse cross-origin caching), so web narration may
+  still need an internet connection — the app labels this honestly.
 - User-imported books: user's own responsibility (own creation or rights
   held), family use only, stored only on the device, never uploaded.
