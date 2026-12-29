@@ -1,5 +1,5 @@
 'use strict';
-/* Little Panda Chinese v1.7 — English-guided Chinese for overseas kids.
+/* Little Panda Chinese v1.8 — English-guided Chinese for overseas kids.
    Patterns (D-pad focus, safe margins, stars/plan/break) reused from
    Kids Learning Park; all content original/open-licensed (CREDITS.md). */
 const $=s=>document.querySelector(s);
@@ -30,6 +30,8 @@ function clearNextCountdown(){
 
 function toast(msg,ms){const t=$('#toast');t.innerHTML='<div class="toast">'+esc(msg)+'</div>';clearTimeout(t._h);t._h=setTimeout(()=>t.innerHTML='',ms||2600)}
 function addStars(n){stars+=n;save('stars',stars);const el=$('#stars');if(el)el.textContent='⭐ '+stars}
+/* Progress counts QUIZ answers only (v1.8): tapping a card/line to
+   hear it must not mark it correct or clear it from Weak Words. */
 function record(key,ok){const p=progress[key]||{r:0,w:0};ok?p.r++:p.w++;progress[key]=p;save('progress',progress)}
 function markPlan(step){if(!planDone.steps[step]){planDone.steps[step]=true;save('planDone',planDone);
   if(PLAN_STEPS.every(s=>planDone.steps[s.id])&&!planDone.celebrated){planDone.celebrated=true;save('planDone',planDone);addStars(5);
@@ -46,11 +48,18 @@ function playOne(item,cb){
     const a=new Audio('audio/'+item.clip);window._audioEl=a;a.playbackRate=settings.rate;
     a.onended=()=>cb(true);a.onerror=()=>cb(false);a.play().catch(()=>cb(false));return;
   }
-  // dynamic text: online TTS fallback
+  // dynamic text: online TTS fallback (cached copy first, see below)
   if(isNative()){audioCb=cb;AndroidBridge.speakOnline(item.text,item.lang||'zh',settings.rate);return}
-  const tl=item.lang==='en'?'en-GB':'zh-CN';
-  const a=new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl='+tl+'&q='+encodeURIComponent(item.text.slice(0,180)));
-  window._audioEl=a;a.onended=()=>cb(true);a.onerror=()=>cb(false);a.play().catch(()=>cb(false));
+  const url=ttsUrl(item.text,item.lang);
+  const playSrc=src=>{const a=new Audio(src);window._audioEl=a;
+    a.onended=()=>cb(true);a.onerror=()=>cb(false);a.play().catch(()=>cb(false))};
+  const gen=audioGen;
+  if(window.caches&&caches.open){
+    caches.open(TTS_CACHE).then(c=>c.match(url)).then(r=>r?r.blob():null)
+      .then(b=>{if(gen!==audioGen){cb(false);return}
+        playSrc(b?URL.createObjectURL(b):url)})
+      .catch(()=>{if(gen===audioGen)playSrc(url)});
+  }else playSrc(url);
 }
 function speak(items,done){ // items: [{clip}|{text,lang}]
   stopAudio();const gen=audioGen;const list=Array.isArray(items)?items.slice():[items];
@@ -59,6 +68,10 @@ function speak(items,done){ // items: [{clip}|{text,lang}]
     playOne(it,()=>{if(gen===audioGen)setTimeout(next,120)})})();
 }
 const clip=n=>({clip:n});
+const TTS_CACHE='lpc-tts-v1';
+function ttsUrl(text,lang){const tl=lang==='en'?'en-GB':'zh-CN';
+  return 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl='+tl+
+    '&q='+encodeURIComponent(String(text).slice(0,180))}
 const sayZh=t=>({text:t,lang:'zh'}), sayEn=t=>({text:t,lang:'en'});
 
 /* ---------- focus / D-pad ----------
@@ -157,7 +170,7 @@ document.addEventListener('click',e=>{
   if(b&&document.contains(b)&&(!overlayOpen||$('#overlay').contains(b)))setFocus(b)});
 window.__back=function(){
   if(overlayOpen){closeDialog();return}
-  stopAudio();
+  stopRecordingIfActive();stopAudio();
   const prev=navStack.pop();
   if(prev)render(prev.name,prev.arg,true);else if(screen!=='home')render('home',null,true);
 };
@@ -166,7 +179,7 @@ let curArg=null;
 
 /* ---------- dialog ---------- */
 function dialog(title,html,buttons,opts){
-  cancelNextCountdown();
+  cancelNextCountdown();stopRecordingIfActive();
   overlayOpen=true;dialogLock=(opts&&opts.onCancel)||null;
   $('#overlay').innerHTML='<div class="overlay"><div class="dialog"><h2>'+esc(title)+'</h2>'+html+
     '<div>'+buttons.map((b,i)=>'<button class="btn '+(b.cls||'')+'" data-dlg="'+i+'">'+esc(b.label)+'</button>').join('')+'</div></div></div>';
@@ -326,17 +339,26 @@ function renderPyLearn(kind){
      '<div class="py">'+esc(x.say||'')+(x.ex?' · '+esc(x.ex)+' '+esc(x.exPy||''):'')+'</div>'+
      '<div class="en">'+esc(x.en||x.exEn||'')+'</div></button>').join('')+'</div></div>');
   document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{
-    const x=items[+b.dataset.i];speak([clip(x.clip)]);record(x.key,true)});
+    const x=items[+b.dataset.i];speak([clip(x.clip)])});
 }
 
 /* ---------- characters ---------- */
+function charUnlockedLevel(){
+  const l=settings.charLevel|0;
+  if(l>=1&&l<=6)return l;
+  let m=1;charItems().forEach(x=>{if(progress[x.key]&&x.level>m)m=x.level});
+  return m;
+}
 function renderCharsMenu(){
-  chrome('Characters','汉字','<div class="scroll"><div class="grid menu-grid">'+
+  const lvl=charUnlockedLevel();
+  chrome('Characters','汉字','<div class="scroll">'+
+   '<p class="prompt" style="margin-top:0">Games use Levels 1–'+lvl+' <span class="sub">游戏只考第 1–'+lvl+' 级 · open a level to add it to the games 打开一级，就会加入游戏</span></p>'+
+   '<div class="grid menu-grid">'+
    [1,2,3,4,5,6].map(l=>menuCard('charsLevel',String(l),['🌱','🌿','🌳','🏠','🏃','🐼'][l-1],'Level '+l,'第'+['一','二','三','四','五','六'][l-1]+'级',
      ['Picture words','Family & numbers','School & nature','Body & home','Actions & time','Animals & food'][l-1]+
      ' · '+DATA.chars.filter(c=>c.level===l).length+' 字')).join('')+
-   menuCard('quiz','charListen','👂','Listening Game','听音选字','Hear it, tap it')+
-   menuCard('quiz','charPicture','🖼️','Picture Game','看图选字','See it, tap it')+
+   menuCard('quiz','charListen','👂','Listening Game','听音选字','Hear it, tap it · Levels 1–'+lvl)+
+   menuCard('quiz','charPicture','🖼️','Picture Game','看图选字','See it, tap it · Levels 1–'+lvl)+
    '</div></div>');
   bindMenu();
 }
@@ -345,6 +367,7 @@ function charItems(level){
     .filter(x=>!level||x.level===level);
 }
 function renderCharsLevel(level){
+  settings.charLevel=Math.max(charUnlockedLevel(),+level);save('settings',settings);
   const items=charItems(+level);
   chrome('Level '+level+' Characters','汉字',
    '<p class="prompt" style="margin-top:0">Tap a character <span class="sub">点汉字学一学</span></p>'+
@@ -368,7 +391,7 @@ function renderCharDetail(idx){
     '<div class="py">'+esc(x.py)+'</div><div class="en">'+x.emoji+' '+esc(x.en)+'</div>'+
     '<div class="en">'+esc(x.word)+' <span style="color:#c0392b;font-weight:700">'+esc(x.wordPy)+'</span> · '+esc(x.wordEn)+'</div>'+
     '<div class="hint">'+esc(x.hint||'')+'</div></div></div>');
-  $('#hearBtn').onclick=()=>{speak([clip('char-'+idx+'.mp3')]);record('char-'+idx,true)};
+  $('#hearBtn').onclick=()=>{speak([clip('char-'+idx+'.mp3')])};
   const sb=$('#strokeBtn');
   if(sb)sb.onclick=()=>{
     const paths=document.querySelectorAll('[data-stroke]');
@@ -382,48 +405,71 @@ function renderCharDetail(idx){
 }
 
 /* ---------- generic quiz ---------- */
+/* Bound/abstract characters whose picture cannot stand alone
+   (什么/葡萄 parts, pronouns, question words): never picture targets. */
+const PIC_SKIP=new Set(['们','这','那','哪','谁','什','么','怎','样','葡','萄','苹','蕉','期','间']);
 function renderQuiz(kind){
-  let pool,promptEn,promptZh,planStep,optHtml,speakItem;
+  let pool,promptEn,promptZh,planStep,optHtml,speakItem,dual;
   if(kind==='pinyin'){pool=pyItems('initials').concat(pyItems('finals'));planStep='pinyin';
     promptEn='Listen! Which sound is it?';promptZh='听一听，是哪个音？';
-    optHtml=x=>'<div class="big">'+esc(x.show)+'</div>';speakItem=x=>speak([clip(x.clip)])}
+    optHtml=x=>'<div class="big">'+esc(x.show)+'</div>';speakItem=x=>speak([clip(x.clip)]);
+    dual=(x,t)=>x.say===t.say} /* y/i both 衣, w/u both 屋: same sound */
   else if(kind==='blend'){pool=pyItems('blends');planStep='pinyin';
     promptEn='Listen! Which syllable is it?';promptZh='听一听，是哪个音节？';
     optHtml=x=>'<div class="big">'+esc(x.show)+'</div><div class="emoji">'+(x.emoji||'')+'</div>';
-    speakItem=x=>speak([clip(x.clip)])}
-  else if(kind==='charListen'){pool=charItems();planStep='chars';
+    speakItem=x=>speak([clip(x.clip)]);dual=(x,t)=>x.show===t.show}
+  else if(kind==='charListen'){pool=charItems().filter(x=>x.level<=charUnlockedLevel());planStep='chars';
     promptEn='Listen! Which character is it?';promptZh='听一听，是哪个字？';
-    optHtml=x=>'<div class="big">'+esc(x.c)+'</div>';speakItem=x=>speak([clip(x.clip)])}
-  else{pool=charItems();planStep='chars';
+    optHtml=x=>'<div class="big">'+esc(x.c)+'</div>';speakItem=x=>speak([clip(x.clip)]);
+    dual=(x,t)=>x.py===t.py} /* 他/她 tā, 木/目 mù: same sound, both "correct" */
+  else{pool=charItems().filter(x=>x.level<=charUnlockedLevel()&&!PIC_SKIP.has(x.c));planStep='chars';
     promptEn='Look at the picture! Which character?';promptZh='看图片，是哪个字？';
     optHtml=x=>'<div class="big">'+esc(x.c)+'</div><div class="py">'+esc(x.py)+'</div>';
-    speakItem=x=>speak([clip('ui-look.mp3')])}
-  const rounds=shuffle(pool).slice(0,5);let r=0,firstTry=true,score=0;
+    speakItem=x=>speak([clip('ui-look.mp3')]);
+    dual=(x,t)=>x.emoji===t.emoji||x.py===t.py||x.en===t.en} /* shared picture = dual-correct */
+  const rounds=shuffle(pool).slice(0,5);let r=0,firstTry=true,score=0,rewarded=false;
   function round(){
     if(r>=rounds.length){
       chrome('Well done!','太棒了','<div class="panel" style="margin:auto;width:70%"><div class="big-panda">'+PANDA_SVG+'</div><div style="font-size:7vh">🎉</div>'+
        '<div class="en" style="font-size:4vh;font-weight:800">You got '+score+' / '+rounds.length+'</div>'+
        '<div class="row"><button class="btn" id="againBtn">🔁 Play again 再玩一次</button>'+
        '<button class="btn grey" id="homeBtn">🏠 Home 首页</button></div></div>');
-      addStars(score);markPlan(planStep);speak([clip('ui-welldone.mp3')]);
+      if(!rewarded){rewarded=true;addStars(score);markPlan(planStep)}
+      speak([clip('ui-welldone.mp3')]);
       $('#againBtn').onclick=()=>renderQuiz(kind);
       $('#homeBtn').onclick=()=>{navStack=[];render('home')};
       return;
     }
     const target=rounds[r];firstTry=true;
-    const opts=shuffle([target].concat(sample(pool,3,target)));
+    /* Distractors: same (level-filtered) pool, never dual-correct with
+       the target or with each other (pairwise distinct sound/picture). */
+    const picked=[];
+    for(const x of shuffle(pool.filter(x=>x!==target&&!dual(x,target)))){
+      if(picked.length>=3)break;
+      if(!picked.some(y=>dual(x,y)))picked.push(x);
+    }
+    const opts=shuffle([target].concat(picked));
     chrome('Game '+(r+1)+' / '+rounds.length,'游戏',
      '<div class="prompt">'+promptEn+' <span class="sub">'+promptZh+'</span>'+
-     (kind==='charPicture'?'<div style="font-size:13vh;line-height:1.2">'+target.emoji+'</div>':'')+
+     (kind==='charPicture'?'<div style="font-size:13vh;line-height:1.2">'+target.emoji+'</div>'+
+       '<div class="en">'+esc(target.en)+'</div>':'')+
      '<div><button class="btn small alt" id="replayBtn">🔊 Hear again 再听一次</button></div></div>'+
      '<div class="options">'+opts.map((x,i)=>'<button class="card opt" data-i="'+i+'">'+optHtml(x)+'</button>').join('')+'</div>'+
      '<div class="feedback" id="fb"></div>');
-    $('#replayBtn').onclick=()=>speakItem(target);
+    /* Press lock (v1.8): once correct, every option + replay locks, so
+       repeat presses cannot score/record/advance twice, and a wrong
+       press after a right one cannot flip feedback and strand the round. */
+    let locked=false,advanced=false;
+    $('#replayBtn').onclick=()=>{if(!locked)speakItem(target)};
     document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      if(locked||b.disabled)return;
       const x=opts[+b.dataset.i];
-      if(x===target){b.classList.add('right');record(target.key,firstTry);if(firstTry)score++;
+      if(x===target){locked=true;b.classList.add('right');
+        document.querySelectorAll('.opt').forEach(o=>{o.disabled=true});
+        record(target.key,firstTry);if(firstTry&&score<rounds.length)score++;
         $('#fb').textContent='✅ Yes! 对了！';
-        speak([clip('ui-yes.mp3'),clip(target.clip)],()=>setTimeout(()=>{if(screen==='quiz'){r++;round()}},350));
+        speak([clip('ui-yes.mp3'),clip(target.clip)],()=>setTimeout(()=>{
+          if(screen==='quiz'&&!advanced){advanced=true;r++;round()}},350));
       }else{b.classList.add('wrong');b.disabled=true;firstTry=false;
         $('#fb').textContent='💪 Try again! 再试试！';speak([clip('ui-tryagain.mp3')]);
         const els=focusables();if(els.length)setFocus(els.find(e=>e.classList.contains('opt'))||els[0])}
@@ -452,7 +498,7 @@ function renderScene(idx){
    '<button class="btn" id="playAllBtn">🔊 Play all 全部播放</button></div>'+
    '<p class="small-note" style="text-align:center">Tap a line to hear it, then record yourself and compare. 点句子听一听，再录下来对比。</p></div>');
   document.querySelectorAll('.line-row').forEach(b=>b.onclick=()=>{
-    current=+b.dataset.i;speak([clip('scene-'+idx+'-'+current+'.mp3')]);record('scene-'+idx+'-'+current,true)});
+    current=+b.dataset.i;speak([clip('scene-'+idx+'-'+current+'.mp3')])});
   $('#playAllBtn').onclick=()=>speak(s.lines.map((l,i)=>clip('scene-'+idx+'-'+i+'.mp3')),
     ()=>markPlan('speaking'));
   const recBtn=$('#recBtn');
@@ -465,13 +511,15 @@ function renderScene(idx){
   markPlan('speaking');
 }
 function startRecording(cb){
+  const gen=screenGen;
   if(isNative()){
-    window.__recStarted=()=>cb(true);
-    window.__recError=()=>cb(false);
+    window.__recStarted=()=>{if(gen!==screenGen){stopRecording(true);return}cb(true)};
+    window.__recError=()=>{if(gen===screenGen)cb(false)};
     AndroidBridge.startRecord();return;
   }
   if(!navigator.mediaDevices||!window.MediaRecorder){cb(false);return}
   navigator.mediaDevices.getUserMedia({audio:true}).then(stream=>{
+    if(gen!==screenGen){stream.getTracks().forEach(t=>t.stop());return}
     const mr=new MediaRecorder(stream);const chunks=[];
     window._mr=mr;window._mrChunks=chunks;
     mr.ondataavailable=e=>chunks.push(e.data);
@@ -480,10 +528,21 @@ function startRecording(cb){
     mr.start();cb(true);
   }).catch(()=>cb(false));
 }
-function stopRecording(){
+function stopRecording(silent){
+  const was=recState==='recording'||(window._mr&&window._mr.state==='recording');
   recState='idle';const b=$('#recBtn');if(b)b.textContent=b.dataset.label||'🎤 Record me 录我的声音';
-  if(isNative()){window.__recStopped=()=>toast('Saved! Now play your voice. 录好了，听听你的声音');AndroidBridge.stopRecord()}
-  else if(window._mr){window._mr.stop();toast('Saved! Now play your voice. 录好了')}
+  if(isNative()){window.__recStopped=silent?()=>{}:()=>toast('Saved! Now play your voice. 录好了，听听你的声音');
+    if(was||!silent)AndroidBridge.stopRecord()}
+  else if(window._mr){const mr=window._mr;window._mr=null;
+    try{mr.stop()}catch(e){}
+    if(!silent)toast('Saved! Now play your voice. 录好了')}
+}
+/* Recording never survives a screen change (v1.8): render() and dialog()
+   both call this, so Back, tiles, auto-next, eye-rest and the parents
+   gate all stop the microphone instead of recording the next screen. */
+function stopRecordingIfActive(){
+  if(recState==='recording'||(window._mr&&window._mr.state==='recording'))
+    stopRecording(true);
 }
 function playRecording(){
   if(isNative()){speak([]);AndroidBridge.playRecording(settings.rate);return}
@@ -564,7 +623,7 @@ function renderBooks(){
    DATA.books.map((b,i)=>menuCard('reader',String(i),b.emoji,b.titleEn,b.titleZh,b.pages.length+' pages')).join('')+
    '</div>'+
    '<div class="section-head">🌐 Online Stories 在线绘本 <span class="badge online">🌐 ONLINE 在线 · new without updating 不用更新就有新故事</span></div>'+
-   '<p class="section-note">Tap a blue dashed card to download it once — after that it is saved on this device and works offline. 点蓝色虚线卡片下载一次，之后保存在本机，没网也能看。</p>'+
+   '<p class="section-note">Tap a blue dashed card to download it once — after that it is saved on this device and works offline, narration included in the TV app (web narration may need internet). 点蓝色虚线卡片下载一次，之后保存在本机，没网也能看，电视版朗读一起下载（网页版朗读可能需要网络）。</p>'+
    '<div id="onlineStories"><p class="small-note">Loading… 加载中…</p></div>'+
    '<div class="section-head">📚 My Books 我的绘本 <span class="badge mine">📕 Imported by parents 家长导入</span></div>'+
    (mine.length?'<div class="grid menu-grid section-my">'+mine.map((b,i)=>
@@ -668,7 +727,7 @@ function renderSongs(){
    DATA.songs.map((s,i)=>menuCard('song',String(i),s.emoji,s.titleEn,s.titleZh,s.lines.length+' lines')).join('')+
    '</div>'+
    '<div class="section-head">🌐 Online Rhymes 在线童谣 <span class="badge online">🌐 ONLINE 在线 · new without updating 不用更新就有新童谣</span></div>'+
-   '<p class="section-note">Tap a blue dashed card to download it once — after that it is saved on this device and works offline. 点蓝色虚线卡片下载一次，之后保存在本机，没网也能听。</p>'+
+   '<p class="section-note">Tap a blue dashed card to download it once — after that it is saved on this device and works offline, narration included in the TV app (web narration may need internet). 点蓝色虚线卡片下载一次，之后保存在本机，没网也能听，电视版朗读一起下载（网页版朗读可能需要网络）。</p>'+
    '<div id="onlineRhymes"><p class="small-note">Loading… 加载中…</p></div></div>');
   bindMenu();fillOnline('rhyme','#onlineRhymes');
 }
@@ -871,13 +930,67 @@ async function fillOnline(type,sel){
     else if($(sel))$(sel).innerHTML='<p class="small-note">Could not load online content (offline?). Built-in stories still work!<br>在线内容加载失败（没网？），内置绘本照常看。</p>';
   }
 }
+/* Online narration offline (v1.8): downloading a story/rhyme/poem also
+   downloads its narration audio, so "saved" really means readable AND
+   listenable offline. TV app: native bridge caches each line in
+   persistent app storage. Web: Cache Storage, best-effort — the TTS
+   endpoint may refuse cross-origin caching, in which case narration
+   still needs the internet and the UI says so (narrationCached flag).
+   Stops at the first failure so an offline tap cannot hang line by line. */
+function onlineNarrationTexts(doc){
+  const parts=(doc.pages||doc.lines||[]).map(x=>x.zh).filter(Boolean);
+  if(doc.type==='poem'&&doc.titleZh)
+    parts.unshift(doc.titleZh.replace(/·.*$/,'')+'，唐，'+
+      String(doc.poet||'').replace(/（.*）$/,'')+'。');
+  return Array.from(new Set(parts));
+}
+function nativeCacheTts(text){
+  return new Promise(resolve=>{
+    const id='cb'+(++nativeCbSeq);
+    const t=setTimeout(()=>{if(nativeCbMap[id]){delete nativeCbMap[id];resolve(false)}},20000);
+    nativeCbMap[id]=payload=>{clearTimeout(t);
+      try{resolve(!!JSON.parse(payload).ok)}catch(e){resolve(false)}};
+    try{AndroidBridge.cacheTts(text,'zh',id)}catch(e){clearTimeout(t);resolve(false)}
+  });
+}
+async function cacheOnlineNarration(doc){
+  const texts=onlineNarrationTexts(doc);let ok=0;
+  for(const text of texts){
+    let done=false;
+    try{
+      if(isNative()&&AndroidBridge.cacheTts)done=await nativeCacheTts(text);
+      else if(window.caches&&caches.open){
+        const c=await caches.open(TTS_CACHE);
+        if(await c.match(ttsUrl(text,'zh')))done=true;
+        else{await c.add(ttsUrl(text,'zh'));done=true}
+      }
+    }catch(e){done=false}
+    if(!done)break;
+    ok++;
+  }
+  if(texts.length&&ok===texts.length){
+    const all=onlineSaved();
+    if(all[doc.id]){all[doc.id].narrationCached=true;save('onlineSaved',all)}
+    doc.narrationCached=true;
+  }
+  return ok;
+}
+function narrationNote(doc){
+  return doc&&doc.narrationCached
+    ?'saved with narration · works offline 已保存（含朗读）· 没网也能听'
+    :'saved on this device · narration may need internet 已保存在本机 · 朗读可能需要网络';
+}
 async function openOnlineItem(item,listMeta){
   if(!item)return;
   const saved=onlineSaved();
   if(saved[item.id]){
-    if(item.type==='story')go('onlineReader',{doc:saved[item.id],list:listMeta});
-    else if(item.type==='poem')go('onlinePoem',saved[item.id]);
-    else go('onlineRhyme',saved[item.id]);
+    const doc=saved[item.id];
+    /* Open first, cache narration in the background (after the first
+       page starts reading) so opening never waits on the TTS endpoint. */
+    if(!doc.narrationCached)setTimeout(()=>cacheOnlineNarration(doc),1000);
+    if(item.type==='story')go('onlineReader',{doc:doc,list:listMeta});
+    else if(item.type==='poem')go('onlinePoem',doc);
+    else go('onlineRhyme',doc);
     return}
   if(!/^content\/(stories|rhymes|poems)\/[a-z0-9-]+\.json$/.test(item.url||'')){
     toast('Bad content link · 内容链接不对');return}
@@ -886,7 +999,9 @@ async function openOnlineItem(item,listMeta){
     const doc=(await fetchOnlineJson(item.url,10000,
       d=>d&&d.id===item.id&&(d.pages||d.lines))).data;
     const all=onlineSaved();all[doc.id]=doc;save('onlineSaved',all);
-    toast('Saved on this device ✅ 已保存到本机');
+    toast('Saved ✅ 已保存 · downloading narration for offline listening 正在下载朗读…');
+    setTimeout(()=>cacheOnlineNarration(doc).then(cached=>{
+      if(cached)toast('Narration saved ✅ 朗读已保存，没网也能听')}),1000);
     if(doc.type==='story')go('onlineReader',{doc:doc,list:listMeta});
     else if(doc.type==='poem')go('onlinePoem',doc);
     else go('onlineRhyme',doc);
@@ -902,7 +1017,8 @@ async function openOnlineDoc(meta,list,isCancelled){
   const doc=(await fetchOnlineJson(meta.url,10000,
     d=>d&&d.id===meta.id&&d.pages)).data;
   const all=onlineSaved();all[doc.id]=doc;save('onlineSaved',all);
-  if(!isCancelled())render('onlineReader',{doc:doc,list:list,auto:true});
+  if(!isCancelled()){render('onlineReader',{doc:doc,list:list,auto:true});
+    setTimeout(()=>cacheOnlineNarration(doc),1000)}
 }
 function renderOnlineReader(arg){
   const b=(arg&&arg.doc)?arg.doc:arg;
@@ -933,7 +1049,7 @@ function renderOnlineReader(arg){
      '<div class="page-text scrollable" tabindex="0"><div class="zh">'+esc(p.zh)+'</div>'+
      (settings.pinyin&&p.py?'<div class="py">'+esc(p.py)+'</div>':'')+
      '<div class="en">'+esc(p.en||'')+'</div>'+
-     '<div class="small-note">🌐 Online story · saved on this device 已保存在本机 · Page '+(page+1)+' / '+b.pages.length+'</div></div></div>'+
+     '<div class="small-note">🌐 Online story · '+narrationNote(b)+' · Page '+(page+1)+' / '+b.pages.length+'</div></div></div>'+
      '<div class="controls"><button class="btn grey" id="prevBtn">⬅ Prev 上一页</button>'+
      '<button class="btn" id="readBtn">🔊 Read to me 读给我听</button>'+
      '<button class="btn alt" id="pyBtn">拼音 Pinyin: '+(settings.pinyin?'On 开':'Off 关')+'</button>'+
@@ -960,7 +1076,7 @@ function renderOnlineRhyme(s){
      (settings.pinyin&&l.py?'<div class="py">'+esc(l.py)+'</div>':'')+
      '<div class="en">'+esc(l.en||'')+'</div></button>').join('')+
    '<div class="controls"><button class="btn" id="playAllBtn">🎵 Sing along 一起唱</button></div>'+
-   '<p class="small-note" style="text-align:center">🌐 Online rhyme · saved on this device 已保存在本机</p></div>');
+   '<p class="small-note" style="text-align:center">🌐 Online rhyme · '+narrationNote(s)+'</p></div>');
   document.querySelectorAll('.line-row').forEach(b=>b.onclick=()=>
     speak([sayZh(s.lines[+b.dataset.i].zh)]));
   $('#playAllBtn').onclick=()=>speak(s.lines.map(l=>sayZh(l.zh)),()=>markPlan('listen'));
@@ -986,7 +1102,7 @@ function renderPoems(){
      menuCard('poem',String(x.i),x.pm.emoji,x.pm.titleZh+' · 唐 · '+x.pm.poet,x.pm.titleEn,x.pm.poetPy)).join('')+'</div>'
     :'<p class="small-note">No poem matches — try 李白, libai or 静夜思. 没有找到，换个词试试。</p>')+
    '<div class="section-head">🌐 Online Tang Poems 在线唐诗 <span class="badge online">🌐 ONLINE 在线 · more poems without updating 不用更新就有新唐诗</span></div>'+
-   '<p class="section-note">Tap a blue dashed card to download it once — after that it is saved on this device and works offline. 点蓝色虚线卡片下载一次，之后保存在本机，没网也能听。</p>'+
+   '<p class="section-note">Tap a blue dashed card to download it once — after that it is saved on this device and works offline, narration included in the TV app (web narration may need internet). 点蓝色虚线卡片下载一次，之后保存在本机，没网也能听，电视版朗读一起下载（网页版朗读可能需要网络）。</p>'+
    '<div id="onlinePoems"><p class="small-note">Loading… 加载中…</p></div></div>');
   bindMenu();fillOnline('poem','#onlinePoems');
   const inp=$('#poemSearch');
@@ -996,6 +1112,7 @@ function renderPoems(){
       try{n.setSelectionRange(pos,pos)}catch(e){}}}};
 }
 function renderPoemDetail(pm,opts){
+  stopRecordingIfActive();
   opts=opts||{};const gen=screenGen;let reciting=false;
   chrome(pm.titleZh,'唐 · '+pm.poet,'<div class="scroll">'+
    '<div class="panel" style="flex:none;margin-bottom:1.6vh">'+
@@ -1004,7 +1121,7 @@ function renderPoemDetail(pm,opts){
    '<div class="py" style="font-size:3vh">'+esc(pm.poetPy||'')+'</div>'+
    '<div class="en">'+esc(pm.titleEn)+' — '+esc(pm.poetEn)+'</div>'+
    '<div class="hint">'+esc(pm.meaningEn||'')+'<br>'+esc(pm.meaningZh||'')+'</div>'+
-   (opts.online?'<div class="small-note">🌐 Online poem · saved on this device 已保存在本机</div>':'')+
+   (opts.online?'<div class="small-note">🌐 Online poem · '+narrationNote(pm)+'</div>':'')+
    '</div>'+
    pm.lines.map((l,i)=>'<button class="line-row" data-i="'+i+'"><div class="zh">'+esc(l.zh)+'</div>'+
      (settings.pinyin&&l.py?'<div class="py">'+esc(l.py)+'</div>':'')+
@@ -1017,8 +1134,7 @@ function renderPoemDetail(pm,opts){
    {focus:'#reciteBtn'});
   const lineItem=i=>opts.clipPrefix?clip(opts.clipPrefix+i+'.mp3'):sayZh(pm.lines[i].zh);
   document.querySelectorAll('.line-row').forEach(b=>b.onclick=()=>{
-    reciting=false;speak([lineItem(+b.dataset.i)]);
-    record('poem-'+pm.id,true)});
+    reciting=false;speak([lineItem(+b.dataset.i)])});
   function recite(){
     if(reciting){reciting=false;stopAudio();
       $('#reciteBtn').textContent='🔊 Recite 朗读全诗';return}
@@ -1034,7 +1150,7 @@ function renderPoemDetail(pm,opts){
       if(i>=items.length){reciting=false;
         document.querySelectorAll('.line-row').forEach(el=>el.classList.remove('reciting'));
         const b=$('#reciteBtn');if(b)b.textContent='🔊 Recite 朗读全诗';
-        record('poem-'+pm.id,true);addStars(1);markPlan('listen');
+        addStars(1);markPlan('listen');
         toast('Well recited! +1 ⭐ 朗读完成！');return}
       const it=items[i++];
       speak([it],()=>{if(reciting&&gen===screenGen)setTimeout(next,250)});
@@ -1074,11 +1190,11 @@ function renderWeak(){
   chrome('Weak Words','错词本','<div class="scroll">'+
    (weak.length?weak.map((x,i)=>'<button class="plan-step" data-i="'+i+'"><span class="ic">🎯</span>'+
      '<span class="tx">'+esc(x.label)+'</span><span class="tick">🔊</span></button>').join('')+
-     '<p class="small-note">Tap to hear and practise. 答对多了就会离开错词本。</p>'
+     '<p class="small-note">Tap to hear it. Answer it correctly in a game to clear it — tapping alone does not. 点一点听发音；在游戏里答对才会离开错词本，只点卡片不算。</p>'
     :'<div class="panel"><div style="font-size:11vh">🏆</div><div class="en">Nothing here yet — great job!<br>错词本是空的，太棒了！</div></div>')+
    '</div>');
   document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{
-    const x=weak[+b.dataset.i];speak([clip(x.clip)]);record(x.key,true)});
+    const x=weak[+b.dataset.i];speak([clip(x.clip)])});
 }
 
 function confirmDeleteBook(book,after){
@@ -1117,7 +1233,7 @@ function renderParents(){
    '<button class="card menu-card" id="soundBtn"><div class="emoji">🔊</div><div class="en">Sound test</div><div class="zh">声音测试</div></button>'+
    '<button class="card menu-card" id="backupBtn"><div class="emoji">💾</div><div class="en">Backup</div><div class="zh">导出/导入备份</div></button>'+
    (isNative()?'':'<button class="card menu-card" id="dlApkBtn"><div class="emoji">⬇️</div><div class="en">Download TV APK</div><div class="zh">下载电视版 APK</div></button>')+
-   '<button class="card menu-card" id="updateBtn"><div class="emoji">🔄</div><div class="en">Check for updates</div><div class="zh">检查更新 v1.7</div></button>'+
+   '<button class="card menu-card" id="updateBtn"><div class="emoji">🔄</div><div class="en">Check for updates</div><div class="zh">检查更新 v1.8</div></button>'+
    '</div>'+
    (mine.length?'<h2 style="font-size:3.2vh">My Books 我的绘本</h2>'+mine.map((b,i)=>
      '<div class="plan-step"><span class="ic">📕</span><span class="tx">'+esc(cleanTitle(b.title))+' · '+b.pages.length+' pages</span>'+
@@ -1146,7 +1262,7 @@ function renderParents(){
        {label:'Cancel 取消',cls:'grey',fn:closeDialog}]);
   });
 }
-const APP_VERSION_CODE=11, APP_VERSION='1.7';
+const APP_VERSION_CODE=12, APP_VERSION='1.8';
 let updateInfo=load('updateInfo',null);
 /* Race GitHub vs Gitee version.json; remember the winning source on
    the saved updateInfo so the banner downloads from it first. */
@@ -1226,7 +1342,8 @@ async function checkUpdate(){
     } else toast('You are on the latest v'+APP_VERSION+' 已是最新版');
   }catch(e){ toast('Could not check (offline?) 检查失败，可能没网'); }
 }
-window.LPC_UPDATE={fetchUpdateInfo,fetchOnlineJson,raceJson,validApkUrl,
+window.LPC_STATE={progress:()=>progress,settings:()=>settings};
+window.LPC_UPDATE={fetchUpdateInfo,fetchOnlineJson,raceJson,validApkUrl,cacheOnlineNarration,onlineNarrationTexts,narrationNote,
   updateApkUrl,updateApkUrls,startUpdateDownload,checkUpdate,
   UPDATE_URL,UPDATE_URL_GITEE,ONLINE_BASE,ONLINE_BASE_GITEE};
 function backupDialog(){
@@ -1281,6 +1398,7 @@ function doImport(){
 
 /* ---------- router ---------- */
 function render(name,arg,fromBack){
+  stopRecordingIfActive();
   clearNextCountdown();
   screenGen++;screen=name;curArg=arg;stopAudio();clearInterval(strokeTimer);
   const R={home:renderHome,plan:renderPlan,pinyinMenu:renderPinyinMenu,pyLearn:()=>renderPyLearn(arg),
