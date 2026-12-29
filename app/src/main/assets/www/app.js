@@ -1,5 +1,5 @@
 'use strict';
-/* Little Panda Chinese v1.6 — English-guided Chinese for overseas kids.
+/* Little Panda Chinese v1.7 — English-guided Chinese for overseas kids.
    Patterns (D-pad focus, safe margins, stars/plan/break) reused from
    Kids Learning Park; all content original/open-licensed (CREDITS.md). */
 const $=s=>document.querySelector(s);
@@ -726,14 +726,90 @@ function renderListening(){
 }
 
 
-/* ---------- online content catalog (GitHub repo, no APK update) ---------- */
+/* ---------- online content catalog + dual-source race (v1.7) ----------
+   GitHub is often unreachable in China, so the repo is mirrored on
+   Gitee (sddxac/little-panda-chinese, master). Update check and the
+   online catalog race GitHub vs Gitee simultaneously: fastest valid
+   response wins, one side failing/invalid just waits for the other,
+   an error is shown only when both fail. The APK then downloads from
+   the winning source first, falling back to the other mirror.
+   Gitee raw sends no CORS header, so in the TV app JSON is fetched
+   through the native bridge (host-whitelisted, redirects re-checked)
+   like Kids Learning Park; the web version uses fetch() (GitHub raw
+   allows CORS, Gitee simply loses the race there). */
 const ONLINE_BASE='https://raw.githubusercontent.com/sddxac/little-panda-chinese/main/';
+const ONLINE_BASE_GITEE='https://gitee.com/sddxac/little-panda-chinese/raw/master/';
+const UPDATE_URL=ONLINE_BASE+'releases/version.json';
+const UPDATE_URL_GITEE=ONLINE_BASE_GITEE+'releases/version.json';
+const DOWNLOAD_URL='https://github.com/sddxac/little-panda-chinese/releases/latest/download/little-panda-chinese.apk';
+const UPDATE_APK_URL_PREFIX='https://github.com/sddxac/little-panda-chinese/releases/download/';
+const UPDATE_APK_URL_PREFIX_GITEE='https://gitee.com/sddxac/little-panda-chinese/releases/download/';
 async function fetchJsonTimeout(url,ms){
   const ctl=(typeof AbortController!=='undefined')?new AbortController():null;
   const t=ctl?setTimeout(()=>ctl.abort(),ms||8000):null;
   try{const r=await fetch(url,{cache:'no-store',signal:ctl?ctl.signal:undefined});
     if(!r.ok)throw new Error(r.status);return await r.json()}
   finally{if(t)clearTimeout(t)}
+}
+let nativeCbSeq=0;const nativeCbMap={};
+window.__nativeCb=function(id,payload){
+  const fn=nativeCbMap[id];delete nativeCbMap[id];if(fn)fn(payload)};
+function nativeFetchJson(url,ms){
+  if(isNative()&&AndroidBridge.fetchText){
+    return new Promise((resolve,reject)=>{
+      const id='cb'+(++nativeCbSeq);
+      const t=setTimeout(()=>{if(nativeCbMap[id]){delete nativeCbMap[id];
+        reject(new Error('timeout'))}},ms||15000);
+      nativeCbMap[id]=payload=>{clearTimeout(t);
+        try{const j=JSON.parse(payload);
+          if(j&&j.error&&Object.keys(j).length===1)reject(new Error(j.error));
+          else resolve(j)}
+        catch(e){reject(e)}};
+      try{AndroidBridge.fetchText(url,id)}catch(e){clearTimeout(t);reject(e)}
+    });
+  }
+  return fetchJsonTimeout(url,ms);
+}
+/* Race [{url,source}] simultaneously; fastest response passing
+   validate() wins; rejects only when every source fails/invalid. */
+function raceJson(sources,validate,ms){
+  return new Promise((resolve,reject)=>{
+    let settled=false,failed=0;
+    const fail=()=>{if(!settled&&++failed>=sources.length)
+      reject(new Error('all sources failed'))};
+    sources.forEach(({url,source})=>{
+      nativeFetchJson(url,ms).then(data=>{
+        if(settled)return;
+        if(validate&&!validate(data)){fail();return}
+        settled=true;resolve({data:data,source:source});
+      }).catch(fail);
+    });
+  });
+}
+function fetchOnlineJson(path,ms,validate){
+  return raceJson([{url:ONLINE_BASE+path,source:'github'},
+                   {url:ONLINE_BASE_GITEE+path,source:'gitee'}],validate,ms);
+}
+/* Only this repo's release-download prefixes are trusted for APKs. */
+function validApkUrl(url,prefix){
+  return typeof url==='string'&&url.indexOf(prefix)===0&&
+    /^[A-Za-z0-9._\/-]+\.apk$/.test(url.slice(prefix.length));
+}
+function updateApkUrl(remote,source){
+  if(source==='gitee'&&remote&&validApkUrl(remote.apkUrlGitee,UPDATE_APK_URL_PREFIX_GITEE))
+    return remote.apkUrlGitee;
+  if(remote&&validApkUrl(remote.apkUrl,UPDATE_APK_URL_PREFIX))
+    return remote.apkUrl;
+  if(remote&&validApkUrl(remote.apkUrlGitee,UPDATE_APK_URL_PREFIX_GITEE))
+    return remote.apkUrlGitee;
+  return DOWNLOAD_URL;
+}
+/* Ordered download candidates: winning source first, other as fallback. */
+function updateApkUrls(remote,source){
+  const urls=[updateApkUrl(remote,source)];
+  const other=updateApkUrl(remote,source==='gitee'?'github':'gitee');
+  if(other&&urls.indexOf(other)<0)urls.push(other);
+  return urls;
 }
 function onlineSaved(){return load('onlineSaved',{})}
 const ONLINE_CATS=[['all','🌈 All 全部'],['animals','🐼 Animals 动物'],['daily','🏠 Daily 日常'],['festival','🧧 Festival 节日'],['nature','🌿 Nature 自然'],['family','👨‍👩‍👧 Family 家庭']];
@@ -783,8 +859,9 @@ async function fillOnline(type,sel){
   const cached=load('onlineCatalog',null);
   if(cached&&cached.items)renderItems(cached.items,'');
   try{
-    const cat=await fetchJsonTimeout(ONLINE_BASE+'content/catalog.json',8000);
-    if(cat&&Array.isArray(cat.items)){save('onlineCatalog',cat);renderItems(cat.items,'')}
+    const got=await fetchOnlineJson('content/catalog.json',8000,
+      c=>c&&Array.isArray(c.items));
+    save('onlineCatalog',got.data);renderItems(got.data.items,'')
   }catch(e){
     const saved=onlineSaved();
     const savedItems=Object.values(saved).filter(d=>d.type===type)
@@ -806,8 +883,8 @@ async function openOnlineItem(item,listMeta){
     toast('Bad content link · 内容链接不对');return}
   toast('Downloading… 下载中…');
   try{
-    const doc=await fetchJsonTimeout(ONLINE_BASE+item.url,10000);
-    if(!doc||doc.id!==item.id||!(doc.pages||doc.lines))throw new Error('bad doc');
+    const doc=(await fetchOnlineJson(item.url,10000,
+      d=>d&&d.id===item.id&&(d.pages||d.lines))).data;
     const all=onlineSaved();all[doc.id]=doc;save('onlineSaved',all);
     toast('Saved on this device ✅ 已保存到本机');
     if(doc.type==='story')go('onlineReader',{doc:doc,list:listMeta});
@@ -822,8 +899,8 @@ async function openOnlineDoc(meta,list,isCancelled){
     return}
   if(!/^content\/(stories|rhymes|poems)\/[a-z0-9-]+\.json$/.test(meta.url||''))
     throw new Error('bad url');
-  const doc=await fetchJsonTimeout(ONLINE_BASE+meta.url,10000);
-  if(!doc||doc.id!==meta.id||!doc.pages)throw new Error('bad doc');
+  const doc=(await fetchOnlineJson(meta.url,10000,
+    d=>d&&d.id===meta.id&&d.pages)).data;
   const all=onlineSaved();all[doc.id]=doc;save('onlineSaved',all);
   if(!isCancelled())render('onlineReader',{doc:doc,list:list,auto:true});
 }
@@ -1040,7 +1117,7 @@ function renderParents(){
    '<button class="card menu-card" id="soundBtn"><div class="emoji">🔊</div><div class="en">Sound test</div><div class="zh">声音测试</div></button>'+
    '<button class="card menu-card" id="backupBtn"><div class="emoji">💾</div><div class="en">Backup</div><div class="zh">导出/导入备份</div></button>'+
    (isNative()?'':'<button class="card menu-card" id="dlApkBtn"><div class="emoji">⬇️</div><div class="en">Download TV APK</div><div class="zh">下载电视版 APK</div></button>')+
-   '<button class="card menu-card" id="updateBtn"><div class="emoji">🔄</div><div class="en">Check for updates</div><div class="zh">检查更新 v1.6</div></button>'+
+   '<button class="card menu-card" id="updateBtn"><div class="emoji">🔄</div><div class="en">Check for updates</div><div class="zh">检查更新 v1.7</div></button>'+
    '</div>'+
    (mine.length?'<h2 style="font-size:3.2vh">My Books 我的绘本</h2>'+mine.map((b,i)=>
      '<div class="plan-step"><span class="ic">📕</span><span class="tx">'+esc(cleanTitle(b.title))+' · '+b.pages.length+' pages</span>'+
@@ -1069,14 +1146,17 @@ function renderParents(){
        {label:'Cancel 取消',cls:'grey',fn:closeDialog}]);
   });
 }
-const APP_VERSION_CODE=10, APP_VERSION='1.6';
-const UPDATE_URL='https://raw.githubusercontent.com/sddxac/little-panda-chinese/main/releases/version.json';
-const DOWNLOAD_URL='https://github.com/sddxac/little-panda-chinese/releases/latest/download/little-panda-chinese.apk';
+const APP_VERSION_CODE=11, APP_VERSION='1.7';
 let updateInfo=load('updateInfo',null);
+/* Race GitHub vs Gitee version.json; remember the winning source on
+   the saved updateInfo so the banner downloads from it first. */
 async function fetchUpdateInfo(){
-  const r=await fetch(UPDATE_URL,{cache:'no-store'});
-  if(!r.ok) throw new Error(r.status);
-  return r.json();
+  const got=await raceJson(
+    [{url:UPDATE_URL,source:'github'},{url:UPDATE_URL_GITEE,source:'gitee'}],
+    v=>v&&typeof v.versionCode==='number'&&
+       /^[A-Za-z0-9._-]+\.apk$/.test(String(v.apkFile||'')),15000);
+  got.data.source=got.source;
+  return got.data;
 }
 function showUpdateBanner(){
   const el=$('#updateBanner');if(!el)return;
@@ -1106,18 +1186,33 @@ function startUpdateDownload(v){
    [{label:'✖ Cancel 取消',cls:'grey',fn:cancelUpd}],{onCancel:cancelUpd});
   window.__updateProgress=pct=>{const el=$('#updStage');
     if(el)el.textContent='Downloading… '+pct+'% · 正在下载 '+pct+'%'};
-  window.__updateDone=(ok,err)=>{closeDialog(true);
-    if(ok)toast('Downloaded — please confirm install · 下载完成，请确认安装');
-    else if(err==='cancelled')toast('Cancelled 已取消');
-    else if(err==='install-not-allowed'){
-      dialog('Allow installs 允许安装',
-       '<p>Please allow Little Panda Chinese to install apps, then tap Update again.<br>'+
-       '请允许小熊猫学中文安装应用，然后再点更新。</p>',
-       [{label:'Open settings 打开设置',fn:()=>{closeDialog();AndroidBridge.openInstallSettings()}},
-        {label:'Later 稍后',cls:'grey',fn:closeDialog}]);
-    }
-    else toast('Download failed 下载失败: '+err)};
-  AndroidBridge.downloadUpdate(v.apkUrl||DOWNLOAD_URL,v.apkSize||0);
+  /* Winning source first; on failure fall back to the other mirror,
+     error only after every candidate fails. */
+  const apkUrls=updateApkUrls(v,v.source);let urlIdx=0,retries=0;
+  const attempt=()=>{
+    window.__updateDone=(ok,err)=>{
+      if(ok){closeDialog(true);
+        toast('Downloaded — please confirm install · 下载完成，请确认安装')}
+      else if(err==='cancelled'){closeDialog(true);toast('Cancelled 已取消')}
+      else if(err==='install-not-allowed'){closeDialog(true);
+        dialog('Allow installs 允许安装',
+         '<p>Please allow Little Panda Chinese to install apps, then tap Update again.<br>'+
+         '请允许小熊猫学中文安装应用，然后再点更新。</p>',
+         [{label:'Open settings 打开设置',fn:()=>{closeDialog();AndroidBridge.openInstallSettings()}},
+          {label:'Later 稍后',cls:'grey',fn:closeDialog}]);
+      }
+      else if(err==='already-running'&&retries<40){
+        retries++;setTimeout(attempt,500)}
+      else if(urlIdx+1<apkUrls.length){
+        urlIdx++;retries=0;
+        const el=$('#updStage');
+        if(el)el.textContent='Trying the other download source… 换一个下载源…';
+        attempt();
+      }
+      else{closeDialog(true);toast('Download failed 下载失败: '+err)}};
+    AndroidBridge.downloadUpdate(apkUrls[urlIdx],v.apkSize||0);
+  };
+  attempt();
 }
 async function checkUpdate(){
   toast('Checking… 检查中…');
@@ -1131,6 +1226,9 @@ async function checkUpdate(){
     } else toast('You are on the latest v'+APP_VERSION+' 已是最新版');
   }catch(e){ toast('Could not check (offline?) 检查失败，可能没网'); }
 }
+window.LPC_UPDATE={fetchUpdateInfo,fetchOnlineJson,raceJson,validApkUrl,
+  updateApkUrl,updateApkUrls,startUpdateDownload,checkUpdate,
+  UPDATE_URL,UPDATE_URL_GITEE,ONLINE_BASE,ONLINE_BASE_GITEE};
 function backupDialog(){
   const data=JSON.stringify({stars,progress,settings,planDone,myBooksWeb});
   dialog('Backup 备份','<p>Copy this text somewhere safe, or paste a backup to restore.<br>复制保存，或粘贴备份恢复。</p>'+
