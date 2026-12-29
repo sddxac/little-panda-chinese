@@ -39,6 +39,15 @@ phone landscape) plus a web version from the same code.
   Parents-area toggle, default on)
 - 🔄 Silent once-a-day update check with home banner + in-app download
   (TV app); web version has a Download TV APK button
+- 🧒 v1.9: Azure child voice — all 671 bundled clips re-recorded with
+  synthetic (AI-generated) child voices (zh-CN-XiaoyouNeural /
+  en-GB-MaisieNeural, Azure S0 paid tier, disclosed in CREDITS.md);
+  496 online narration clips in `content/audio/` (60 stories + 24
+  rhymes + 8 poems incl. titles, deterministic `<id>-<n>.mp3` paths in
+  catalog/item JSON + `content/audio/manifest.json`). Downloading or
+  reading an online item races GitHub raw vs Gitee raw for its clips
+  and caches them offline (TV app persistent storage, web Cache
+  Storage); online TTS is only a fallback for missing clips/imports.
 - 🐼 v1.8: review fixes — quiz press-lock (no double scoring), character
   games only use unlocked levels with no same-sound/same-picture
   dual-correct options, progress counts quiz answers only (tapping a
@@ -52,7 +61,7 @@ phone landscape) plus a web version from the same code.
   other mirror. 国内镜像：检查更新与在线书库自动竞速 GitHub / Gitee，
   用最快的，下载失败自动换另一个。
   - GitHub APK: https://github.com/sddxac/little-panda-chinese/releases/latest/download/little-panda-chinese.apk
-  - Gitee APK: https://gitee.com/sddxac/little-panda-chinese/releases/download/v1.8/little-panda-chinese.apk
+  - Gitee APK: https://gitee.com/sddxac/little-panda-chinese/releases/download/v1.9/little-panda-chinese.apk
   - Gitee repo: https://gitee.com/sddxac/little-panda-chinese
 
 No ads, no account. Progress and imported books stay on the device and
@@ -62,7 +71,7 @@ survive app updates. 无广告、无账号，进度与导入绘本只存本机�
 Hand-rolled build (aapt2 + javac + d8 + zipalign + apksigner, no Gradle):
 `./build.sh` (needs JDK 17 + Android SDK 34 in `toolchain/`, or a sibling
 `../kids-tv-learning/toolchain`). Web version: `./web-build.sh` → `docs/`.
-Tests: `npm test` (or `node tests/dom-test.js`); version check: `node tools/check-version.js`. Audio: `python3 tools/gen-audio.py`.
+Tests: `npm test` (or `node tests/dom-test.js`); version check: `node tools/check-version.js`. Audio: `python3 tools/gen-audio.py` (Azure S0 child voices, hash-cached/incremental; `--probe`/`--dry-run` first).
 
 Package `com.littlepanda.chinese`, minSdk 24, targetSdk 34.
 See CREDITS.md for content/licence attribution.
