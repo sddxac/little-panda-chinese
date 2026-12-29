@@ -39,6 +39,13 @@ phone landscape) plus a web version from the same code.
   Parents-area toggle, default on)
 - 🔄 Silent once-a-day update check with home banner + in-app download
   (TV app); web version has a Download TV APK button
+- 🇨🇳 v1.7: Gitee China mirror — update check and online catalog race
+  GitHub vs Gitee and use the fastest; APK download falls back to the
+  other mirror. 国内镜像：检查更新与在线书库自动竞速 GitHub / Gitee，
+  用最快的，下载失败自动换另一个。
+  - GitHub APK: https://github.com/sddxac/little-panda-chinese/releases/latest/download/little-panda-chinese.apk
+  - Gitee APK: https://gitee.com/sddxac/little-panda-chinese/releases/download/v1.7/little-panda-chinese.apk
+  - Gitee repo: https://gitee.com/sddxac/little-panda-chinese
 
 No ads, no account. Progress and imported books stay on the device and
 survive app updates. 无广告、无账号，进度与导入绘本只存本机，更新不丢。
