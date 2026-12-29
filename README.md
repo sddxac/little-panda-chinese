@@ -39,12 +39,20 @@ phone landscape) plus a web version from the same code.
   Parents-area toggle, default on)
 - 🔄 Silent once-a-day update check with home banner + in-app download
   (TV app); web version has a Download TV APK button
+- 🐼 v1.8: review fixes — quiz press-lock (no double scoring), character
+  games only use unlocked levels with no same-sound/same-picture
+  dual-correct options, progress counts quiz answers only (tapping a
+  card to hear it no longer marks it correct), recording stops on every
+  screen change, and downloading an online story/rhyme/poem also
+  downloads its narration for offline listening in the TV app (web
+  narration may still need the internet). CI runs the DOM tests +
+  version-consistency check on every push.
 - 🇨🇳 v1.7: Gitee China mirror — update check and online catalog race
   GitHub vs Gitee and use the fastest; APK download falls back to the
   other mirror. 国内镜像：检查更新与在线书库自动竞速 GitHub / Gitee，
   用最快的，下载失败自动换另一个。
   - GitHub APK: https://github.com/sddxac/little-panda-chinese/releases/latest/download/little-panda-chinese.apk
-  - Gitee APK: https://gitee.com/sddxac/little-panda-chinese/releases/download/v1.7/little-panda-chinese.apk
+  - Gitee APK: https://gitee.com/sddxac/little-panda-chinese/releases/download/v1.8/little-panda-chinese.apk
   - Gitee repo: https://gitee.com/sddxac/little-panda-chinese
 
 No ads, no account. Progress and imported books stay on the device and
@@ -54,7 +62,7 @@ survive app updates. 无广告、无账号，进度与导入绘本只存本机�
 Hand-rolled build (aapt2 + javac + d8 + zipalign + apksigner, no Gradle):
 `./build.sh` (needs JDK 17 + Android SDK 34 in `toolchain/`, or a sibling
 `../kids-tv-learning/toolchain`). Web version: `./web-build.sh` → `docs/`.
-Tests: `node tests/dom-test.js`. Audio: `python3 tools/gen-audio.py`.
+Tests: `npm test` (or `node tests/dom-test.js`); version check: `node tools/check-version.js`. Audio: `python3 tools/gen-audio.py`.
 
 Package `com.littlepanda.chinese`, minSdk 24, targetSdk 34.
 See CREDITS.md for content/licence attribution.
