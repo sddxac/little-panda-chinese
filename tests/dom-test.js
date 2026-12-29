@@ -1,6 +1,8 @@
 'use strict';
 const fs = require('fs'), path = require('path');
-const { JSDOM } = require('/home/hatch/workspace/kids-tv-learning/node_modules/jsdom');
+let JSDOM;
+try { ({ JSDOM } = require('jsdom')); }
+catch (e) { ({ JSDOM } = require('/home/hatch/workspace/kids-tv-learning/node_modules/jsdom')); }
 const WWW = path.join(__dirname, '..', 'app/src/main/assets/www');
 let pass = 0, fail = 0;
 function ok(cond, name) { if (cond) { pass++; } else { fail++; console.log('FAIL:', name); } }
@@ -414,7 +416,7 @@ const m = text().match(/What is (\d+) × (\d+)/);
 const ans = String(+m[1] * +m[2]);
 Array.from(doc.querySelectorAll('[data-v]')).find(b => b.dataset.v === ans).click();
 ok(text().includes('Import a book'), 'parents unlocked');
-ok(text().includes('检查更新 v1.7'), 'parents update card shows v1.7');
+ok(text().includes('检查更新 v1.8'), 'parents update card shows v1.8');
 ok(text().includes('Auto next book: On') && text().includes('读完自动下一本：开'), 'parent auto-next toggle default ON');
 ok(text().includes('Make Me a Hanzi'), 'credits shown');
 ok(!!doc.querySelector('#dlApkBtn'), 'web APK download button in parents');
@@ -424,7 +426,7 @@ click('#updateBtn');
 const appSrc = fs.readFileSync(path.join(WWW, 'app.js'), 'utf8');
 ok(appSrc.includes('silentUpdateCheck') && appSrc.includes('lastUpdateCheck'), 'silent once/day update check');
 ok(appSrc.includes('bannerUpdateBtn') && appSrc.includes('updateDismissed'), 'dismissible update banner');
-ok(appSrc.includes('APP_VERSION_CODE=11') && appSrc.includes("APP_VERSION='1.7'"), 'version 1.7 code 11');
+ok(appSrc.includes('APP_VERSION_CODE=12') && appSrc.includes("APP_VERSION='1.8'"), 'version 1.8 code 12');
 ok(appSrc.includes("onlineStoriesBtn').onclick=()=>go('books')") &&
    appSrc.includes("onlineRhymesBtn').onclick=()=>go('songs')"), 'online banner wired to existing screens');
 ok(appSrc.includes('online-pill') && appSrc.includes('ONLINE 在线'), 'online pill in card template');
@@ -434,7 +436,7 @@ ok(!appSrc.includes('bestScore'), 'old geometric focus scorer removed');
 ok(appSrc.includes('homeUpdateBtn') && appSrc.includes("hu.onclick=checkUpdate"), 'home check-update button wired');
 ok(appSrc.includes('releases/latest/download/little-panda-chinese.apk'), 'stable APK download link');
 const manifest = fs.readFileSync(path.join(__dirname, '..', 'app/src/main/AndroidManifest.xml'), 'utf8');
-ok(manifest.includes('versionCode="11"') && manifest.includes('versionName="1.7"'), 'manifest v1.7');
+ok(manifest.includes('versionCode="12"') && manifest.includes('versionName="1.8"'), 'manifest v1.8');
 // height budgets + safe margins + focus visibility (static CSS contract)
 const css = html;
 ok(css.includes('padding:4.5vh 4vw'), 'safe margins unchanged 4.5vh/4vw');
@@ -1016,7 +1018,168 @@ async function v17Tests() {
 }
 
 
-v14Tests().then(v15Tests).then(v16Tests).then(v17Tests).then(() => {
+
+// ---------- v1.8 review fixes ----------
+async function v18Tests() {
+  const appSrc18 = fs.readFileSync(path.join(WWW, 'app.js'), 'utf8');
+  const java18 = fs.readFileSync(path.join(__dirname, '..',
+    'app/src/main/java/com/littlepanda/chinese/MainActivity.java'), 'utf8');
+  // 3. progress counts quiz answers only: exactly one record() call site
+  ok((appSrc18.match(/record\(/g) || []).length === 2,
+     'v1.8 record() only defined + called from quiz');
+  const progBefore = JSON.stringify(w.LPC_STATE.progress());
+  w.eval("render('pyLearn','initials')"); doc.querySelector('[data-i="0"]').click();
+  w.eval("render('charDetail',0)"); click('#hearBtn');
+  w.eval("render('scene',0)"); doc.querySelector('.line-row').click();
+  ok(JSON.stringify(w.LPC_STATE.progress()) === progBefore,
+     'v1.8 tapping pinyin/char/scene cards does not mark progress');
+  w.LPC_STATE.progress()['char-0'] = { r: 0, w: 3 }; w.eval("render('weak')");
+  const weakBefore = JSON.stringify(w.LPC_STATE.progress()['char-0']);
+  if (doc.querySelector('[data-i]')) doc.querySelector('[data-i]').click();
+  ok(JSON.stringify(w.LPC_STATE.progress()['char-0']) === weakBefore,
+     'v1.8 tapping a weak word does not clear it');
+  delete w.LPC_STATE.progress()['char-0'];
+
+  // 2. games level-filtered + no dual-correct options
+  const lvlOf = ch => w.eval('window.DATA.chars.find(c=>c.c===' + JSON.stringify(ch) + ').level');
+  const pyOf = ch => w.eval('window.DATA.chars.find(c=>c.c===' + JSON.stringify(ch) + ').py');
+  w.LPC_STATE.settings().charLevel = 1;
+  let allL1 = true, pyUnique = true, picClean = true;
+  for (let i = 0; i < 25; i++) {
+    w.eval("render('quiz','charListen')");
+    const chars = Array.from(doc.querySelectorAll('.opt .big')).map(e => e.textContent);
+    if (!chars.every(c => lvlOf(c) === 1)) allL1 = false;
+    if (new Set(chars.map(pyOf)).size !== chars.length) pyUnique = false;
+    w.eval("render('quiz','charPicture')");
+    const pchars = Array.from(doc.querySelectorAll('.opt .big')).map(e => e.textContent);
+    if (!pchars.every(c => lvlOf(c) === 1)) allL1 = false;
+    if (new Set(pchars.map(pyOf)).size !== pchars.length) picClean = false;
+  }
+  ok(allL1, 'v1.8 character games only use unlocked Level 1');
+  ok(pyUnique, 'v1.8 listening options never share a sound (no 木/目)');
+  ok(picClean, 'v1.8 picture options never share pinyin/picture');
+  w.LPC_STATE.settings().charLevel = 6;
+  let dualFree = true;
+  for (let i = 0; i < 40; i++) {
+    w.eval("render('quiz','charListen')");
+    const chars = Array.from(doc.querySelectorAll('.opt .big')).map(e => e.textContent);
+    if (chars.includes('他') && chars.includes('她')) dualFree = false;
+    if (chars.includes('木') && chars.includes('目')) dualFree = false;
+    if (new Set(chars.map(pyOf)).size !== chars.length) dualFree = false;
+  }
+  ok(dualFree, 'v1.8 level 6 listening never offers 他+她 or 木+目 together');
+  ok(appSrc18.includes('charUnlockedLevel') && appSrc18.includes('PIC_SKIP'),
+     'v1.8 level filter + picture-skip set present');
+
+  // 1. quiz press lock: repeat right/wrong/replay after correct = one record
+  w.LPC_STATE.settings().charLevel = 1; w.eval("render('quiz','charListen')");
+  const total = () => Object.values(w.LPC_STATE.progress()).reduce((a, p) => a + p.r + p.w, 0);
+  const t0 = total();
+  let rightBtn = null;
+  for (let i = 0; i < 4 && !rightBtn; i++) {
+    const opts = Array.from(doc.querySelectorAll('.opt')).filter(o => !o.disabled);
+    if (!opts.length) break;
+    opts[0].click();
+    rightBtn = doc.querySelector('.opt.right');
+  }
+  ok(!!rightBtn, 'v1.8 quiz correct answer found');
+  const fbAfterRight = doc.querySelector('#fb').textContent;
+  rightBtn.click(); rightBtn.click();
+  Array.from(doc.querySelectorAll('.opt')).forEach(o => o.click());
+  click('#replayBtn');
+  ok(total() === t0 + 1, 'v1.8 repeat presses record exactly once');
+  ok(doc.querySelector('#fb').textContent === fbAfterRight &&
+     fbAfterRight.includes('Yes'), 'v1.8 wrong press after right cannot flip feedback');
+  ok(Array.from(doc.querySelectorAll('.opt')).every(o => o.disabled),
+     'v1.8 all options lock after correct answer');
+  ok(appSrc18.includes('score<rounds.length'), 'v1.8 score capped at rounds');
+
+  // 4. recording stops on screen change + dialog
+  let mrState = 'inactive';
+  w.MediaRecorder = class {
+    constructor() { this.state = 'inactive'; this.mimeType = 'audio/webm'; }
+    start() { this.state = 'recording'; mrState = 'recording'; }
+    stop() { this.state = 'inactive'; mrState = 'inactive'; if (this.onstop) this.onstop(); }
+  };
+  Object.defineProperty(w.navigator, 'mediaDevices', { configurable: true,
+    value: { getUserMedia: async () => ({ getTracks: () => [{ stop() {} }] }) } });
+  w.eval("navStack=[];render('scene',0)");
+  click('#recBtn'); await sleep(30);
+  ok(mrState === 'recording', 'v1.8 recording starts on scene');
+  w.eval("render('home')");
+  ok(mrState === 'inactive', 'v1.8 recording stops on screen change');
+  w.eval("render('scene',0)"); click('#recBtn'); await sleep(30);
+  ok(mrState === 'recording', 'v1.8 recording restarts');
+  key('Escape');
+  ok(mrState === 'inactive', 'v1.8 recording stops on Back');
+  w.eval("render('poem',0)"); click('#recBtn'); await sleep(30);
+  w.eval("dialog('Test','<p>x</p>',[{label:'OK',fn:closeDialog}])");
+  ok(mrState === 'inactive', 'v1.8 recording stops when a dialog opens');
+  w.eval('closeDialog(true)');
+  ok(java18.includes('onPause') && java18.includes('recording = false'),
+     'v1.8 native recording stops onPause');
+
+  // 7. online narration cached on download (web Cache Storage path)
+  const added = [];
+  w.caches = { open: async () => ({ match: async () => null,
+    add: async url => { added.push(url); } }) };
+  const storyDoc = { id: 'v18-story', type: 'story', titleEn: 'T', titleZh: '题',
+    pages: [{ zh: '小猫来了。' }, { zh: '小狗也来了。' }] };
+  w.eval("save('onlineSaved',Object.assign(onlineSaved(),{'v18-story':" +
+    JSON.stringify(storyDoc) + '}))');
+  const cachedN = await w.LPC_UPDATE.cacheOnlineNarration(storyDoc);
+  ok(cachedN === 2 && added.length === 2 &&
+     added.every(u => u.includes('translate_tts')),
+     'v1.8 web download caches narration audio per page');
+  ok(storyDoc.narrationCached === true &&
+     w.eval("onlineSaved()['v18-story'].narrationCached") === true,
+     'v1.8 narrationCached flag saved');
+  ok(w.LPC_UPDATE.narrationNote(storyDoc).includes('offline'),
+     'v1.8 cached narration labelled offline');
+  w.caches = { open: async () => ({ match: async () => null,
+    add: async () => { throw new Error('CORS'); } }) };
+  const failDoc = { id: 'v18-fail', type: 'rhyme', titleEn: 'T', titleZh: '题',
+    lines: [{ zh: '一二三。' }] };
+  const failN = await w.LPC_UPDATE.cacheOnlineNarration(failDoc);
+  ok(failN === 0 && !failDoc.narrationCached &&
+     w.LPC_UPDATE.narrationNote(failDoc).includes('may need internet'),
+     'v1.8 uncached web narration honestly labelled needs internet');
+  delete w.caches;
+  // native bridge path incl. poem title line
+  const nativeTexts = [];
+  w.AndroidBridge = { isNative: () => true, stopAudio: () => {},
+    cacheTts: (text, lang, id) => { nativeTexts.push(text);
+      setTimeout(() => w.__nativeCb(id, '{"ok":true}'), 1); } };
+  const poemDoc = { id: 'v18-poem', type: 'poem', titleZh: '静夜思', poet: '李白',
+    lines: [{ zh: '床前明月光' }, { zh: '疑是地上霜' }] };
+  const poemN = await w.LPC_UPDATE.cacheOnlineNarration(poemDoc);
+  ok(poemN === 3 && nativeTexts[0].includes('静夜思') &&
+     nativeTexts[0].includes('李白'),
+     'v1.8 native download caches poem title + lines');
+  delete w.AndroidBridge;
+  ok(java18.includes('cacheTts') && java18.includes('getFilesDir(), "tts"') &&
+     java18.includes('SHA-256'),
+     'v1.8 native TTS cache is persistent files/tts with SHA-256 names');
+
+  // 5/6. version.json sync + CI workflow
+  const vj = JSON.parse(fs.readFileSync(path.join(__dirname, '..',
+    'releases/version.json'), 'utf8'));
+  ok(vj.versionCode === 12 && vj.versionName === '1.8' &&
+     vj.apkUrl.includes('/v1.8/') && vj.apkUrlGitee.includes('/v1.8/') &&
+     Number.isInteger(vj.apkSize) && vj.apkSize > 1000000,
+     'v1.8 version.json synced with apkSize');
+  const ci = fs.readFileSync(path.join(__dirname, '..',
+    '.github/workflows/ci.yml'), 'utf8');
+  ok(ci.includes('npm test') && ci.includes('actions/checkout'),
+     'v1.8 CI workflow runs tests');
+  const credits = fs.readFileSync(path.join(__dirname, '..', 'CREDITS.md'), 'utf8');
+  ok(credits.includes('cached in persistent app storage') &&
+     credits.includes('may\n  still need an internet'),
+     'v1.8 CREDITS honest about online narration offline limits');
+  w.eval("navStack=[];render('home')");
+}
+
+v14Tests().then(v15Tests).then(v16Tests).then(v17Tests).then(v18Tests).then(() => {
   console.log(`\n${pass} passed, ${fail} failed`);
   console.log(fail === 0 ? 'ALL PASS' : 'FAILURES PRESENT');
   process.exit(fail ? 1 : 0);
