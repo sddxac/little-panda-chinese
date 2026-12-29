@@ -50,6 +50,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
+import java.security.MessageDigest;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLEncoder;
@@ -67,6 +68,7 @@ public class MainActivity extends Activity {
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private MediaPlayer player;
     private MediaRecorder recorder;
+    private volatile boolean recording = false;
     private File recFile;
     private volatile int audioGen = 0;
     private static final int REQ_IMPORT = 41;
@@ -171,7 +173,7 @@ public class MainActivity extends Activity {
 
     public class Bridge {
         @JavascriptInterface public boolean isNative() { return true; }
-        @JavascriptInterface public String version() { return "1.7"; }
+        @JavascriptInterface public String version() { return "1.8"; }
 
         @JavascriptInterface public void playClip(String path, float rate) {
             ui.post(() -> {
@@ -192,26 +194,70 @@ public class MainActivity extends Activity {
             });
         }
 
-        /** Online TTS fallback (unofficial Google endpoint, cached). */
+        /** Online TTS fallback (unofficial Google endpoint). Audio is
+         *  cached in persistent app storage (files/tts, SHA-256 name),
+         *  so downloaded online stories/rhymes/poems keep their
+         *  narration offline; cacheTts() pre-downloads it at download
+         *  time instead of only on first play (v1.8). */
+        private File ttsFile(String text, String lang) throws Exception {
+            File dir = new File(getFilesDir(), "tts"); dir.mkdirs();
+            byte[] d = MessageDigest.getInstance("SHA-256")
+                    .digest((lang + "\n" + text).getBytes(StandardCharsets.UTF_8));
+            StringBuilder hex = new StringBuilder();
+            for (byte b : d) hex.append(String.format(Locale.US, "%02x", b));
+            return new File(dir, hex + ".mp3");
+        }
+        private File downloadTts(String text, String lang) throws Exception {
+            File f = ttsFile(text, lang);
+            if (f.exists() && f.length() > 1000) return f;
+            File legacy = new File(new File(getCacheDir(), "tts"),
+                    Math.abs((text + lang).hashCode()) + ".mp3");
+            if (legacy.exists() && legacy.length() > 1000) {
+                try (InputStream in = new FileInputStream(legacy);
+                     FileOutputStream out = new FileOutputStream(f)) {
+                    byte[] buf = new byte[8192]; int n;
+                    while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                }
+                if (f.length() > 1000) return f;
+            }
+            String tl = "zh".equals(lang) ? "zh-CN" : "en-GB";
+            String q = text.length() > 180 ? text.substring(0, 180) : text;
+            String url = "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=" + tl
+                    + "&q=" + URLEncoder.encode(q, "UTF-8");
+            HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+            c.setRequestProperty("User-Agent", "Mozilla/5.0");
+            c.setConnectTimeout(8000); c.setReadTimeout(10000);
+            int code = c.getResponseCode();
+            if (code < 200 || code >= 300) throw new Exception("HTTP " + code);
+            File tmp = new File(f.getParentFile(), f.getName() + ".tmp");
+            try (InputStream in = c.getInputStream();
+                 FileOutputStream out = new FileOutputStream(tmp)) {
+                byte[] buf = new byte[8192]; int n;
+                while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            }
+            if (tmp.length() <= 1000 || !tmp.renameTo(f)) {
+                tmp.delete(); throw new Exception("tts-too-small");
+            }
+            return f;
+        }
         @JavascriptInterface public void speakOnline(final String text, final String lang, final float rate) {
             io.execute(() -> {
                 try {
-                    File dir = new File(getCacheDir(), "tts"); dir.mkdirs();
-                    File f = new File(dir, Math.abs((text + lang).hashCode()) + ".mp3");
-                    if (!f.exists() || f.length() < 1000) {
-                        String tl = "zh".equals(lang) ? "zh-CN" : "en-GB";
-                        String url = "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=" + tl
-                                + "&q=" + URLEncoder.encode(text, "UTF-8");
-                        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
-                        c.setRequestProperty("User-Agent", "Mozilla/5.0");
-                        c.setConnectTimeout(10000); c.setReadTimeout(15000);
-                        try (InputStream in = c.getInputStream(); FileOutputStream out = new FileOutputStream(f)) {
-                            byte[] buf = new byte[8192]; int n;
-                            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
-                        }
-                    }
+                    File f = downloadTts(text, lang == null ? "zh" : lang);
                     ui.post(() -> playFile(f, rate));
                 } catch (Exception e) { js("window.__clipDone && window.__clipDone(false)"); }
+            });
+        }
+        /** Pre-cache one narration line; replies via __nativeCb. */
+        @JavascriptInterface public void cacheTts(final String text, final String lang,
+                                                 final String callbackId) {
+            io.execute(() -> {
+                try {
+                    downloadTts(text, lang == null ? "zh" : lang);
+                    sendCallback(callbackId, "{\"ok\":true}");
+                } catch (Exception e) {
+                    sendCallback(callbackId, "{\"ok\":false}");
+                }
             });
         }
 
@@ -232,7 +278,7 @@ public class MainActivity extends Activity {
                     recorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);
                     recorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC);
                     recorder.setOutputFile(recFile.getAbsolutePath());
-                    recorder.prepare(); recorder.start();
+                    recorder.prepare(); recorder.start(); recording = true;
                     js("window.__recStarted && window.__recStarted()");
                 } catch (Exception e) { js("window.__recError && window.__recError('start')"); }
             });
@@ -242,6 +288,7 @@ public class MainActivity extends Activity {
             ui.post(() -> {
                 try { if (recorder != null) { recorder.stop(); recorder.release(); recorder = null; } }
                 catch (Exception ignored) { recorder = null; }
+                recording = false;
                 js("window.__recStopped && window.__recStopped()");
             });
         }
@@ -674,6 +721,16 @@ public class MainActivity extends Activity {
             String text = Tasks.await(recognizer.process(img), 60, TimeUnit.SECONDS).getText();
             return text == null ? "" : text;
         } catch (Exception e) { return null; }
+    }
+
+    /** Leaving the app must not leave the microphone running. */
+    @Override protected void onPause() {
+        if (recording && recorder != null) {
+            try { recorder.stop(); } catch (Exception ignored) {}
+            try { recorder.release(); } catch (Exception ignored) {}
+            recorder = null; recording = false;
+        }
+        super.onPause();
     }
 
     @Override protected void onDestroy() {
