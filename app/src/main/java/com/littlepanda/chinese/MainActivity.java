@@ -41,11 +41,15 @@ import com.tom_roush.pdfbox.text.PDFTextStripper;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.Locale;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLEncoder;
@@ -167,7 +171,7 @@ public class MainActivity extends Activity {
 
     public class Bridge {
         @JavascriptInterface public boolean isNative() { return true; }
-        @JavascriptInterface public String version() { return "1.6"; }
+        @JavascriptInterface public String version() { return "1.7"; }
 
         @JavascriptInterface public void playClip(String path, float rate) {
             ui.post(() -> {
@@ -283,6 +287,42 @@ public class MainActivity extends Activity {
         }
 
 
+        /** Fetch JSON text for update check / online catalog (v1.7
+         *  dual-source race). Native because Gitee raw sends no CORS
+         *  header, so WebView fetch() cannot read it. Host-whitelisted,
+         *  redirects re-checked hop by hop. */
+        @JavascriptInterface
+        public void fetchText(final String url, final String callbackId) {
+            new Thread(() -> {
+                try {
+                    if (!hostAllowed(url)) {
+                        sendCallback(callbackId, "{\"error\":\"host not allowed\"}");
+                        return;
+                    }
+                    HttpURLConnection c = openFollowingRedirects(url);
+                    int code = c.getResponseCode();
+                    if (code < 200 || code >= 300) {
+                        sendCallback(callbackId, "{\"error\":\"HTTP " + code + "\"}");
+                        return;
+                    }
+                    StringBuilder sb = new StringBuilder();
+                    try (BufferedReader br = new BufferedReader(new InputStreamReader(
+                            c.getInputStream(), StandardCharsets.UTF_8))) {
+                        char[] buf = new char[16384]; int n;
+                        while ((n = br.read(buf)) > 0) {
+                            sb.append(buf, 0, n);
+                            if (sb.length() > 5 * 1024 * 1024)
+                                throw new Exception("too-large");
+                        }
+                    }
+                    sendCallback(callbackId, sb.toString());
+                } catch (Exception e) {
+                    sendCallback(callbackId, "{\"error\":"
+                            + q(String.valueOf(e.getMessage())) + "}");
+                }
+            }).start();
+        }
+
         @JavascriptInterface public void cancelUpdateDownload() {
             updateCancelled = true;
             HttpURLConnection c = updateConn;
@@ -374,6 +414,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void exitApp() { finish(); }
         @JavascriptInterface public void openUrl(String url) {
             if (url == null || !(url.startsWith("https://github.com/sddxac/little-panda-chinese/")
+                    || url.startsWith("https://gitee.com/sddxac/little-panda-chinese/")
                     || url.startsWith("https://sddxac.github.io/little-panda-chinese/"))) return;
             ui.post(() -> { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
                 catch (Exception ignored) {} });
@@ -381,16 +422,75 @@ public class MainActivity extends Activity {
     }
 
 
+    // v1.7: GitHub + Gitee China mirror. Verified 2026-12-29 on the
+    // Kids mirror: gitee.com/.../raw/... 302 -> raw.giteeusercontent.com;
+    // releases/download/... 302 -> gitee.com/attach_files/... 302 ->
+    // foruda.gitee.com (subdomain of gitee.com, listed explicitly too).
+    private static final String[] ALLOWED_HOSTS = {
+            "raw.githubusercontent.com",
+            "github.com",
+            "release-assets.githubusercontent.com",
+            "objects.githubusercontent.com",
+            "gitee.com",
+            "raw.giteeusercontent.com",
+            "foruda.gitee.com"
+    };
+
+    private boolean hostAllowed(String urlStr) {
+        try {
+            URL u = new URL(urlStr);
+            if (!"https".equalsIgnoreCase(u.getProtocol())) return false;
+            String host = u.getHost().toLowerCase(Locale.US);
+            for (String h : ALLOWED_HOSTS) {
+                if (host.equals(h) || host.endsWith("." + h)) return true;
+            }
+            return false;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private void sendCallback(final String callbackId, final String payload) {
+        js("window.__nativeCb && window.__nativeCb("
+                + q(callbackId) + "," + q(payload) + ")");
+    }
+
+    // GET with manual redirects (max 5 hops), every hop re-checked
+    // against ALLOWED_HOSTS so a mirror cannot bounce us elsewhere.
+    private HttpURLConnection openFollowingRedirects(String urlStr) throws Exception {
+        String cur = urlStr;
+        for (int hop = 0; hop <= 5; hop++) {
+            if (!hostAllowed(cur)) throw new Exception("host not allowed");
+            HttpURLConnection c = (HttpURLConnection) new URL(cur).openConnection();
+            c.setInstanceFollowRedirects(false);
+            c.setRequestProperty("User-Agent", "LittlePandaChinese");
+            c.setConnectTimeout(15000); c.setReadTimeout(30000);
+            int code = c.getResponseCode();
+            if (code >= 300 && code < 400) {
+                String loc = c.getHeaderField("Location");
+                c.disconnect();
+                if (loc == null) throw new Exception("bad-redirect");
+                cur = new URL(new URL(cur), loc).toString();
+                continue;
+            }
+            return c;
+        }
+        throw new Exception("too-many-redirects");
+    }
+
     private boolean updateHostAllowed(String urlStr) {
         try {
             URL u = new URL(urlStr);
             if (!"https".equals(u.getProtocol())) return false;
             String h = u.getHost();
-            if ("github.com".equals(h)) {
+            if ("github.com".equals(h) || "gitee.com".equals(h)) {
                 return u.getPath().startsWith("/sddxac/little-panda-chinese/");
             }
             return "release-assets.githubusercontent.com".equals(h)
-                    || "objects.githubusercontent.com".equals(h);
+                    || "objects.githubusercontent.com".equals(h)
+                    || "raw.giteeusercontent.com".equals(h)
+                    || "foruda.gitee.com".equals(h)
+                    || h.endsWith(".gitee.com");
         } catch (Exception e) { return false; }
     }
 
